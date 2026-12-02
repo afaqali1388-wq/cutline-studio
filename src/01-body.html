@@ -1,0 +1,207 @@
+<body>
+<header class="rail">
+  <a class="logo" href="#home"><span class="tally"></span><span class="t">Cutline Studio</span></a>
+  <nav class="nav" id="nav">
+    <a href="#home" data-v="home">Home</a>
+    <a href="#create" data-v="create">Script to video</a>
+    <a href="#autoedit" data-v="autoedit">Auto editor</a>
+    <a href="#editor" data-v="editor">Editor</a>
+    <a href="#library" data-v="library">Assets</a>
+    <a href="#thumbs" data-v="thumbs">Thumbnails</a>
+    <a href="#tools" data-v="tools">Creator tools</a>
+  </nav>
+  <span class="ai" id="aiBadge" hidden>● AI on</span>
+</header>
+
+<!-- ================= HOME ================= -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <div>
+      <span class="chip">Free · runs in your browser · no paid APIs</span>
+      <h1 style="margin-top:14px">Paste a script. Get a finished YouTube video.</h1>
+      <p class="lead">Cutline turns a script into scenes, voice, synced captions, titles and music in 18 animation styles: big-head stickman cartoons, hand-drawn whiteboard, kinetic typography, clean minimal, a 3D neon city cast and more. Then it hands you a full timeline editor, an auto-cutter for raw footage, a motion-graphics library and a thumbnail studio.</p>
+      <div class="row"><a class="btn pri" href="#create">Start from a script</a><a class="btn" href="#autoedit">Auto-edit my footage</a></div>
+      <div class="stylestrip" id="heroStyles"></div>
+    </div>
+    <div class="monitor"><canvas id="heroCanvas" width="1280" height="720"></canvas><div class="tc"><i></i><span id="heroTc">REC 0:00.0</span></div></div>
+  </div>
+  <div class="band">
+    <h2>Every style renders live, in code</h2>
+    <p class="mut">Click any style to start a video with it. Each scene picks its own props, poses and camera move from what your script says.</p>
+    <div class="gal" id="homeGal"></div>
+  </div>
+  <div class="band">
+    <h2>The problems creators report most, and the tool here that fixes each</h2>
+    <p class="mut">From creator surveys and comment analyses published in 2026: editing is the single biggest bottleneck, followed by packaging (titles, thumbnails) and retention.</p>
+    <div class="grid3" id="probGrid"></div>
+  </div>
+  <div class="foot">Cutline Studio · everything renders on your device · exports WebM video, PNG thumbnails and SRT captions</div>
+</section>
+
+<!-- ================= CREATE ================= -->
+<section class="view" id="v-create">
+  <div class="create">
+    <div>
+      <div class="card panel">
+        <h3>1 · Your script</h3>
+        <div class="row" style="margin-top:8px"><input type="text" id="topic" class="grow" placeholder="Or type a topic and let AI write it (e.g. why octopuses are so smart)"><button class="btn" id="btnWrite">Write script</button></div>
+        <label class="f" for="script">Script (a blank line starts a new scene; long paragraphs are split automatically)</label>
+        <textarea id="script" rows="11"></textarea>
+        <div class="row small mut" style="margin-top:6px"><span id="scriptStats">0 words</span><span>·</span><span id="scriptDur">~0s</span><span class="grow"></span><button class="btn sm" id="btnSample">Load sample</button></div>
+      </div>
+      <div class="card panel" style="margin-top:14px">
+        <h3>2 · Look</h3>
+        <label class="f">Format</label>
+        <div class="seg" id="aspSeg"><button data-a="16:9" class="on">16:9 YouTube</button><button data-a="9:16">9:16 Shorts</button><button data-a="1:1">1:1</button><button data-a="4:5">4:5</button></div>
+        <label class="f">Animation style</label>
+        <div class="row"><label class="row small" style="gap:6px"><input type="checkbox" id="mixStyles"> Mix styles per scene (picks the best fit for each line)</label></div>
+        <div id="styleGrid"></div>
+        <div class="row" style="margin-top:6px;gap:12px">
+          <div class="grow"><label class="f" for="palSel">Colour palette</label><select id="palSel"></select></div>
+          <div class="grow"><label class="f" for="camSel">Camera move (stock & media)</label><select id="camSel"><option value="auto">Auto-vary</option></select></div>
+        </div>
+      </div>
+      <div class="card panel" style="margin-top:14px">
+        <h3>3 · Voice, captions, titles, music</h3>
+        <div class="row" style="gap:12px">
+          <div class="grow"><label class="f" for="voiceEng">Voiceover</label><select id="voiceEng"><option value="browser">Browser voice (exact word sync)</option><option value="neural">Studio neural voice, Kokoro (free, exports with video)</option><option value="claude">Claude voice (preview)</option><option value="none">No voice</option></select></div>
+          <div class="grow"><label class="f" for="voiceSel">Voice</label><select id="voiceSel"></select></div>
+        </div>
+        <div class="row" style="gap:12px"><div class="grow"><label class="f">Speed <span id="rateV">1.0×</span></label><input type="range" id="rate" min=".7" max="1.4" step=".05" value="1"></div><button class="btn sm" id="btnTestVoice" style="margin-top:22px">Test voice</button></div>
+        <p class="small mut" id="voiceNote"></p>
+        <div class="row" style="gap:12px">
+          <div class="grow"><label class="f" for="capSel">Caption style</label><select id="capSel"></select></div>
+          <div class="grow"><label class="f" for="capPos">Caption position</label><select id="capPos"><option value="bottom">Bottom</option><option value="middle">Middle</option><option value="top">Top</option></select></div>
+        </div>
+        <div class="row" style="gap:12px">
+          <div class="grow"><label class="f" for="titSel">Title typography</label><select id="titSel"></select></div>
+          <div class="grow"><label class="f" for="titLayer">Title layer</label><select id="titLayer"><option value="behind">Behind subject (depth)</option><option value="front">In front</option><option value="off">No titles</option></select></div>
+        </div>
+        <div class="row" style="gap:12px">
+          <div class="grow"><label class="f" for="musSel">Music bed (generated, royalty-free)</label><select id="musSel"></select></div>
+          <div class="grow"><label class="f" for="paceSel">Pacing</label><select id="paceSel"><option value="1">Normal</option><option value=".85">Fast cuts</option><option value="1.2">Relaxed</option></select></div>
+        </div>
+        <div class="row" style="margin-top:8px;gap:14px"><label class="row small" style="gap:6px"><input type="checkbox" id="autoAssets" checked> Add matching motion graphics</label><label class="row small" style="gap:6px"><input type="checkbox" id="autoSfx" checked> Transition SFX</label><label class="row small" style="gap:6px"><input type="checkbox" id="autoCta" checked> Subscribe CTA at end</label></div>
+        <button class="btn pri" id="btnGen" style="width:100%;margin-top:14px;min-height:48px;font-size:15.5px">Generate video</button>
+      </div>
+    </div>
+    <div>
+      <div class="sticky">
+        <div class="monitor"><canvas id="cvPrev" width="1280" height="720"></canvas><div class="tc"><i></i><span id="cvTc">0:00.0</span></div></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="cvPlay">Play</button><input type="range" id="cvSeek" class="grow" min="0" max="1" step=".001" value="0"><button class="btn pri" id="cvOpen">Open in editor</button></div>
+        <div class="card panel" style="margin-top:12px"><h3>Storyboard <span class="chip" id="scnCount">0 scenes</span></h3><p class="small mut">Edit any line, change its style, or reshuffle its visuals. Changes apply instantly.</p><div class="board" id="board"><div class="empty">Generate to see your scenes here.</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AUTO EDITOR ================= -->
+<section class="view" id="v-autoedit">
+  <div class="two">
+    <div>
+      <div class="card panel">
+        <h3>Auto-edit raw footage to your voiceover</h3>
+        <p class="small mut">Upload clips and a voiceover. Cutline finds where you speak, cuts the footage into shots that land on your speech, picks the liveliest part of each clip, and lays everything on the timeline.</p>
+        <div class="seg" id="aeMode" style="margin-top:10px"><button data-m="broll" class="on">B-roll to voiceover</button><button data-m="jump">Jump-cut talking footage</button></div>
+        <label class="f">Footage clips (video or images)</label>
+        <div class="drop" id="aeDropV">Drop video/image files here or click to choose<input type="file" id="aeFilesV" accept="video/*,image/*" multiple hidden></div>
+        <div class="medialist" id="aeListV"></div>
+        <div id="aeVoWrap"><label class="f">Voiceover audio</label>
+        <div class="drop" id="aeDropA">Drop an audio file (mp3, wav, m4a) or click to choose<input type="file" id="aeFileA" accept="audio/*,video/*" hidden></div>
+        <div class="medialist" id="aeListA"></div></div>
+        <label class="f" for="aeScript">Transcript or script (optional — used for captions and to pick motion graphics)</label>
+        <textarea id="aeScript" rows="4" placeholder="Paste what you say in the voiceover…"></textarea>
+        <div class="row" style="gap:12px">
+          <div class="grow"><label class="f">Silence to cut <span id="aeSilV">0.35s</span></label><input type="range" id="aeSil" min=".15" max="1.2" step=".05" value=".35"></div>
+          <div class="grow"><label class="f">Max shot length <span id="aeShotV">4.0s</span></label><input type="range" id="aeShot" min="1.5" max="10" step=".5" value="4"></div>
+        </div>
+        <div class="row" style="gap:14px;margin-top:8px"><label class="row small" style="gap:6px"><input type="checkbox" id="aeCam" checked> Camera moves on shots</label><label class="row small" style="gap:6px"><input type="checkbox" id="aeAssets" checked> Motion graphics from script</label><label class="row small" style="gap:6px"><input type="checkbox" id="aeNorm" checked> Level loudness</label></div>
+        <button class="btn pri" id="aeRun" style="width:100%;margin-top:14px;min-height:46px">Analyze & build timeline</button>
+      </div>
+    </div>
+    <div>
+      <div class="card panel"><h3>Analysis</h3><canvas class="wave" id="aeWave" width="1200" height="240"></canvas><div class="small mut" id="aeInfo" style="margin-top:8px">Waiting for files.</div><div class="out" id="aeLog" style="max-height:260px"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EDITOR ================= -->
+<section class="view" id="v-editor">
+  <div class="ed">
+    <div class="tb" id="tb">
+      <button class="btn sm" id="tUndo" title="Undo (Ctrl+Z)">Undo</button><button class="btn sm" id="tRedo" title="Redo (Ctrl+Shift+Z)">Redo</button><span class="sep"></span>
+      <button class="btn sm" id="tSplit" title="Split at playhead (S)">Split</button><button class="btn sm" id="tDup">Duplicate</button><button class="btn sm" id="tDel" title="Delete (Del)">Delete</button><span class="sep"></span>
+      <button class="btn sm" id="tAddScene">+ Scene</button><button class="btn sm" id="tAddTitle">+ Title</button><span class="sep"></span>
+      <select id="tAspect" style="width:auto;min-height:32px;padding:4px 8px;font-size:13px"><option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option></select>
+      <label class="row small" style="gap:5px;white-space:nowrap"><input type="checkbox" id="tSafe"> Safe zones</label>
+      <span class="grow"></span>
+      <input type="text" id="tName" style="width:200px;min-height:32px;font-size:13px" aria-label="Project name">
+      <button class="btn sm" id="tSrt">Captions .srt</button><button class="btn sm pri" id="tExport">Export video</button>
+    </div>
+    <aside class="lp">
+      <div class="tabs" id="lpTabs"><button data-t="media" class="on">Media</button><button data-t="styles">Styles</button><button data-t="stock">Stock</button><button data-t="assets">Assets</button><button data-t="text">Text</button><button data-t="audio">Audio</button><button data-t="fix">Fix-it</button></div>
+      <div class="lpb" id="lpBody"></div>
+    </aside>
+    <div class="stage">
+      <div class="stagewrap"><canvas id="edCanvas" width="1280" height="720"></canvas></div>
+      <div class="transport"><button class="btn sm ic" id="pBack" title="Back 5s">«</button><button class="btn sm" id="pPlay" style="min-width:70px">Play</button><button class="btn sm ic" id="pFwd" title="Forward 5s">»</button><span class="time" id="pTime">0:00.0 / 0:00.0</span><span class="grow"></span><span class="small mut" id="pHint">Space play · S split · Del delete · ←/→ nudge</span></div>
+    </div>
+    <aside class="rp"><div class="insp" id="insp"></div></aside>
+    <div class="tl">
+      <div class="tlhead"><b class="small">Timeline</b><span class="small mut" id="tlInfo"></span><span class="grow"></span><label class="row small" style="gap:5px"><input type="checkbox" id="tlSnap" checked> Snap</label><span class="small mut">Zoom</span><input type="range" id="tlZoom" min="20" max="260" value="70" style="width:120px"></div>
+      <div class="tlbody" id="tlBody"><div class="tlin" id="tlIn"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ASSET LIBRARY ================= -->
+<section class="view" id="v-library">
+  <div class="band" style="padding-top:22px">
+    <div class="row"><h2 class="grow">Motion graphics library</h2><input type="text" id="libSearch" placeholder="Search: subscribe, arrow, counter, news…" style="max-width:340px"></div>
+    <p class="mut">Every asset is drawn in code, so it stays sharp at any size, takes your colours and text, and animates in and out. Click one to add it at the editor's playhead.</p>
+    <div class="seg" id="libCats" style="margin-top:12px"></div>
+    <div class="gal" id="libGrid"></div>
+  </div>
+</section>
+
+<!-- ================= THUMBNAILS ================= -->
+<section class="view" id="v-thumbs">
+  <div class="two">
+    <div>
+      <div class="thumbwrap"><canvas id="thCanvas" width="1280" height="720"></canvas></div>
+      <div class="card panel" style="margin-top:12px"><h3>How it reads on a phone</h3><p class="small mut">Most YouTube views happen on mobile, where thumbnails are tiny. If the headline is unreadable here, shorten it.</p><div class="mobile" id="thMobile"></div><div class="score" id="thScore"></div><div class="small mut" id="thTips"></div></div>
+    </div>
+    <div>
+      <div class="card panel">
+        <h3>Thumbnail studio</h3>
+        <label class="f" for="thSize">Size</label>
+        <select id="thSize"></select>
+        <div class="row" style="margin-top:12px"><button class="btn pri grow" id="thAuto">Auto-generate from my video</button><button class="btn" id="thDl">Download PNG</button></div>
+        <div class="variants" id="thVars"></div>
+        <label class="f">Template</label><div class="seg" id="thTpl"></div>
+        <label class="f" for="thHead">Headline (keep it to 2–5 words)</label><input type="text" id="thHead" value="I TRIED IT FOR 30 DAYS">
+        <label class="f" for="thSub">Small tag</label><input type="text" id="thSub" value="NOBODY TALKS ABOUT THIS">
+        <div class="row" style="gap:12px">
+          <div class="grow"><label class="f" for="thFont">Font</label><select id="thFont"></select></div>
+          <div><label class="f">Text</label><input type="color" id="thC1" value="#ffffff"></div><div><label class="f">Accent</label><input type="color" id="thC2" value="#FFD23D"></div><div><label class="f">Stroke</label><input type="color" id="thC3" value="#000000"></div>
+        </div>
+        <label class="f" for="thBg">Background</label>
+        <select id="thBg"><option value="frame">Frame from my video</option><option value="stock">Stock scene</option><option value="style">Animated style scene</option><option value="upload">Upload an image</option><option value="solid">Bold colour</option></select>
+        <div class="row" style="gap:12px;margin-top:6px" id="thBgOpts"></div>
+        <input type="file" id="thUpload" accept="image/*" hidden>
+        <label class="f">Subject & graphics</label>
+        <div class="row" style="gap:12px"><select id="thSubj" class="grow"></select><select id="thChar" class="grow"><option value="none">No character</option><option value="flat">Flat presenter</option><option value="stick">Stickman</option></select></div>
+        <div class="row" style="gap:14px;margin-top:8px"><label class="row small" style="gap:5px"><input type="checkbox" id="thArrow" checked> Arrow</label><label class="row small" style="gap:5px"><input type="checkbox" id="thCircle"> Circle</label><label class="row small" style="gap:5px"><input type="checkbox" id="thGlow" checked> Subject glow</label><label class="row small" style="gap:5px"><input type="checkbox" id="thDark" checked> Darken background</label></div>
+        <label class="f">Text size <span id="thSzV"></span></label><input type="range" id="thSz" min=".6" max="1.6" step=".05" value="1">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section class="view" id="v-tools"><div class="tools" id="toolsGrid"></div></section>
+
+<div class="modal" id="modal"><div class="card"><h3 id="mTitle">Working…</h3><p class="small mut" id="mText"></p><div class="prog"><i id="mBar"></i></div><div class="row"><span class="grow"></span><button class="btn" id="mCancel">Cancel</button><button class="btn pri" id="mOk" hidden>Download</button></div></div></div>
+<div id="toasts"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>

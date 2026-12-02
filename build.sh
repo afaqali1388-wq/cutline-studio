@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Builds the single-file site into dist/index.html (no dependencies needed).
+set -euo pipefail
+cd "$(dirname "$0")"
+mkdir -p dist
+JS=(01-core.js 02-icons.js 03-characters.js 04-styles2d.js 05-stock.js 06-three.js 07-text.js 08-assets.js 09-audio.js 10-engine.js 11-ai.js 12-generate.js 18-pro-stick.js 19-pro-board.js 20-pro-type.js 13-ui-main.js 14-editor.js 15-fixit.js 16-autoedit.js 17-views.js)
+{
+  cat src/00-head.html src/01-body.html
+  echo "{"
+  for f in "${JS[@]}"; do cat "src/$f"; echo; done
+  echo "}"
+  echo "</script></body></html>"
+} > dist/index.html
+cp _headers dist/_headers
+echo "Built dist/index.html ($(wc -c < dist/index.html) bytes)"
