@@ -21,19 +21,19 @@ function toonPerson(ctx, x, y, h, o) {
   const u = h / 100, L = o.look || TOON_LOOKS[0], tm = o.tm || 0, mood = o.mood || 'happy', f = o.facing || 1, turn = (o.turn ?? .35) + Math.sin(tm * .7) * .05;
   const [ra, re, la, le] = o.arms || GESTURES.rest; const walk = o.walk ? Math.sin(tm * 7) : 0; const breathe = Math.sin(tm * 2.2) * .4; const bob = o.walk ? Math.abs(walk) * 1.2 : (mood === 'cheer' ? Math.abs(Math.sin(tm * 6)) * 3 : 0);
   ctx.save(); ctx.translate(x, y - bob * u); ctx.scale(f * u, u); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const OL = TOON_OL, ow = 1.5;
+  const OL = TOON_OL, ow = 1.15;
   // ground shadow
   ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(0, bob, 20, 3.2, 0, 0, TAU); ctx.fill();
-  const seg = (x0, y0, a1, a2, l1, l2, w, col) => { const ex = x0 + Math.sin(a1) * l1, ey = y0 + Math.cos(a1) * l1, hx = ex + Math.sin(a1 + a2) * l2, hy = ey + Math.cos(a1 + a2) * l2; ctx.strokeStyle = OL; ctx.lineWidth = w + ow * 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); return [ex, ey, hx, hy, a1 + a2]; };
+  const seg = (x0, y0, a1, a2, l1, l2, w, col) => { const ex = x0 + Math.sin(a1) * l1, ey = y0 + Math.cos(a1) * l1, hx = ex + Math.sin(a1 + a2) * l2, hy = ey + Math.cos(a1 + a2) * l2; ctx.strokeStyle = OL; ctx.lineWidth = w + ow * 1.8; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); return [ex, ey, hx, hy, a1 + a2]; };
   // legs
   const legA = [[.05 + walk * .45, Math.max(0, -walk) * .6], [-.05 - walk * .45, -Math.max(0, walk) * .6]];
   [[-4.5, legA[0]], [4.5, legA[1]]].forEach(([hx, [a, k]]) => { const p = seg(hx, -44, a, -k, 22, 21, 8.5, L.pants); ctx.save(); ctx.translate(p[2], p[3]); ctx.fillStyle = L.shoes; ctx.strokeStyle = OL; ctx.lineWidth = ow; ctx.beginPath(); ctx.moveTo(-4, -2.5); ctx.quadraticCurveTo(-4.5, 2.5, 1, 2.5); ctx.lineTo(8, 2.5); ctx.quadraticCurveTo(10, 2.5, 9.5, .5); ctx.quadraticCurveTo(8, -2.6, 2, -3.2); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-4, 1.2, 13.5, 1.3); ctx.restore(); });
   // back arm
   const sleeve = L.jacket || L.shirt; const ba = seg(-9.5, -67 + breathe, la, le, 14, 13, 6.4, sleeve); hand(ctx, ba[2], ba[3], ba[4], L.skin, 'open');
   // torso
-  ctx.save(); ctx.translate(0, breathe); ctx.beginPath(); ctx.moveTo(-11, -64); ctx.quadraticCurveTo(-11.5, -70.5, -5, -71); ctx.lineTo(5, -71); ctx.quadraticCurveTo(11.5, -70.5, 11, -64); ctx.lineTo(9.5, -45); ctx.quadraticCurveTo(0, -43, -9.5, -45); ctx.closePath();
-  ctx.fillStyle = L.shirt; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(4, -72, 10, 30); if (L.jacket) { ctx.fillStyle = L.jacket; ctx.beginPath(); ctx.moveTo(-12, -72); ctx.lineTo(-2.5, -72); ctx.lineTo(-1.5, -44); ctx.lineTo(-12, -44); ctx.fill(); ctx.beginPath(); ctx.moveTo(12, -72); ctx.lineTo(2.5, -72); ctx.lineTo(1.5, -44); ctx.lineTo(12, -44); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(5, -72, 8, 30); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(-2.5, -71); ctx.lineTo(-4.5, -63); ctx.moveTo(2.5, -71); ctx.lineTo(4.5, -63); ctx.stroke(); }
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-12, -46.6, 24, 1.8); ctx.restore(); ctx.strokeStyle = OL; ctx.lineWidth = ow; ctx.stroke();
+  ctx.save(); ctx.translate(0, breathe); const torsoP = new Path2D(); torsoP.moveTo(-11, -64); torsoP.quadraticCurveTo(-11.5, -70.5, -5, -71); torsoP.lineTo(5, -71); torsoP.quadraticCurveTo(11.5, -70.5, 11, -64); torsoP.lineTo(9.5, -45); torsoP.quadraticCurveTo(0, -43, -9.5, -45); torsoP.closePath();
+  ctx.fillStyle = L.shirt; ctx.fill(torsoP); ctx.save(); ctx.clip(torsoP); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(4, -72, 10, 30); if (L.jacket) { ctx.fillStyle = L.jacket; ctx.beginPath(); ctx.moveTo(-12, -72); ctx.lineTo(-2.5, -72); ctx.lineTo(-1.5, -44); ctx.lineTo(-12, -44); ctx.fill(); ctx.beginPath(); ctx.moveTo(12, -72); ctx.lineTo(2.5, -72); ctx.lineTo(1.5, -44); ctx.lineTo(12, -44); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(5, -72, 8, 30); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(-2.5, -71); ctx.lineTo(-4.5, -63); ctx.moveTo(2.5, -71); ctx.lineTo(4.5, -63); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(-12, -46.6, 24, 1.8); ctx.restore(); ctx.strokeStyle = OL; ctx.lineWidth = ow; ctx.stroke(torsoP);
   ctx.fillStyle = L.skin; ctx.beginPath(); ctx.moveTo(-3.2, -71); ctx.lineTo(0, -66.5); ctx.lineTo(3.2, -71); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = .8; ctx.stroke();
   // neck
   ctx.fillStyle = L.skin; ctx.fillRect(-2.8, -75, 5.6, 5); ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(-2.8, -75, 5.6, 1.8); ctx.restore();
@@ -46,7 +46,7 @@ function toonPerson(ctx, x, y, h, o) {
   // ears
   ctx.fillStyle = L.skin; ctx.strokeStyle = OL; ctx.lineWidth = ow; ctx.beginPath(); ctx.ellipse(-12 + fx * .6, 1, 2.6, 3.4, 0, 0, TAU); ctx.fill(); ctx.stroke();
   // face
-  ctx.beginPath(); ctx.moveTo(-12, -6); ctx.quadraticCurveTo(-12.5, 10, -4, 13.2); ctx.quadraticCurveTo(0 + fx * .3, 14.6, 4, 13.2); ctx.quadraticCurveTo(12.5, 10, 12, -6); ctx.quadraticCurveTo(12, -14.5, 0, -14.5); ctx.quadraticCurveTo(-12, -14.5, -12, -6); ctx.closePath(); ctx.fillStyle = L.skin; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); ctx.ellipse(10, 4, 6, 14, 0, 0, TAU); ctx.fill(); ctx.restore(); ctx.stroke();
+  const faceP = new Path2D(); faceP.moveTo(-12, -6); faceP.quadraticCurveTo(-12.5, 10, -4, 13.2); faceP.quadraticCurveTo(0 + fx * .3, 14.6, 4, 13.2); faceP.quadraticCurveTo(12.5, 10, 12, -6); faceP.quadraticCurveTo(12, -14.5, 0, -14.5); faceP.quadraticCurveTo(-12, -14.5, -12, -6); faceP.closePath(); ctx.fillStyle = L.skin; ctx.fill(faceP); ctx.save(); ctx.clip(faceP); ctx.fillStyle = 'rgba(0,0,0,.07)'; ctx.beginPath(); ctx.ellipse(11, 4, 5, 14, 0, 0, TAU); ctx.fill(); ctx.restore(); ctx.strokeStyle = OL; ctx.lineWidth = ow; ctx.stroke(faceP);
   // hair front
   ctx.fillStyle = L.hair; ctx.strokeStyle = OL; ctx.lineWidth = ow; ctx.beginPath();
   if (L.hs === 'quiff') { ctx.moveTo(-12.6, -2); ctx.quadraticCurveTo(-14, -13, -6, -16.5); ctx.quadraticCurveTo(2, -21, 10, -17); ctx.quadraticCurveTo(15, -13, 12.6, -3); ctx.quadraticCurveTo(10, -10, 2, -10.5); ctx.quadraticCurveTo(-5, -8, -9, -10); ctx.quadraticCurveTo(-11, -6, -12.6, -2); }
@@ -77,7 +77,7 @@ function toonPerson(ctx, x, y, h, o) {
   ctx.restore(); ctx.restore();
 }
 function hand(ctx, x, y, a, skin, kind) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(-a); ctx.fillStyle = skin; ctx.strokeStyle = TOON_OL; ctx.lineWidth = 1.3;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-a); ctx.fillStyle = skin; ctx.strokeStyle = TOON_OL; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.ellipse(0, 1.6, 3.1, 3.6, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(-2.6, .4, 1.3, 2.1, -.5, 0, TAU); ctx.fill(); ctx.stroke();
   if (kind === 'point') { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-.9, 3.5, 1.9, 5.2, 1) : ctx.rect(-.9, 3.5, 1.9, 5.2); ctx.fill(); ctx.stroke(); }
   ctx.restore();

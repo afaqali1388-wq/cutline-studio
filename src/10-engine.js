@@ -1,6 +1,6 @@
 /* ============ PROJECT MODEL, COMPOSITOR, PLAYER, EXPORT ============ */
 const MEDIA = {};
-const TEXT_STYLES = new Set(['stickman', 'doodle', 'kinetic', 'minimal', 'motion', 'flat', 'city3d', 'data3d']);
+const TEXT_STYLES = new Set(['stickman', 'doodle', 'sketch', 'kinetic', 'minimal', 'motion', 'depth25', 'flat', 'city3d', 'clay', 'data3d']);
 const ASSET_ZONE = { lt_bar: 'bottom', lt_glass: 'bottom', lt_split: 'bottom', lt_underline: 'bottom', subscribe: 'bottom', breaking: 'bottom', handle: 'top', comment: 'top', glassnote: 'top', counter: 'center', progress: 'center', statcard: 'center', ring: 'center', linechart: 'center', versus: 'full', checklist: 'center', countdown: 'center', chapter: 'full', quote: 'full', bignum: 'center', calendar: 'center', neonstat: 'full', phone: 'center', burst: 'center', like: 'center', callout: 'mid', pin: 'mid' }; // id -> {type, el, url, name, buf, dur, peaks}
 const ASPECTS = { '16:9': [1280, 720], '9:16': [720, 1280], '1:1': [1080, 1080], '4:5': [864, 1080] };
 const GRADES = { none: 'None', teal: 'Teal & orange', warm: 'Golden hour', noir: 'Noir B&W', vintage: 'Vintage film', vivid: 'Vivid pop', cool: 'Cool night', fade: 'Matte fade' };
@@ -25,7 +25,7 @@ function renderClip(ctx, W, H, c, lt, behind) {
   ctx.save();
   if (style === 'media') { const m = MEDIA[c.mediaId]; if (m && m.el) renderMedia(ctx, W, H, m.el, camAt(c.cam || 'dollyIn', t, lt, c.camInt ?? 1), m.type === 'image' && c.depth3d !== false, { behind }); else { ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H); behind && behind(); } }
   else if (style === 'stockimg' || style === 'stockvid') { renderStock(ctx, W, H, c.stock || 'city', c.seed, camAt(c.cam || 'dollyIn', t, lt, c.camInt ?? 1), { behind, loop: style === 'stockvid' ? (c.loop || LOOP_FOR[c.stock]) : null, tm: lt }); }
-  else if (RENDER2D[style]) { const cuts = ['depth25', 'sketch'].includes(style) && c.dur > 2.6; if (cuts) { const k = Math.floor(lt / 1.7), z = [1, 1.22, 1.1, 1.3][(k + (c.seed || 0)) % 4] * (1 + .04 * (1 - E.out(clamp((lt - k * 1.7) / .25)))); const fx = [.5, .4, .62, .5][(k + (c.seed || 0)) % 4] * W, fy = [.5, .45, .52, .4][(k + (c.seed || 0)) % 4] * H; ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-clamp(fx, W / 2 / z, W - W / 2 / z), -clamp(fy, H / 2 / z, H - H / 2 / z)); } RENDER2D[style](ctx, W, H, sc, t, lt, p); behind && behind(); }
+  else if (RENDER2D[style]) { const cuts = false && c.dur > 2.6; if (cuts) { const k = Math.floor(lt / 1.7), z = [1, 1.22, 1.1, 1.3][(k + (c.seed || 0)) % 4] * (1 + .04 * (1 - E.out(clamp((lt - k * 1.7) / .25)))); const fx = [.5, .4, .62, .5][(k + (c.seed || 0)) % 4] * W, fy = [.5, .45, .52, .4][(k + (c.seed || 0)) % 4] * H; ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-clamp(fx, W / 2 / z, W - W / 2 / z), -clamp(fy, H / 2 / z, H - H / 2 / z)); } RENDER2D[style](ctx, W, H, sc, t, lt, p); behind && behind(); }
   else { render3D(ctx, W, H, sc, t, lt, p); behind && behind(); }
   ctx.restore();
   if (c.adj && (c.adj.b || c.adj.c || c.adj.s)) applyFilter(ctx, W, H, `brightness(${1 + (c.adj.b || 0)}) contrast(${1 + (c.adj.c || 0)}) saturate(${1 + (c.adj.s || 0)})`);
@@ -105,12 +105,11 @@ function startAudio(t) {
   const ctx = audioCtx(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume(); const now = ctx.currentTime + .05;
   if (P.music.on && P.music.genre !== 'none') { PLAY.music = new MusicPlayer(P.music.genre, P.music.vol); PLAY.music.start(t); if (P.music.duck) { voIntervals().forEach(([a, b]) => { if (b < t) return; const s = now + Math.max(0, a - t), e = now + Math.max(0, b - t); PLAY.music.out.gain.setTargetAtTime(P.music.vol * .32, s, .12); PLAY.music.out.gain.setTargetAtTime(P.music.vol, e, .3); }); } }
   P.tracks.audio.forEach(a => {
-    if (a.kind === 'sfx') { if (a.start >= t) playSfx(a.sfx, a.start - t + .05, a.vol ?? .8); return; }
+    if (a.kind === 'sfx') return;
     const m = MEDIA[a.mediaId]; if (!m || !m.buf || a.start + a.dur < t) return; const s = ctx.createBufferSource(); s.buffer = m.buf; const g = ctx.createGain(); g.gain.value = (a.vol ?? 1) * (a.norm || 1); s.connect(g); g.connect(a.kind === 'music' ? AU.musicBus : AU.voiceBus);
     const off = (a.in || 0) + Math.max(0, t - a.start); const when = now + Math.max(0, a.start - t); s.start(when, off, Math.max(.01, a.dur - Math.max(0, t - a.start))); PLAY.srcs.push(s);
   });
   P.tracks.video.forEach(c => { if (c.vbuf && VOICEBUF[c.id] && c.start + c.dur > t) { const s = ctx.createBufferSource(); s.buffer = VOICEBUF[c.id]; s.connect(AU.voiceBus); const off = Math.max(0, t - c.start - (c.vlead || .15)); if (off < s.buffer.duration) { s.start(now + Math.max(0, c.start + (c.vlead || .15) - t), off); PLAY.srcs.push(s); } } });
-  P.tracks.video.forEach(c => { if (c.start >= t + .05 && c.sfxIn) playSfx(c.sfxIn, c.start - t + .05, .6); });
 }
 const VOICEBUF = {};
 function stopAudio() { PLAY.srcs.forEach(s => { try { s.stop(); } catch (e) { } }); PLAY.srcs = []; if (PLAY.music) PLAY.music.stop(); PLAY.music = null; stopVoices(); }
@@ -118,12 +117,16 @@ function play(from) {
   if (PLAY.on) return; const ctx = audioCtx(); PLAY.on = true; PLAY.t0 = from ?? PLAY.t; if (PLAY.t0 >= projDur() - .05) PLAY.t0 = 0; PLAY.c0 = ctx ? ctx.currentTime : performance.now() / 1000; PLAY.spoken = new Set();
   startAudio(PLAY.t0); const loop = () => { if (!PLAY.on) return; const now = ctx ? ctx.currentTime : performance.now() / 1000; PLAY.t = PLAY.t0 + (now - PLAY.c0);
     if (PLAY.t >= projDur()) { pause(); PLAY.t = projDur(); PLAY.onFrame && PLAY.onFrame(PLAY.t); return; }
-    liveVoice(PLAY.t); syncMedia(PLAY.t, true); PLAY.onFrame && PLAY.onFrame(PLAY.t); PLAY.raf = requestAnimationFrame(loop); };
+    liveVoice(PLAY.t); sfxCross(PLAY.t); syncMedia(PLAY.t, true); PLAY.onFrame && PLAY.onFrame(PLAY.t); PLAY.raf = requestAnimationFrame(loop); };
   loop();
 }
-function pause() { PLAY.on = false; cancelAnimationFrame(PLAY.raf); stopAudio(); syncMedia(PLAY.t, false); }
+function pause() { _sfxLast = -1; PLAY.on = false; cancelAnimationFrame(PLAY.raf); stopAudio(); syncMedia(PLAY.t, false); }
 function seek(t) { const was = PLAY.on; if (was) pause(); PLAY.t = clamp(t, 0, projDur()); syncMedia(PLAY.t, false); PLAY.onFrame && PLAY.onFrame(PLAY.t); if (was) play(); }
 /* speak scene text live (browser / Claude voice) when playhead enters a scene */
+let _sfxLast = -1;
+function sfxCross(t) { if (_sfxLast < 0 || t < _sfxLast || t - _sfxLast > .5) { _sfxLast = t; return; } const a0 = _sfxLast; _sfxLast = t;
+  P.tracks.video.forEach(c => { if (c.sfxIn && c.start > a0 && c.start <= t) playSfx(c.sfxIn, 0, .45); });
+  P.tracks.audio.forEach(a => { if (a.kind === 'sfx' && a.start > a0 && a.start <= t) playSfx(a.sfx, 0, a.vol ?? .8); }); }
 function liveVoice(t) {
   const eng = P.voice.engine; if (eng !== 'browser' && eng !== 'claude') return;
   P.tracks.video.forEach(c => { if (!c.text || c.kind === 'media' || c.vbuf || PLAY.spoken.has(c.id)) return; if (t >= c.start && t < c.start + Math.min(.4, c.dur)) { PLAY.spoken.add(c.id);
@@ -142,7 +145,7 @@ async function exportVideo(res = 720, onProg, signal) {
   return new Promise((resolve, reject) => {
     rec.onstop = () => { P.voice.engine = eng; resolve(new Blob(chunks, { type: mime.split(';')[0] })); };
     rec.start(250); const t0 = ac.currentTime; startAudio(0); PLAY.t = 0;
-    const step = () => { const t = ac.currentTime - t0; if (signal && signal.aborted) { stopAudio(); rec.stop(); return; } syncMedia(t, true); composeFrame(ctx, W, H, Math.min(t, dur - .001)); onProg && onProg(t / dur);
+    const step = () => { const t = ac.currentTime - t0; if (signal && signal.aborted) { stopAudio(); rec.stop(); return; } syncMedia(t, true); sfxCross(t); composeFrame(ctx, W, H, Math.min(t, dur - .001)); onProg && onProg(t / dur);
       if (t >= dur) { stopAudio(); syncMedia(t, false); setTimeout(() => rec.stop(), 200); return; } requestAnimationFrame(step); };
     step();
   });

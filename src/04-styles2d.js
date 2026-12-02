@@ -1,13 +1,13 @@
 /* ============ 2D ANIMATION STYLES ============ */
 const STYLE_LIST = [
   { id: 'doodle', name: 'Whiteboard hand-drawn', group: '2D', desc: 'A real marker hand draws line art, words and arrows' },
-  { id: 'sketch', name: 'Pencil sketch', group: '2D', desc: 'Graphite lines, hatching, paper grain' },
+  { id: 'sketch', name: 'Pencil sketch', group: '2D', desc: 'Graphite drawings with cross-hatch shading on paper' },
   { id: 'stickman', name: 'Stickman cartoon', group: '2D', desc: 'Big-head stickmen with reactions, sets and shot cuts' },
   { id: 'kinetic', name: 'Kinetic typography', group: '2D', desc: 'Words slam in on the beat, yellow/white wipes' },
   { id: 'minimal', name: 'Clean minimal', group: '2D', desc: 'Studio grey or cream, hero circle, orbit labels' },
   { id: 'flat', name: 'Explainer cartoon', group: '2D', desc: 'Lip-synced cartoon presenter with gestures and real props' },
-  { id: 'depth25', name: '2.7D depth', group: '2D', desc: 'Layered cut-outs with real parallax' },
-  { id: 'motion', name: 'Motion graphics', group: '2D', desc: 'Kinetic shapes, badges, big type' },
+  { id: 'depth25', name: '2.7D glass', group: '2D', desc: 'Frosted glass layers, gradient mesh, tilted camera angles' },
+  { id: 'motion', name: 'Motion graphics', group: '2D', desc: 'Editorial layouts, curated palettes, mask-reveal type' },
   { id: 'city3d', name: '3D neon city cast', group: '3D', desc: 'Visor characters cheer in a pastel neon street' },
   { id: 'lowpoly', name: '3D low-poly world', group: '3D', desc: 'Faceted landscape, orbiting camera' },
   { id: 'clay', name: '3D toon characters', group: '3D', desc: 'Toy-like cast with painted faces, lip-sync and shot cuts' },
@@ -200,4 +200,4 @@ function renderMotion(ctx, W, H, sc, t, tm, pal) {
     const y = (portrait ? H * .54 : H * .36) + i * U * .1; ctx.fillText(w.toUpperCase(), tx + (1 - k) * U * .2 * (portrait ? 0 : 1), y + (1 - k) * (portrait ? 30 : 0)); });
   ctx.globalAlpha = 1;
 }
-const RENDER2D = { doodle: (...a) => renderBoardPro(...a), kinetic: (...a) => renderKinetic(...a), minimal: (...a) => renderMinimal(...a), stickclassic: renderStickman, sketch: renderSketch, stickman: (...a) => renderStickPro(...a), flat: (...a) => renderExplainer(...a), flatclassic: renderFlat, depth25: renderDepth25, motion: renderMotion };
+const RENDER2D = { motion: (...a) => renderMotion2(...a), depth25: (...a) => renderGlass(...a), motionclassic: renderMotion, depthclassic: renderDepth25, doodle: (W2c, W, H, sc, t, tm, p) => renderBoard2(W2c, W, H, sc, t, tm, p, false), sketch: (W2c, W, H, sc, t, tm, p) => renderBoard2(W2c, W, H, sc, t, tm, p, true), doodleclassic: (...a) => renderBoardPro(...a), kinetic: (...a) => renderKinetic(...a), minimal: (...a) => renderMinimal(...a), stickclassic: renderStickman, sketchclassic: renderSketch, stickman: (...a) => renderStickPro(...a), flat: (...a) => renderExplainer(...a), flatclassic: renderFlat, };

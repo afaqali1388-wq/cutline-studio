@@ -59,7 +59,7 @@ label.f{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:1
 .eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px var(--ok);animation:blink 1.6s infinite}
 @keyframes blink{50%{opacity:.35}}
 .h1{font:800 clamp(38px,5.4vw,74px)/1.02 Syne,sans-serif;letter-spacing:-.025em;margin:18px 0 0}
-.rot{display:inline-block;background:linear-gradient(90deg,#FF5A36,#FFB020);-webkit-background-clip:text;background-clip:text;color:transparent;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;white-space:nowrap}
+.rot{display:inline-block;min-height:1.05em;vertical-align:top;background:linear-gradient(90deg,#FF5A36,#FFB020);-webkit-background-clip:text;background-clip:text;color:transparent;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;white-space:nowrap}
 .rot.out{transform:translateY(-40%) rotateX(60deg);opacity:0}.rot.pre{transform:translateY(40%) rotateX(-60deg);opacity:0;transition:none}
 .lead{font-size:18.5px;color:var(--mut);max-width:54ch;margin:20px 0 26px}
 .btn.big{min-height:52px;padding:0 22px;font-size:15.5px;border-radius:12px}
@@ -95,7 +95,7 @@ label.f{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:1
 .step{position:relative;padding:22px;border-radius:18px;background:linear-gradient(180deg,var(--p2),var(--p1));border:1px solid var(--ln);overflow:hidden}
 .step .num{font:800 54px/1 Syne;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.18)}.step h3{font-size:20px;margin:10px 0 6px}.step p{color:var(--mut);font-size:14.5px;margin:0 0 14px}
 .step canvas{width:100%;border-radius:10px;display:block;background:#000}
-.typer{font:500 14px/1.5 "Space Grotesk";background:#0B0C0F;border:1px solid var(--ln);border-radius:10px;padding:12px;min-height:118px;color:#dcdcdc}
+.typer{font:500 14px/1.5 "Space Grotesk";background:#0B0C0F;border:1px solid var(--ln);border-radius:10px;padding:12px;height:150px;overflow:hidden;color:#dcdcdc;white-space:pre-wrap}
 .caret{display:inline-block;width:8px;height:16px;background:var(--ac);vertical-align:-3px;animation:blink 1s infinite}
 .exp{background:#0B0C0F;border:1px solid var(--ln);border-radius:10px;padding:14px}.exp-file b{display:block}.exp-file span{font-size:12.5px;color:var(--mut)}
 .exp-bar{height:8px;border-radius:9px;background:var(--p3);margin-top:12px;overflow:hidden}.exp-bar i{display:block;height:100%;width:30%;background:linear-gradient(90deg,var(--ac),var(--ac2));animation:ld 3.2s ease-in-out infinite}
