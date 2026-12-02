@@ -2,7 +2,7 @@
 const T3 = { r: null, cache: new Map() };
 function has3D() { return typeof THREE !== 'undefined'; }
 function get3DRenderer(W, H) {
-  if (!T3.r) { const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; T3.r = r; }
+  if (!T3.r) { if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; T3.r = r; }
   const r = T3.r; const s = r.getSize(new THREE.Vector2()); if (s.x !== W || s.y !== H) r.setSize(W, H, false); r.setPixelRatio(1); return r;
 }
 const col3 = h => new THREE.Color(h);
@@ -41,6 +41,7 @@ function clayPerson(color, skin) {
 }
 function build3D(kind, sc, pal, W, H) {
   if (kind === 'city3d') return buildCity3D(sc, pal, W, H);
+  if (kind === 'clay') return buildToonStage(sc, pal, W, H);
   const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(40, W / H, .1, 200); const U = {}; const r = rng(sc.seed);
   const icon = () => { const g = iconToGroup(sc.icons[0], pal); return g; };
   switch (kind) {
@@ -103,6 +104,6 @@ function render3D(ctx, W, H, sc, t, tm, pal) {
   const key = `${sc.style}|${sc.id}|${sc.icons.join(',')}|${W}x${H}|${pal.a.join('')}`; let S = T3.cache.get(key);
   if (!S) { S = build3D(sc.style, sc, pal, W, H); T3.cache.set(key, S); if (T3.cache.size > 14) { const k0 = T3.cache.keys().next().value; disposeScene(T3.cache.get(k0).scene); T3.cache.delete(k0); } }
   const r = get3DRenderer(W, H); if (S.cam.isPerspectiveCamera) { S.cam.aspect = W / H; S.cam.updateProjectionMatrix(); }
-  S.U.update(t, tm); r.render(S.scene, S.cam); ctx.drawImage(r.domElement, 0, 0, W, H);
+  S.U.update(t, tm, sc); r.render(S.scene, S.cam); ctx.drawImage(r.domElement, 0, 0, W, H);
 }
 function disposeScene(s) { s.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => m.dispose()); }); }

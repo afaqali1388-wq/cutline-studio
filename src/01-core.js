@@ -66,13 +66,15 @@ function splitScript(text) {
   }
   return out;
 }
-const STOP = new Set('every really make made get got one first second third next thing things way lot much many even still well back going want need know like look see say said take come came give put keep let seem today a an the and or but if then so to of in on at by for with from as is are was were be been being it its this that these those you your we our they their he she his her i me my not no yes do does did have has had will would can could should just than too very also into over under about after before more most such what when where which who why how all any each few other some only own same up down out off again further once here there both because while until'.split(' '));
+const STOP = new Set('actually basically literally simply here there almost always maybe often every really make made get got one first second third next thing things way lot much many even still well back going want need know like look see say said take come came give put keep let seem today a an the and or but if then so to of in on at by for with from as is are was were be been being it its this that these those you your we our they their he she his her i me my not no yes do does did have has had will would can could should just than too very also into over under about after before more most such what when where which who why how all any each few other some only own same up down out off again further once here there both because while until'.split(' '));
 function keywords(text, n = 6) {
   const f = {}; (String(text).toLowerCase().match(/[a-z']{3,}/g) || []).forEach(w => { if (!STOP.has(w)) f[w] = (f[w] || 0) + 1; });
   return Object.entries(f).sort((a, b) => b[1] - a[1] || b[0].length - a[0].length).slice(0, n).map(e => e[0]);
 }
 /* Short punchy title from a sentence */
 function punchTitle(text, max = 4) {
+  const nm = String(text).match(/(\$?\d[\d,.]*%?)\s+([A-Za-z]+)/); if (nm && !STOP.has(nm[2].toLowerCase())) return (nm[1] + ' ' + nm[2]).toUpperCase();
+  const kk = keywords(text, 2); if (kk.length) return kk.slice(0, Math.min(max, 2)).join(' ').toUpperCase();
   const k = keywords(text, 8); const words = String(text).replace(/[^\w\s'%$-]/g, '').split(/\s+/);
   const num = words.find(w => /\d/.test(w));
   const picks = []; if (num) picks.push(num);

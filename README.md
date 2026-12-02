@@ -2,6 +2,15 @@
 
 A free, browser-only script-to-video platform for YouTubers: 18 animation styles (stickman cartoon, hand-drawn whiteboard, kinetic typography, clean minimal, 2D/2.7D, 3D neon city cast and more), synced captions, a timeline editor, an auto-editor that cuts raw footage to a voiceover, a motion-graphics library, a thumbnail studio and creator tools. Everything renders on the viewer's device; no paid APIs.
 
+## What's inside
+- **Script to video**: 18 styles, including a lip-synced 2D explainer cast, big-head stickman cartoons with cartoon sets, a hand-drawn whiteboard (line art drawn by a marker hand), kinetic typography, clean minimal, 3D toon characters with painted faces, and a 3D neon city cast.
+- **Script analysis**: every line is matched to the most specific props from a 1,900+ emoji keyword index (emojibase, MIT). Optional AI scene direction (Claude inside claude.ai, or the viewer's own free Gemini key on this site).
+- **Text zone manager**: captions own the bottom strip; only one headline layer is shown at a time, so text never stacks.
+- **Editor, Auto editor, Fix-it tools, Motion library (40+ animated graphics), Props & icons search (Iconify, 200k+ open-source icons when online), Thumbnail studio with feed preview and squint test, Retention Radar, Script X-Ray, Brand kit.**
+
+## Before you launch
+- Prices on the homepage (`src/01-body.html`, section `#pricing`) are placeholders, and the paid buttons say "Coming soon". Edit them and connect a payment provider when you are ready.
+
 ## Project layout
 - `src/00-head.html` – page head and styles
 - `src/01-body.html` – page markup

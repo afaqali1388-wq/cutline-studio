@@ -30,7 +30,7 @@ function estDur(text, rate = 1, pace = 1) { const n = String(text).split(/\s+/).
 function makeScene(text, i, o) {
   const icons = pickIcons(text, 2); const kw = (keywords(text, 1)[0] || '').replace(/^\w/, m => m.toUpperCase());
   const style = o.mix ? sceneStyleFor(text, i, o.style) : o.style; const dur = estDur(text, o.rate, o.pace);
-  return { id: uid(), kind: 'scene', start: 0, dur, text, style, icons, kw, pose: poseFor(text), stock: pickStock(text), seed: (hash(text) + i * 7919) % 100000, cam: o.cam === 'auto' ? CAMS[i % CAMS.length] : o.cam, camInt: 1,
+  return { id: uid(), kind: 'scene', start: 0, dur, text, style, icons, props: smartProps(text, 2).map(p => p.e), kw, pose: poseFor(text), stock: pickStock(text), seed: (hash(text) + i * 7919) % 100000, cam: o.cam === 'auto' ? CAMS[i % CAMS.length] : o.cam, camInt: 1,
     transition: i === 0 ? 'cut' : ['fade', 'slide', 'zoom', 'whip', 'wipe', 'dip'][i % 6], trDur: .45, words: timeWords(text, dur), sfxIn: o.sfx && i > 0 ? (i % 3 === 0 ? 'swoosh' : 'whoosh') : null };
 }
 function attach(list, c, item, rel = .25) { item.scene = c.id; item.rel = rel; item.start = c.start + rel; list.push(item); }
@@ -45,10 +45,23 @@ async function buildFromScript(o) {
   P = proj; const v = P.tracks.video;
   parts.forEach((t, i) => v.push(makeScene(t, i, o)));
   // AI art-direction pass (optional, falls back silently)
-  if (CL.sample) {
-    setModal('Art-directing scenes…', 'Claude is choosing props, titles and scene looks for each line.', .15);
-    const plan = await askJSON(`You are art-directing a faceless YouTube video. For each numbered scene, choose: "title" (2-4 punchy words for on-screen typography, or "" if none needed), "keyword" (1 word), "icons" (2 ids from: ${ICON_KEYS.join(',')}), "stock" (1 of: ${STOCK_KEYS.join(',')}), "asset" (best motion graphic id or "" from: ${ASSETS.filter(a => a.cat !== 'FX & transitions').map(a => a.id).join(',')})${o.mix ? `, "style" (1 of: ${STYLE_LIST.map(s => s.id).join(',')}, vary them, use 3D for spectacle and data3d for numbers)` : ''}.\nReturn a JSON array with one object per scene in order.\n\n` + parts.map((t, i) => `${i + 1}. ${t}`).join('\n'), 'default');
-    if (Array.isArray(plan)) plan.forEach((p, i) => { const c = v[i]; if (!c || !p) return; if (Array.isArray(p.icons)) { const ok = p.icons.filter(k => ICONS[k]); if (ok.length) c.icons = [...ok, ...c.icons].slice(0, 2); } if (STOCK_SCENES[p.stock]) c.stock = p.stock; if (p.keyword) c.kw = String(p.keyword).slice(0, 18); if (typeof p.title === 'string') c.aiTitle = p.title.slice(0, 40); if (p.asset && ASSET_BY_ID[p.asset]) c.aiAsset = p.asset; if (o.mix && STYLE_BY_ID[p.style]) c.style = p.style; });
+  if (aiReady()) {
+    setModal('Art-directing scenes…', `${aiLabel()} is directing every scene: props, set, mood, camera and on-screen words.`, .15);
+    const plan = await askJSON(`You are the creative director of a top faceless YouTube channel. Direct this video scene by scene so the visuals match the narration EXACTLY.
+For each numbered scene return an object with:
+- "props": 1-2 emoji characters that depict the exact objects/animals/places named in the line (e.g. a helicopter -> "🚁", money -> "💵", a door -> "🚪"). Never generic stars. Use the most specific emoji that exists.
+- "set": background, one of: ${Object.keys(STICK_SETS).join(', ')}, stock:desert, stock:space, stock:ocean, stock:mountains, stock:forest, stock:city, stock:neon
+- "mood": one of happy, shock, worried, angry, laugh, smug, think, sad (the narrator's emotion on this line)
+- "onText": the single most important word or number for the on-screen card (max 2 words, UPPERCASE) or ""
+- "icons": 2 ids from: ${ICON_KEYS.join(',')}
+- "stock": 1 of: ${STOCK_KEYS.join(',')}
+- "asset": best motion graphic id or "" from: ${ASSETS.filter(a => a.cat !== 'FX & transitions').map(a => a.id).join(',')}${o.mix ? `
+- "style": 1 of: ${STYLE_LIST.map(s => s.id).join(',')}. Vary styles for retention: stickman for comedy/reactions, flat for explaining, kinetic for punchy statements, minimal for facts about people/brands, doodle for concepts, city3d/clay for big hype moments, data3d for numbers, stockimg/stockvid for places and history.` : ''}
+Return ONLY a JSON array, one object per scene, in order.
+
+` + parts.map((t, i) => `${i + 1}. ${t}`).join('\n'), 'complex');
+    if (Array.isArray(plan)) plan.forEach((p, i) => { const c = v[i]; if (!c || !p) return; if (Array.isArray(p.props)) { const ok = p.props.filter(x => typeof x === 'string' && EMOJI_RE.test(x)).map(x => x.trim()).slice(0, 2); if (ok.length) c.props = ok; } if (typeof p.set === 'string' && (STICK_SETS[p.set] || /^stock:/.test(p.set))) c.set = p.set; if (typeof p.mood === 'string' && /^(happy|shock|worried|angry|laugh|smug|think|sad)$/.test(p.mood)) c.mood = p.mood; if (typeof p.onText === 'string') c.onText = p.onText.slice(0, 18);
+      if (Array.isArray(p.icons)) { const ok = p.icons.filter(k => ICONS[k]); if (ok.length) c.icons = [...ok, ...c.icons].slice(0, 2); } if (STOCK_SCENES[p.stock]) c.stock = p.stock; if (p.onText) c.kw = String(p.onText).slice(0, 18); if (p.asset && ASSET_BY_ID[p.asset]) c.aiAsset = p.asset; if (o.mix && STYLE_BY_ID[p.style]) c.style = p.style; });
   }
   reflow();
   // titles

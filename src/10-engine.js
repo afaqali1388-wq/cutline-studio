@@ -1,5 +1,7 @@
 /* ============ PROJECT MODEL, COMPOSITOR, PLAYER, EXPORT ============ */
-const MEDIA = {}; // id -> {type, el, url, name, buf, dur, peaks}
+const MEDIA = {};
+const TEXT_STYLES = new Set(['stickman', 'doodle', 'kinetic', 'minimal', 'motion', 'flat', 'city3d', 'data3d']);
+const ASSET_ZONE = { lt_bar: 'bottom', lt_glass: 'bottom', lt_split: 'bottom', lt_underline: 'bottom', subscribe: 'bottom', breaking: 'bottom', handle: 'top', comment: 'top', glassnote: 'top', counter: 'center', progress: 'center', statcard: 'center', ring: 'center', linechart: 'center', versus: 'full', checklist: 'center', countdown: 'center', chapter: 'full', quote: 'full', bignum: 'center', calendar: 'center', neonstat: 'full', phone: 'center', burst: 'center', like: 'center', callout: 'mid', pin: 'mid' }; // id -> {type, el, url, name, buf, dur, peaks}
 const ASPECTS = { '16:9': [1280, 720], '9:16': [720, 1280], '1:1': [1080, 1080], '4:5': [864, 1080] };
 const GRADES = { none: 'None', teal: 'Teal & orange', warm: 'Golden hour', noir: 'Noir B&W', vintage: 'Vintage film', vivid: 'Vivid pop', cool: 'Cool night', fade: 'Matte fade' };
 const TRANSITIONS = { cut: 'Cut', fade: 'Cross-fade', dip: 'Dip to black', slide: 'Slide push', zoom: 'Zoom punch', whip: 'Whip pan', wipe: 'Shape wipe', glitch: 'Glitch' };
@@ -23,7 +25,7 @@ function renderClip(ctx, W, H, c, lt, behind) {
   ctx.save();
   if (style === 'media') { const m = MEDIA[c.mediaId]; if (m && m.el) renderMedia(ctx, W, H, m.el, camAt(c.cam || 'dollyIn', t, lt, c.camInt ?? 1), m.type === 'image' && c.depth3d !== false, { behind }); else { ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H); behind && behind(); } }
   else if (style === 'stockimg' || style === 'stockvid') { renderStock(ctx, W, H, c.stock || 'city', c.seed, camAt(c.cam || 'dollyIn', t, lt, c.camInt ?? 1), { behind, loop: style === 'stockvid' ? (c.loop || LOOP_FOR[c.stock]) : null, tm: lt }); }
-  else if (RENDER2D[style]) { const cuts = ['flat', 'depth25', 'motion', 'sketch'].includes(style) && c.dur > 2.6; if (cuts) { const k = Math.floor(lt / 1.7), z = [1, 1.22, 1.1, 1.3][(k + (c.seed || 0)) % 4] * (1 + .04 * (1 - E.out(clamp((lt - k * 1.7) / .25)))); const fx = [.5, .4, .62, .5][(k + (c.seed || 0)) % 4] * W, fy = [.5, .45, .52, .4][(k + (c.seed || 0)) % 4] * H; ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-clamp(fx, W / 2 / z, W - W / 2 / z), -clamp(fy, H / 2 / z, H - H / 2 / z)); } RENDER2D[style](ctx, W, H, sc, t, lt, p); behind && behind(); }
+  else if (RENDER2D[style]) { const cuts = ['depth25', 'sketch'].includes(style) && c.dur > 2.6; if (cuts) { const k = Math.floor(lt / 1.7), z = [1, 1.22, 1.1, 1.3][(k + (c.seed || 0)) % 4] * (1 + .04 * (1 - E.out(clamp((lt - k * 1.7) / .25)))); const fx = [.5, .4, .62, .5][(k + (c.seed || 0)) % 4] * W, fy = [.5, .45, .52, .4][(k + (c.seed || 0)) % 4] * H; ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-clamp(fx, W / 2 / z, W - W / 2 / z), -clamp(fy, H / 2 / z, H - H / 2 / z)); } RENDER2D[style](ctx, W, H, sc, t, lt, p); behind && behind(); }
   else { render3D(ctx, W, H, sc, t, lt, p); behind && behind(); }
   ctx.restore();
   if (c.adj && (c.adj.b || c.adj.c || c.adj.s)) applyFilter(ctx, W, H, `brightness(${1 + (c.adj.b || 0)}) contrast(${1 + (c.adj.c || 0)}) saturate(${1 + (c.adj.s || 0)})`);
@@ -49,7 +51,7 @@ function composeFrame(ctx, W, H, t, opt = {}) {
   const p = pal(); ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   const v = P.tracks.video; if (!v.length) { ctx.fillStyle = '#16161c'; ctx.fillRect(0, 0, W, H); ctx.restore(); return; }
   const [c, i] = clipAt(t); const lt = t - c.start;
-  const behindTitles = () => P.tracks.titles.forEach(ti => { if (ti.layer === 'behind' && t >= ti.start && t < ti.start + ti.dur) drawTitle(ctx, W, H, ti, t - ti.start, p); });
+  const behindTitles = () => P.tracks.titles.forEach(ti => { if (TEXT_STYLES.has(c.style)) return; if (ti.layer === 'behind' && t >= ti.start && t < ti.start + ti.dur) drawTitle(ctx, W, H, ti, t - ti.start, p); });
   const layered = c.kind === 'media' || c.style === 'stockimg' || c.style === 'stockvid' || c.style === 'depth25';
   const tr = c.transition || 'cut', trd = c.trDur || .5, prev = v[i - 1];
   if (tr !== 'cut' && prev && lt < trd) {
@@ -68,12 +70,17 @@ function composeFrame(ctx, W, H, t, opt = {}) {
   } else renderClip(ctx, W, H, c, lt, layered ? behindTitles : null);
   if (!layered && !(tr !== 'cut' && prev && lt < trd)) behindTitles();
   applyGrade(ctx, W, H, c.grade || P.fx.grade);
-  P.tracks.overlays.forEach(o => { if (t >= o.start && t < o.start + o.dur) { const a = ASSET_BY_ID[o.assetId]; if (a) { ctx.save(); a.draw(ctx, W, H, t - o.start, o.dur, { ...a.def, ...o.o }, p); ctx.restore(); } } });
-  P.tracks.titles.forEach(ti => { if (ti.layer !== 'behind' && t >= ti.start && t < ti.start + ti.dur) drawTitle(ctx, W, H, ti, t - ti.start, p); });
-  if (P.captions.on) { const vc = v.find(x => t >= x.start && t < x.start + x.dur); if (vc && vc.words && !vc.noCaps && vc.style !== 'kinetic') drawCaptions(ctx, W, H, vc.words, t - vc.start, P.captions, p); }
+  /* ---- text zone manager: captions own the bottom strip; one headline layer at a time; nothing stacks ---- */
+  const vc = v.find(x => t >= x.start && t < x.start + x.dur); const capsOn = P.captions.on && vc && vc.words && vc.words.length && !vc.noCaps && vc.style !== 'kinetic';
+  const actO = P.tracks.overlays.filter(o => t >= o.start && t < o.start + o.dur && ASSET_BY_ID[o.assetId]);
+  const bigText = actO.some(o => ['center', 'full'].includes(ASSET_ZONE[o.assetId]));
+  actO.forEach(o => { const a = ASSET_BY_ID[o.assetId], z = ASSET_ZONE[o.assetId] || 'none'; ctx.save(); if (z === 'bottom' && capsOn && P.captions.pos !== 'top') ctx.translate(0, -H * (H > W ? .15 : .17)); if (z === 'center' && TEXT_STYLES.has(c.style)) { ctx.restore(); return; } a.draw(ctx, W, H, t - o.start, o.dur, { ...a.def, ...o.o }, p); ctx.restore(); });
+  if (!bigText && !TEXT_STYLES.has(c.style)) P.tracks.titles.forEach(ti => { if (ti.layer !== 'behind' && t >= ti.start && t < ti.start + ti.dur) drawTitle(ctx, W, H, capsOn && ti.pos === 'bottom' ? { ...ti, pos: 'top' } : ti, t - ti.start, p); });
+  if (capsOn) { const fullO = actO.some(o => ASSET_ZONE[o.assetId] === 'full'); if (!fullO) drawCaptions(ctx, W, H, vc.words, t - vc.start, P.captions, p); }
   if (P.fx.letterbox) ASSET_BY_ID.letterbox.draw(ctx, W, H, 2, 5, {}, p);
   if (P.fx.vignette > 0) { const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .72); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${P.fx.vignette})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   if (P.fx.grain > 0) drawGrain(ctx, W, H, P.fx.grain, t);
+  if (typeof drawBrand === 'function') drawBrand(ctx, W, H, t);
   if (opt.safe) drawSafe(ctx, W, H);
   ctx.restore();
 }

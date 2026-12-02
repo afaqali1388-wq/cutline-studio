@@ -6,24 +6,11 @@ function route() {
   let v = (location.hash || '#home').slice(1); if (!$('#v-' + v)) v = 'home'; if (VIEW === 'editor' && v !== 'editor' && PLAY.on) pause(); VIEW = v;
   $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   if (v === 'editor') { PLAY.onFrame = edFrame; refreshEditor(); } else if (v === 'create') { PLAY.onFrame = cvFrame; cvFrame(PLAY.t); } else PLAY.onFrame = null;
-  if (v === 'library') renderLibrary(); if (v === 'thumbs') thInit(); if (v === 'tools') toolsInit();
+  if (v === 'library') { renderLibrary(); renderProps(); } if (v === 'thumbs') thInit(); if (v === 'tools') toolsInit();
   HERO.on = v === 'home'; if (HERO.on) heroLoop(); window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
 function sizeCanvas(cv, scale = 1) { const [w, h] = ASPECTS[P.aspect]; const W = Math.round(w * scale), H = Math.round(h * scale); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } return [W, H]; }
-/* ---------- HOME ---------- */
-const HERO = { on: false, raf: 0, t0: performance.now() };
-const HERO_LINES = [['stickman', 'Wait, what? The door was locked the whole time!', 'LOCKED'], ['kinetic', 'Boost your channel with kinetic typography that hits every beat.', 'BOOST'], ['city3d', 'Pre-orders passed one billion dollars on day one.', '$1B'], ['minimal', 'Not just a creator. A whole media business.', 'CREATOR'], ['doodle', 'An idea is a seed. Write it down before it disappears.', 'IDEAS FIRST'], ['depth25', 'Grow your channel one great video at a time.', 'GROW'], ['clay', 'Meet the team behind every viral video.', 'THE TEAM'], ['stockvid', 'The city never sleeps, and neither do the algorithms.', 'NEVER SLEEPS'], ['motion', 'Hit subscribe for weekly breakdowns.', 'WEEKLY'], ['space', 'Explore the universe of possible stories.', 'EXPLORE'], ['flat', 'How do you explain a complex topic simply?', 'SIMPLE'], ['iso', 'Build a business that runs while you sleep.', 'BUILD IT']];
-const heroClips = HERO_LINES.map(([style, text, title], i) => ({ dur: 3.4, id: 'hero' + i, kind: 'scene', style, text, icons: pickIcons(text, 2), kw: keywords(text, 1)[0] || '', pose: poseFor(text), stock: pickStock(text), seed: 100 + i * 37, cam: CAMS[i % CAMS.length], palette: i % 2 ? 'Midnight' : 'Creator Pop', title, words: timeWords(text, 3.4) }));
-function heroLoop() {
-  cancelAnimationFrame(HERO.raf); const cv = $('#heroCanvas'), ctx = cv.getContext('2d');
-  const tick = () => { if (!HERO.on) return; const T = (performance.now() - HERO.t0) / 1000; const i = Math.floor(T / 3.4) % heroClips.length, c = heroClips[i], lt = T % 3.4;
-    const p = PALETTES[c.palette]; renderClip(ctx, 1280, 720, c, lt, () => drawTitle(ctx, 1280, 720, { text: ['stickman', 'kinetic', 'city3d', 'minimal', 'doodle'].includes(c.style) ? '' : c.title, style: ['impact', 'kinetic', 'gradient', 'outline', 'extrude', 'neon', 'marker', 'glitch'][i % 8], layer: 'behind', dur: 3.4, pos: c.style === 'doodle' || c.style === 'flat' ? 'top' : 'center' }, lt, p));
-    if (c.style !== 'kinetic') drawCaptions(ctx, 1280, 720, c.words, lt, { style: c.style === 'doodle' ? 'green' : 'amber', pos: 'bottom' }, p);
-    $('#heroTc').textContent = STYLE_BY_ID[c.style].name + ' · ' + fmtT(lt); $$('#heroStyles .chip').forEach((x, k) => x.style.background = k === i ? 'var(--ac)' : '');
-    HERO.raf = requestAnimationFrame(tick); };
-  tick();
-}
 const THUMB_CACHE = {};
 function styleThumb(id, cb) {
   if (THUMB_CACHE[id]) return cb(THUMB_CACHE[id]);
@@ -42,13 +29,6 @@ const PROBLEMS = [
   ['Titles, tags and chapters', 'Packaging is often rushed at upload time.', 'Creator tools write titles with a CTR checklist, descriptions, tags, and chapters taken from your timeline.'],
   ['No budget for stock or voice', 'Paid stock and voice subscriptions add up.', 'Every scene, asset and music bed is generated on your device; voices use free browser and open-source engines.'],
 ];
-function homeInit() {
-  $('#heroStyles').innerHTML = HERO_LINES.map(h => `<span class="chip">${esc(STYLE_BY_ID[h[0]].name)}</span>`).join('');
-  $('#probGrid').innerHTML = PROBLEMS.map(p => `<div class="card prob"><h3>${esc(p[0])}</h3><div class="small mut">${esc(p[1])}</div><div class="fix"><b>Fix in Cutline:</b> ${esc(p[2])}</div></div>`).join('');
-  $('#homeGal').innerHTML = STYLE_LIST.map(s => `<div class="card" data-s="${s.id}" tabindex="0"><canvas width="384" height="216"></canvas><div class="cap"><b>${esc(s.name)}</b><span class="small mut">${s.group} · ${esc(s.desc)}</span></div></div>`).join('');
-  const cards = $$('#homeGal .card'); let k = 0; const next = () => { if (k >= cards.length) return; const el = cards[k++]; styleThumb(el.dataset.s, c => { el.querySelector('canvas').getContext('2d').drawImage(c, 0, 0); setTimeout(next, 30); }); }; next();
-  cards.forEach(el => { const go = () => { CR.style = el.dataset.s; renderStyleGrid(); location.hash = '#create'; }; el.onclick = go; el.onkeydown = e => { if (e.key === 'Enter') go(); }; });
-}
 /* ---------- CREATE ---------- */
 const CR = { style: 'stickman', aspect: '16:9' };
 function fillSelect(sel, obj, val) { sel.innerHTML = Object.entries(obj).map(([k, v]) => `<option value="${k}">${esc(typeof v === 'string' ? v : v.name)}</option>`).join(''); if (val) sel.value = val; }

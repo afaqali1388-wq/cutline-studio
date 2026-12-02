@@ -5,12 +5,12 @@ const STYLE_LIST = [
   { id: 'stickman', name: 'Stickman cartoon', group: '2D', desc: 'Big-head stickmen with reactions, sets and shot cuts' },
   { id: 'kinetic', name: 'Kinetic typography', group: '2D', desc: 'Words slam in on the beat, yellow/white wipes' },
   { id: 'minimal', name: 'Clean minimal', group: '2D', desc: 'Studio grey or cream, hero circle, orbit labels' },
-  { id: 'flat', name: 'Flat characters', group: '2D', desc: 'Explainer-style people and props' },
+  { id: 'flat', name: 'Explainer cartoon', group: '2D', desc: 'Lip-synced cartoon presenter with gestures and real props' },
   { id: 'depth25', name: '2.7D depth', group: '2D', desc: 'Layered cut-outs with real parallax' },
   { id: 'motion', name: 'Motion graphics', group: '2D', desc: 'Kinetic shapes, badges, big type' },
   { id: 'city3d', name: '3D neon city cast', group: '3D', desc: 'Visor characters cheer in a pastel neon street' },
   { id: 'lowpoly', name: '3D low-poly world', group: '3D', desc: 'Faceted landscape, orbiting camera' },
-  { id: 'clay', name: '3D clay characters', group: '3D', desc: 'Soft toy-like people and props' },
+  { id: 'clay', name: '3D toon characters', group: '3D', desc: 'Toy-like cast with painted faces, lip-sync and shot cuts' },
   { id: 'iso', name: '3D isometric city', group: '3D', desc: 'Miniature city that builds itself' },
   { id: 'space', name: '3D space & planets', group: '3D', desc: 'Planets, rings, star field fly-through' },
   { id: 'product', name: '3D product studio', group: '3D', desc: 'Hero object on a turntable, soft light' },
@@ -81,7 +81,7 @@ function drawHand(ctx, x, y, s, tm) {
 function layoutIcons(W, H, n, r, portrait) {
   const pts = []; const cy = portrait ? H * .46 : H * .5;
   if (n === 1) pts.push([W * .5, cy]);
-  else if (portrait) pts.push([W * .5, H * .36], [W * .5, H * .62]);
+  else if (portrait) pts.push([W * .5, H * .3], [W * .5, H * .52]);
   else pts.push([W * .34, cy], [W * .66, cy]);
   return pts;
 }
@@ -192,12 +192,12 @@ function renderMotion(ctx, W, H, sc, t, tm, pal) {
   const bk = E.elastic(clamp(t * 2.2)); const bx = portrait ? W / 2 : W * .32, by = portrait ? H * .38 : H / 2, br = U * .22;
   ctx.save(); ctx.translate(bx, by); ctx.scale(bk, bk); ctx.rotate(Math.sin(tm) * .05);
   ctx.fillStyle = base; ctx.beginPath(); ctx.arc(0, 0, br, 0, TAU); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = U * .008; ctx.setLineDash([U * .02, U * .015]); ctx.lineDashOffset = -tm * 40; ctx.beginPath(); ctx.arc(0, 0, br * 1.15, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
-  drawIcon(ctx, sc.icons[0], 0, 0, br * 1.25, { ...pal, a: ['#fff', '#fff', c3, '#fff', c2] }, 'motion', clamp(t * 2.2)); ctx.restore();
+  if (sc.props && sc.props[0]) drawProp(ctx, sc.props[0], 0, 0, br * 1.25, { shadow: false }); else drawIcon(ctx, sc.icons[0], 0, 0, br * 1.25, { ...pal, a: ['#fff', '#fff', c3, '#fff', c2] }, 'motion', clamp(t * 2.2)); ctx.restore();
   // kinetic keyword stack
-  const words = (sc.kw ? [sc.kw] : []).concat(keywords(sc.text, 3).filter(w => w !== sc.kw)).slice(0, 3);
+  const words = [...new Set([(sc.kw || ''), ...keywords(sc.text, 4)].map(w => String(w).toLowerCase()).filter(Boolean))].slice(0, 3);
   ctx.textAlign = portrait ? 'center' : 'left'; const tx = portrait ? W / 2 : W * .56;
-  words.forEach((w, i) => { const k = E.out(clamp(t * 3 - .3 - i * .18)); const sz = U * (i === 0 ? .11 : .065); ctx.font = `900 ${sz}px "Archivo Black"`; ctx.globalAlpha = k; ctx.fillStyle = i === 0 ? '#fff' : (i === 1 ? c3 : c2);
-    const y = (portrait ? H * .7 : H * .42) + i * U * .11; ctx.fillText(w.toUpperCase(), tx + (1 - k) * U * .2 * (portrait ? 0 : 1), y + (1 - k) * (portrait ? 30 : 0)); });
+  const maxTW = portrait ? W * .86 : W * .4; words.forEach((w, i) => { const k = E.out(clamp(t * 3 - .3 - i * .18)); let sz = U * (i === 0 ? .11 : .065); ctx.font = `900 ${sz}px "Archivo Black"`; const mw = ctx.measureText(w.toUpperCase()).width; if (mw > maxTW) { sz *= maxTW / mw; ctx.font = `900 ${sz}px "Archivo Black"`; } ctx.globalAlpha = k; ctx.fillStyle = i === 0 ? '#fff' : (i === 1 ? c3 : c2);
+    const y = (portrait ? H * .54 : H * .36) + i * U * .1; ctx.fillText(w.toUpperCase(), tx + (1 - k) * U * .2 * (portrait ? 0 : 1), y + (1 - k) * (portrait ? 30 : 0)); });
   ctx.globalAlpha = 1;
 }
-const RENDER2D = { doodle: (...a) => renderBoardPro(...a), kinetic: (...a) => renderKinetic(...a), minimal: (...a) => renderMinimal(...a), stickclassic: renderStickman, sketch: renderSketch, stickman: (...a) => renderStickPro(...a), flat: renderFlat, depth25: renderDepth25, motion: renderMotion };
+const RENDER2D = { doodle: (...a) => renderBoardPro(...a), kinetic: (...a) => renderKinetic(...a), minimal: (...a) => renderMinimal(...a), stickclassic: renderStickman, sketch: renderSketch, stickman: (...a) => renderStickPro(...a), flat: (...a) => renderExplainer(...a), flatclassic: renderFlat, depth25: renderDepth25, motion: renderMotion };

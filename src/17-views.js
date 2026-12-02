@@ -1,5 +1,10 @@
 /* ============ LIBRARY, THUMBNAILS, CREATOR TOOLS, INIT ============ */
 const LIB = { cat: 'All', raf: 0 };
+let _propT = 0;
+async function renderProps() { const q = ($('#propQ').value || '').trim(); const loc = searchEmoji(q || 'star', q ? 90 : 60);
+  const html = loc.map(x => `<button class="pg" data-e="${esc(x.e)}" title="${esc(x.label)}">${x.e}<small>${esc(x.label)}</small></button>`).join(''); $('#propGrid').innerHTML = html;
+  const bind = () => $$('#propGrid .pg').forEach(b => b.onclick = () => { const o = b.dataset.icon ? { icon: b.dataset.icon, x: .75, y: .4, scale: 1 } : { text: b.dataset.e, x: .75, y: .4, scale: 1, outline: true }; snapshot(); P.tracks.overlays.push({ id: uid(), assetId: 'sticker', start: PLAY.t, dur: 3, o }); saveLocal(); toast('Sticker added at ' + fmtT(PLAY.t)); }); bind();
+  if (q) { const my = ++_propT; const ids = await iconifySearch(q, 60); if (my !== _propT || !ids.length) return; $('#propGrid').insertAdjacentHTML('beforeend', ids.map(id => `<button class="pg" data-icon="${esc(id)}" title="${esc(id)}"><img loading="lazy" alt="" src="https://api.iconify.design/${esc(id.split(':')[0])}/${esc(id.split(':')[1])}.svg?height=96"><small>${esc(id.split(':')[1].replace(/-/g, ' '))}</small></button>`).join('')); bind(); } }
 function renderLibrary() {
   const cats = ['All', ...ASSET_CATS]; $('#libCats').innerHTML = cats.map(c => `<button class="${LIB.cat === c ? 'on' : ''}" data-c="${c}">${c}</button>`).join('');
   $$('#libCats button').forEach(b => b.onclick = () => { LIB.cat = b.dataset.c; renderLibrary(); });
@@ -56,7 +61,7 @@ function thRender() {
   if (words > 5) { sc -= (words - 5) * 9; tips.push(`${words} words in the headline: aim for 2–5.`); } if (textH < .14) { sc -= 20; tips.push('Text is small at phone size: shorten it or raise the size.'); }
   const d = ctx.getImageData(0, 0, W, H).data; let lum = 0; for (let i = 0; i < d.length; i += 400) lum += (.2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2]) / 255; lum /= d.length / 400; const tl = hexToRgb(S.c1).reduce((a, v, i) => a + v / 255 * [.2126, .7152, .0722][i], 0); if (Math.abs(tl - lum) < .3 && !S.dark) { sc -= 15; tips.push('Low contrast between text and background: turn on Darken background.'); }
   if (S.subj === 'none' && S.char === 'none' && S.bg === 'solid') { sc -= 10; tips.push('Add a subject or character: a clear focal point earns more clicks.'); }
-  sc = clamp(sc, 0, 100); $('#thScore').innerHTML = `<b class="small">Readability</b><div class="bar"><i style="width:${sc}%;background:${sc > 70 ? 'var(--ok)' : sc > 45 ? 'var(--ac2)' : 'var(--ac)'}"></i></div><b>${Math.round(sc)}</b>`; $('#thTips').textContent = tips.join(' ') || 'Reads clearly at every size.';
+  feedPreview(); sc = clamp(sc, 0, 100); $('#thScore').innerHTML = `<b class="small">Readability</b><div class="bar"><i style="width:${sc}%;background:${sc > 70 ? 'var(--ok)' : sc > 45 ? 'var(--ac2)' : 'var(--ac)'}"></i></div><b>${Math.round(sc)}</b>`; $('#thTips').textContent = tips.join(' ') || 'Reads clearly at every size.';
   $('#thSzV').textContent = S.sz.toFixed(2) + '×';
 }
 function thBgOpts() { const el = $('#thBgOpts'), b = $('#thBg').value; TH.bg = b;
@@ -71,7 +76,7 @@ function thInit() {
     $('#thSize').innerHTML = Object.entries(TH_SIZES).map(([k, v]) => `<option value="${k}">${v[0]} · ${v[1]}×${v[2]}</option>`).join(''); $('#thFont').innerHTML = FONTS.map(f => `<option>${f}</option>`).join(''); $('#thSubj').innerHTML = '<option value="none">No prop</option>' + ICON_KEYS.map(k => `<option value="${k}" ${k === 'rocket' ? 'selected' : ''}>${k}</option>`).join('');
     $('#thTpl').innerHTML = Object.entries(TH_TPL).map(([k, v]) => `<button data-t="${k}" class="${k === TH.tpl ? 'on' : ''}">${v}</button>`).join('');
     $$('#thTpl button').forEach(b => b.onclick = () => { TH.tpl = b.dataset.t; $$('#thTpl button').forEach(x => x.classList.toggle('on', x === b)); thRender(); });
-    $('#thSize').onchange = e => { TH.size = e.target.value; thRender(); }; $('#thBg').onchange = thBgOpts;
+    $('#thSize').onchange = e => { TH.size = e.target.value; thRender(); }; ['fdDark', 'fdSquint'].forEach(id => $('#' + id).onchange = feedPreview); $('#thBg').onchange = thBgOpts;
     ['thHead', 'thSub', 'thFont', 'thC1', 'thC2', 'thC3', 'thSubj', 'thChar', 'thArrow', 'thCircle', 'thGlow', 'thDark', 'thSz'].forEach(id => $('#' + id).addEventListener('input', thRender));
     $('#thUpload').onchange = async e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.src = URL.createObjectURL(f); await img.decode().catch(() => { }); TH.img = img; thRender(); };
     $('#thDl').onclick = () => $('#thCanvas').toBlob(b => saveFile(slug(P.name) + '-' + TH.size + '.png', b), 'image/png');
@@ -109,6 +114,7 @@ function toolsInit() {
     <div class="card panel"><h3>Script doctor</h3><p class="small mut">Tightens your script for retention: open loops, shorter lines, a payoff, a clear CTA.</p><button class="btn" id="sdRun">Improve my script</button> ${copyBtn('sdOut')} <button class="btn sm" id="sdUse">Use in Script to video</button><div class="out" id="sdOut"></div></div>
     <div class="card panel"><h3>Captions & transcript</h3><p class="small mut">Download word-timed captions or copy a clean transcript.</p><div class="row"><button class="btn" id="ccSrt">Download .srt</button><button class="btn" id="ccVtt">Download .vtt</button><button class="btn" id="ccTr">Copy transcript</button></div></div>
     <div class="card panel"><h3>Upload checklist</h3><div id="ckList"></div></div>`;
+    toolsPro();
     document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (!b) return; const t = $('#' + b.dataset.copy).textContent; navigator.clipboard.writeText(t).then(() => toast('Copied', 'ok')).catch(() => toast('Select the text and copy it', 'err')); });
     const tlCheck = () => { const r = scoreTitle($('#tlCheck').value); $('#tlScore').innerHTML = `<div class="bar"><i style="width:${r.score}%"></i></div><b>${r.score}</b>`; $('#tlNotes').textContent = r.notes.join(' · '); };
     $('#tlCheck').oninput = tlCheck;
@@ -144,7 +150,7 @@ function toolsInit() {
 function onPlatformReady() { if ($('#voiceEng')) voiceOptions(); }
 (function init() {
   try { const s = localStorage.getItem('s2v_project'); if (s) { const p = JSON.parse(s); if (p && p.tracks) { P = p; P.tracks.video.forEach(c => { if (c.vbuf) c.vbuf = false; }); } } } catch (e) { }
-  homeInit(); createInit(); editorInit(); autoeditInit(); $('#libSearch').oninput = renderLibrary;
+  homeInit(); createInit(); editorInit(); autoeditInit(); $('#libSearch').oninput = renderLibrary; let pt; $('#propQ').oninput = () => { clearTimeout(pt); pt = setTimeout(renderProps, 250); }; loadEmojiFont();
   if (P.tracks.video.length) { renderBoard(); CR.aspect = P.aspect; $$('#aspSeg button').forEach(b => b.classList.toggle('on', b.dataset.a === P.aspect)); $('#btnGen').textContent = 'Regenerate video'; }
   route(); if (document.fonts) document.fonts.ready.then(() => { if (VIEW === 'editor') edFrame(PLAY.t); if (VIEW === 'create') cvFrame(PLAY.t); });
 })();

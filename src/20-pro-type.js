@@ -4,9 +4,9 @@ function phraseGroups(words) { const out = []; let cur = []; words.forEach(w => 
 function renderKinetic(ctx, W, H, sc, t, tm, pal) {
   const U = Math.min(W, H); const words = (sc.words && sc.words.length ? sc.words : timeWords(sc.text || sc.kw || 'Your story', sc.dur)); const groups = phraseGroups(words);
   let gi = 0; groups.forEach((g, i) => { if (tm >= g[0].s - .06) gi = i; }); const g = groups[gi]; const Y = '#F7C21B', WH = '#FFFFFF', INK = '#111111';
-  const bgOf = i => ((i + sc.seed) % 2 ? Y : WH); const gs = g[0].s - .06; const wk = E.inOut(clamp((tm - gs) / .32));
+  const bgOf = i => ((i + sc.seed) % 2 ? Y : WH); const gs = g[0].s - .06; const wk = E.inOut(clamp((tm - gs) / .22));
   ctx.fillStyle = gi > 0 ? bgOf(gi - 1) : bgOf(gi); ctx.fillRect(0, 0, W, H); if (gi === 0 || wk >= 1) { ctx.fillStyle = bgOf(gi); ctx.fillRect(0, 0, W, H); } else { ctx.fillStyle = bgOf(gi); ctx.beginPath(); ctx.arc(W / 2, H / 2, wk * Math.hypot(W, H) * .55, 0, TAU); ctx.fill(); }
-  const bg = bgOf(gi), key = bg === Y ? '#FFFFFF' : Y; const tpl = (gi + sc.seed) % 5;
+  const bg = bgOf(gi); const tpl = (gi + sc.seed) % 5; const key = tpl === 3 ? '#E8A500' : bg === Y ? '#FFFFFF' : '#E8A500';
   // layout lines: one word per line, small words shrink
   const items = g.map(w => { const raw = w.w.replace(/[^\w$%'.,-]/g, '').replace(/[.,]$/, ''); const small = SMALLW.has(raw.toLowerCase()); return { w, txt: raw.toUpperCase(), small }; });
   const important = items.reduce((b, it, i) => (!it.small && (it.txt.length > (items[b] ? items[b].txt.length : 0) || /\d/.test(it.txt)) ? i : b), -1);
@@ -14,15 +14,15 @@ function renderKinetic(ctx, W, H, sc, t, tm, pal) {
   ctx.font = `900 ${base}px Montserrat`; const meas = lines.map(it => ctx.measureText(it.txt).width * (it.small ? .5 : 1)); const maxw = Math.max(...meas, 1);
   const sz = Math.min(base, base * (W * (vert ? .62 : .74)) / maxw, H * .55 / (lines.reduce((a, it) => a + (it.small ? .55 : 1), 0) * .92)); const totalH = lines.reduce((a, it) => a + sz * (it.small ? .52 : .92), 0);
   ctx.save(); const exitK = gi < groups.length - 1 ? clamp((tm - (groups[gi + 1][0].s - .14)) / .14) : 0; const gsc = 1 + exitK * .25; ctx.translate(W / 2, H / 2); ctx.scale(gsc, gsc); ctx.globalAlpha = 1 - exitK; ctx.translate(-W / 2, -H / 2);
-  if (tpl === 3) { const R = Math.max(maxw * sz / base * .62, totalH * .75); const k = E.back(clamp((tm - gs) / .4)); ctx.fillStyle = bg === Y ? '#FFFFFF' : Y; ctx.beginPath(); ctx.arc(W / 2, H / 2, R * 1.35 * k, 0, TAU); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(W / 2, H / 2, R * 1.05 * k, 0, TAU); ctx.fill(); }
+  if (tpl === 3) { const R = Math.min(U * .33, Math.max(maxw * sz / base * .62, totalH * .75)); const k = E.back(clamp((tm - gs) / .4)); ctx.fillStyle = bg === Y ? '#FFFFFF' : Y; ctx.beginPath(); ctx.arc(W / 2, H / 2, R * 1.35 * k, 0, TAU); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(W / 2, H / 2, R * 1.05 * k, 0, TAU); ctx.fill(); }
   if (tpl === 4) { ctx.strokeStyle = INK; ctx.lineWidth = U * .006; ctx.lineCap = 'round'; const k = E.out(clamp((tm - gs) / .35)); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + .2, r0 = Math.max(maxw * sz / base, totalH) * .62 + U * .02, r1 = r0 + U * .06 * k; ctx.beginPath(); ctx.moveTo(W / 2 + Math.cos(a) * r0, H / 2 + Math.sin(a) * r0 * .8); ctx.lineTo(W / 2 + Math.cos(a) * r1, H / 2 + Math.sin(a) * r1 * .8); ctx.stroke(); } }
   let y = H / 2 - totalH / 2; const blockW = maxw * sz / base; const left = tpl === 1 || vert;
-  lines.forEach((it, li) => { const s = it.small ? sz * .5 : sz; y += s * (it.small ? 1.04 : .92); const age = tm - it.w.s; if (age < -.02) return; const k = E.out(clamp(age / .22)); const dir = li % 2 ? 1 : -1;
+  lines.forEach((it, li) => { const s = it.small ? sz * .5 : sz; y += s * (it.small ? 1.04 : .92); const age = tm - Math.max(gs + .05, it.w.s - .18); if (age < 0) return; const k = E.out(clamp(age / .22)); const dir = li % 2 ? 1 : -1;
     ctx.font = `900 ${s}px Montserrat`; ctx.textBaseline = 'alphabetic'; const w = ctx.measureText(it.txt).width; let x = left ? W / 2 - blockW / 2 + (vert ? sz * .55 : 0) : W / 2 - w / 2; if (tpl === 3) x = W / 2 - w / 2;
     const col = items.indexOf(it) === important ? key : INK; const off = (1 - k) * W * .28 * dir; const sc2 = tpl === 0 ? lerp(1.7, 1, E.back(clamp(age / .3))) : 1;
     for (let gh = 3; gh >= 1 && k < 1; gh--) { ctx.globalAlpha = (1 - exitK) * .12 * (1 - k); ctx.fillStyle = col; ctx.fillText(it.txt, x + off + dir * gh * U * .03 * (1 - k) * -1, y); }
     ctx.globalAlpha = (1 - exitK) * clamp(k * 1.6); ctx.save(); ctx.translate(x + off + w / 2, y - s * .35); ctx.scale(sc2, sc2); ctx.fillStyle = col; ctx.fillText(it.txt, -w / 2, s * .35); ctx.restore(); });
-  if (vert) { const age = tm - vert.w.s; if (age >= -.02) { const k = E.out(clamp(age / .25)); ctx.globalAlpha = (1 - exitK) * k; ctx.save(); ctx.translate(W / 2 - blockW / 2 + sz * .1, H / 2 + totalH / 2 - (1 - k) * U * .1); ctx.rotate(-Math.PI / 2); ctx.font = `900 ${sz * .32}px Montserrat`; ctx.fillStyle = INK; ctx.fillText(vert.txt, 0, 0); ctx.restore(); } }
+  if (vert) { const age = tm - Math.max(gs + .05, vert.w.s - .18); if (age >= 0) { const k = E.out(clamp(age / .25)); ctx.globalAlpha = (1 - exitK) * k; ctx.save(); ctx.translate(W / 2 - blockW / 2 + sz * .1, H / 2 + totalH / 2 - (1 - k) * U * .1); ctx.rotate(-Math.PI / 2); ctx.font = `900 ${sz * .32}px Montserrat`; ctx.fillStyle = INK; ctx.fillText(vert.txt, 0, 0); ctx.restore(); } }
   ctx.restore(); ctx.globalAlpha = 1;
 }
 /* ---------- clean minimal (grey studio / warm cream) ---------- */
@@ -32,7 +32,7 @@ function renderMinimal(ctx, W, H, sc, t, tm, pal) {
   if (warm) { ctx.strokeStyle = 'rgba(160,90,30,.07)'; ctx.lineWidth = 1; for (let x = 0; x < W; x += U * .06) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } for (let y = 0; y < H; y += U * .06) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
   ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2);
   const ink = warm ? '#4A3424' : '#3B3B3B', acc = warm ? '#F28C28' : '#B7F26B';
-  let numM = String(sc.text).match(/[$]?\d[\d,.]*\s?(%|k|m|million|billion|b)?/i); if (numM && !(parseFloat(numM[0].replace(/[^\d.]/g, '')) >= 10 || /[$%]|million|billion/i.test(numM[0]))) numM = null; const head = numM ? null : (sc.title || punchTitle(sc.text, 2));
+  let numM = String(sc.text).match(/[$]?\d[\d,.]*\s?(million|billion|%|k|m|b)?/i); if (numM && !(parseFloat(numM[0].replace(/[^\d.]/g, '')) >= 10 || /[$%]|million|billion/i.test(numM[0]))) numM = null; const head = numM ? null : (sc.title || punchTitle(sc.text, 2));
   const hy = portrait ? H * .2 : H * .2;
   if (numM) { const target = parseFloat(numM[0].replace(/[^\d.]/g, '')) || 0; const v = target * E.out(clamp(tm / 1.4)); const pre = numM[0].match(/^\$/) ? '$' : ''; const suf = (numM[1] || '').trim(); const str = pre + (target >= 100 ? Math.round(v).toLocaleString() : v.toFixed(target % 1 ? 1 : 0)) + (suf.length <= 2 ? suf : ' ' + suf);
     ctx.font = `800 ${U * .13}px Poppins`; ctx.textAlign = 'center'; ctx.fillStyle = acc === '#B7F26B' ? '#3B3B3B' : acc; ctx.globalAlpha = clamp(tm / .3); ctx.fillText(str, W / 2, hy + U * .05); ctx.globalAlpha = 1; }
@@ -92,27 +92,23 @@ function buildCity3D(sc, pal, W, H) {
     const lm = mat('#2F9E6B', { rough: .8, flat: true }); for (let i = 0; i < 7; i++) { const lf = new THREE.Mesh(new THREE.ConeGeometry(.35, 2.6, 4), lm); lf.scale.set(1, 1, .25); const piv = new THREE.Group(); piv.position.set(Math.sin(1.5) * .4 + .2, hh, 0); piv.rotation.y = i / 7 * TAU; lf.rotation.z = -1.95; lf.position.x = 1.2; lf.castShadow = true; piv.add(lf); g.add(piv); } g.position.set(x, 0, z); scene.add(g); };
   palm(-5.5, -1.5, 5.5); palm(5.8, -2.5, 6.2); palm(-9, -4, 6.8); palm(9.5, -5, 5);
   // neon billboard with the scene's key number / word
-  const num = (String(sc.text).match(/[$]?\d[\d,.]*\s?(%|k|m|b|million|billion)?/i) || [])[0]; const label = (num || sc.kw || keywords(sc.text, 1)[0] || 'NEW').toUpperCase();
+  const num = (String(sc.text).match(/[$]?\d[\d,.]*\s?(million|billion|%|k|m|b)?/i) || [])[0]; const label = (num || sc.kw || keywords(sc.text, 1)[0] || 'NEW').toUpperCase();
   const bt = canvasTex(1024, 576, (x, w, h) => { x.fillStyle = '#140A2A'; x.fillRect(0, 0, w, h); x.strokeStyle = '#FF4FD8'; x.lineWidth = 18; x.shadowColor = '#FF4FD8'; x.shadowBlur = 30; x.strokeRect(24, 24, w - 48, h - 48); x.shadowBlur = 40; x.shadowColor = '#FFFFFF'; x.fillStyle = '#FFFFFF'; let fs = 220; x.font = `900 ${fs}px Montserrat, Arial`; while (x.measureText(label).width > w - 120 && fs > 60) { fs -= 10; x.font = `900 ${fs}px Montserrat, Arial`; } x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(label, w / 2, h * .46); x.shadowBlur = 0; x.fillStyle = '#FF7AB8'; x.font = '700 54px Montserrat, Arial'; x.fillText((keywords(sc.text, 3)[1] || 'LIVE').toUpperCase(), w / 2, h * .8); });
   const bb = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.6), new THREE.MeshStandardMaterial({ map: bt, emissiveMap: bt, emissive: col3('#ffffff'), emissiveIntensity: 1.1, color: col3('#000000') })); bb.position.set(0, 7.2, -8.6); scene.add(bb); const bg2 = glow('#FF4FD8', 9); bg2.position.set(0, 7.2, -8.8); bg2.material.opacity = .45; scene.add(bg2);
   [-2.6, 2.6].forEach(x => { const pole = new THREE.Mesh(new THREE.BoxGeometry(.2, 5.4, .2), mat('#2A2540')); pole.position.set(x, 2.7, -8.7); scene.add(pole); });
   // cast
   const shirts = ['#9B7BE8', '#F08DBA', '#4FC7AE', '#F2F2F2', '#F5B342'], skins = ['#F1C9A5', '#C98E63', '#8D5A3B', '#F6D7BE', '#A86F48'], hairs = ['#2B1A12', '#5A3A1E', '#D9D9D9', '#111', '#8C2F1B'];
-  const n = H > W ? 3 : 5; const cast = []; for (let i = 0; i < n; i++) { const p = blockPerson({ shirt: shirts[(i + sc.seed) % 5], skin: skins[(i * 2 + sc.seed) % 5], hair: hairs[(i + sc.seed * 3) % 5], bun: (i + sc.seed) % 3 === 0, beard: (i + sc.seed) % 4 === 1, visor: ['#BFF6FF', '#FFE08A', '#FFC2F0'][i % 3] }); p.position.set((i - (n - 1) / 2) * 1.35, .1, 1.2 + Math.abs(i - (n - 1) / 2) * -.35); p.rotation.y = -(i - (n - 1) / 2) * .12; scene.add(p); cast.push(p); }
+  const n = H > W ? 3 : 5; const cast = []; for (let i = 0; i < n; i++) { const p = toonChar3D(CAST3D[(i + sc.seed) % 5]); p.position.set((i - (n - 1) / 2) * 1.25, .1, 1.2 + Math.abs(i - (n - 1) / 2) * -.35); p.rotation.y = -(i - (n - 1) / 2) * .15; p.scale.setScalar(1.25); scene.add(p); cast.push(p); }
   const money = /\b(money|dollars?|billion|million|cash|rich|\$|sales|revenue|profit)\b/i.test(sc.text) || /\$/.test(sc.text); const bills = [];
   if (money) { const bm = new THREE.MeshStandardMaterial({ map: billTex(), side: THREE.DoubleSide, roughness: .8 }); for (let i = 0; i < 70; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.5, .25), bm); b.position.set((r() - .5) * 12, 2 + r() * 10, (r() - .5) * 6 + 1); b.userData = { v: .6 + r() * .8, s: r() * 6, w: r() * 3 + 1, y0: r() * 12 }; scene.add(b); bills.push(b); } }
   const lead = cast[Math.floor(n / 2)]; const mood = moodFor(sc.text); const poseAll = mood === 'shock' ? 'shock' : /\b(win|grow|million|billion|best|record|success)\b/i.test(sc.text) || money ? 'cheer' : 'talk';
-  const update = (t, tm) => {
+  const update = (t, tm, s2) => {
     const k = Math.floor(tm / 1.7), u = (tm % 1.7) / 1.7, shot = (k + sc.seed) % 4;
     if (shot === 0) { cam.position.set(lerp(-.6, .6, u), .9, lerp(8.5, 7.2, u)); cam.lookAt(0, 2.2, 0); }
     else if (shot === 1) { const a = -.5 + u * .4; cam.position.set(Math.sin(a) * 13, 4.5, Math.cos(a) * 13); cam.lookAt(0, 2.6, -1); }
-    else if (shot === 2) { cam.position.set(lead.position.x + .6, 2.4, lead.position.z + lerp(4.2, 3.6, u)); cam.lookAt(lead.position.x, 2.1, lead.position.z); }
+    else if (shot === 2) { cam.position.set(lead.position.x + .7, 2.6, lead.position.z + lerp(4.6, 4.1, u)); cam.lookAt(lead.position.x, 2.45, lead.position.z); }
     else { cam.position.set(lerp(1.5, -1.5, u), 3.4, 7.5); cam.lookAt(0, 5.2, -8); }
-    cast.forEach((p, i) => { const ph = tm * 6 + i * 1.3; const [la, ra] = p.userData.arms;
-      if (poseAll === 'cheer') { p.position.y = .1 + Math.abs(Math.sin(ph)) * .25; la.rotation.z = -2.7 + Math.sin(ph) * .2; ra.rotation.z = 2.7 - Math.sin(ph) * .2; }
-      else if (poseAll === 'shock') { la.rotation.z = -1.2; ra.rotation.z = 1.2; la.rotation.x = ra.rotation.x = -1.2; p.userData.head.rotation.x = -.15; p.position.y = .1 + Math.sin(tm * 40 + i) * .015; }
-      else { la.rotation.z = -.15 - Math.sin(tm * 2 + i) * .1; ra.rotation.z = p === lead ? 1.3 + Math.sin(tm * 3) * .3 : .15; ra.rotation.x = p === lead ? -.6 : 0; p.userData.head.rotation.y = Math.sin(tm * 1.3 + i) * .25; }
-      p.userData.mouth.scale.y = p === lead ? 1 + Math.abs(Math.sin(tm * 11)) * 3 : 1; });
+    const words = (s2 || sc).words; cast.forEach((p, i) => { animToon(p, { tm, ph: i * 1.3, y0: .1, mood: poseAll === 'shock' ? 'shock' : p === lead ? mood : 'happy', talk: p === lead ? mouthOpen(words, tm) : 0, pose: p === lead && poseAll === 'talk' ? 'talk' : poseAll === 'talk' ? (i % 2 ? 'point' : 'talk') : poseAll }); });
     bills.forEach(b => { const d = b.userData; b.position.y = 12 - ((tm * 1.3 * d.v + d.y0) % 12); b.rotation.set(tm * d.w + d.s, tm * d.w * .7, Math.sin(tm + d.s)); });
     bg2.material.opacity = .35 + .1 * Math.sin(tm * 3);
   };

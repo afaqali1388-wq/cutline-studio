@@ -1,14 +1,26 @@
 /* ============ PLATFORM: AI (Claude via page capability, local fallbacks), downloads ============ */
 const CL = { sample: null, tts: null, dl: null };
+function updateAiBadge() { const b = $('#aiBadge'); if (!b) return; b.hidden = false; b.textContent = aiReady() ? '● AI: ' + aiLabel() : '○ Connect AI'; b.classList.toggle('off', !aiReady()); }
 (async () => {
+  setTimeout(updateAiBadge, 50);
   if (!window.claude || !window.claude.use) return;
   try { CL.sample = await claude.use('sample'); } catch (e) { }
   try { CL.tts = await claude.use('tts'); VOICE.claude = CL.tts; } catch (e) { }
   try { CL.dl = await claude.use('downloads'); } catch (e) { }
-  if (CL.sample) { $('#aiBadge').hidden = false; }
+  updateAiBadge();
   if (typeof onPlatformReady === 'function') onPlatformReady();
 })();
+/* Free AI on your own domain: the viewer's own free Google Gemini key (or any OpenAI-compatible endpoint). Stored only in their browser. */
+const AIS = (() => { try { return JSON.parse(localStorage.getItem('cut_ai') || '{}'); } catch (e) { return {}; } })();
+function aiReady() { return !!(CL.sample || AIS.key); }
+function aiLabel() { return CL.sample ? 'Claude' : AIS.key ? (AIS.provider === 'openai' ? 'Custom AI' : 'Gemini') : ''; }
+async function askKey(prompt, tier) {
+  const gem = AIS.provider !== 'openai'; const url = gem ? 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' : AIS.url; const model = AIS.model || (gem ? (tier === 'quick' ? 'gemini-2.5-flash-lite' : 'gemini-2.5-flash') : 'gpt-4o-mini');
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + AIS.key }, body: JSON.stringify({ model, messages: [{ role: 'user', content: prompt }], temperature: .8 }) });
+  if (!r.ok) throw new Error('AI ' + r.status); const j = await r.json(); return j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : null;
+}
 async function ask(prompt, tier = 'default') {
+  if (!CL.sample && AIS.key) { try { return await askKey(prompt, tier); } catch (e) { toast('AI request failed (' + e.message + '), used the built-in generator', 'err'); return null; } }
   if (!CL.sample) return null;
   try { const r = await CL.sample(prompt, { modelTier: tier }); return r.text; } catch (e) { if (e && e.code === 'not_granted') { CL.sample = null; $('#aiBadge').hidden = true; } else toast('AI is busy, used the built-in generator instead'); return null; }
 }

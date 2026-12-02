@@ -10,32 +10,74 @@
     <a href="#thumbs" data-v="thumbs">Thumbnails</a>
     <a href="#tools" data-v="tools">Creator tools</a>
   </nav>
-  <span class="ai" id="aiBadge" hidden>● AI on</span>
+  <button class="ai" id="aiBadge" hidden type="button">○ Connect AI</button>
 </header>
 
 <!-- ================= HOME ================= -->
 <section class="view" id="v-home">
-  <div class="hero">
-    <div>
-      <span class="chip">Free · runs in your browser · no paid APIs</span>
-      <h1 style="margin-top:14px">Paste a script. Get a finished YouTube video.</h1>
-      <p class="lead">Cutline turns a script into scenes, voice, synced captions, titles and music in 18 animation styles: big-head stickman cartoons, hand-drawn whiteboard, kinetic typography, clean minimal, a 3D neon city cast and more. Then it hands you a full timeline editor, an auto-cutter for raw footage, a motion-graphics library and a thumbnail studio.</p>
-      <div class="row"><a class="btn pri" href="#create">Start from a script</a><a class="btn" href="#autoedit">Auto-edit my footage</a></div>
-      <div class="stylestrip" id="heroStyles"></div>
+  <div class="hx">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="hx-in">
+      <div class="hx-copy">
+        <span class="eyebrow"><b class="dot"></b>Script-to-video studio for YouTubers</span>
+        <h1 class="h1">Turn a script into a<br><span class="rot" id="rotWord">stickman cartoon</span><br>in minutes.</h1>
+        <p class="lead">Paste your narration. Cutline directs every scene: characters act out each line, words land with the voice, the camera cuts on the beat, and you get a timeline to fine-tune it all before exporting.</p>
+        <div class="row cta"><a class="btn pri big" href="#create">Start creating, free</a><a class="btn ghost big" href="#autoedit">Auto-edit my footage</a></div>
+        <ul class="facts"><li><b>18</b> animation styles</li><li><b>Lip-synced</b> 2D &amp; 3D casts</li><li><b>No uploads</b> everything renders on your device</li></ul>
+      </div>
+      <div class="hx-stage" id="hxStage">
+        <div class="mon"><canvas id="heroCanvas" width="1280" height="720"></canvas>
+          <div class="mon-bar"><span class="rec"><i></i>LIVE RENDER</span><span id="heroTc">0:00.0</span></div>
+          <div class="mon-tl"><div class="hwave" id="heroWave"></div><div class="ph2" id="heroPh"></div></div>
+        </div>
+        <div class="flt f1"><b id="heroScene">Scene 1</b><span id="heroStyleName">Stickman cartoon</span></div>
+        <div class="flt f2"><span class="pulse"></span>Captions synced to voice</div>
+        <div class="flt f3"><span>Camera</span><b id="heroShot">Close-up</b></div>
+        <div class="chips" id="heroChips"></div>
+      </div>
     </div>
-    <div class="monitor"><canvas id="heroCanvas" width="1280" height="720"></canvas><div class="tc"><i></i><span id="heroTc">REC 0:00.0</span></div></div>
   </div>
-  <div class="band">
-    <h2>Every style renders live, in code</h2>
-    <p class="mut">Click any style to start a video with it. Each scene picks its own props, poses and camera move from what your script says.</p>
-    <div class="gal" id="homeGal"></div>
+  <div class="marq" aria-label="Animation styles"><div class="marq-in" id="marq"></div></div>
+  <div class="band rv">
+    <h2 class="h2">From script to upload in three moves</h2>
+    <div class="steps">
+      <div class="step"><span class="num">01</span><h3>Paste or generate a script</h3><p>Write it yourself, or type a topic and let AI draft a hook-first script.</p><div class="typer"><span id="typer"></span><i class="caret"></i></div></div>
+      <div class="step"><span class="num">02</span><h3>AI directs every scene</h3><p>Props, sets, moods, camera cuts and on-screen words are chosen per line, in the style you pick or mixed for retention.</p><canvas id="stepCv" width="640" height="360"></canvas></div>
+      <div class="step"><span class="num">03</span><h3>Polish and export</h3><p>Trim on the timeline, fix pacing in one click, design the thumbnail, export video and captions.</p><div class="exp"><div class="exp-file"><b>my-video.webm</b><span>1080p · captions.srt · thumbnail.png</span></div><div class="exp-bar"><i></i></div></div></div>
+    </div>
   </div>
-  <div class="band">
-    <h2>The problems creators report most, and the tool here that fixes each</h2>
-    <p class="mut">From creator surveys and comment analyses published in 2026: editing is the single biggest bottleneck, followed by packaging (titles, thumbnails) and retention.</p>
+  <div class="band rv">
+    <h2 class="h2">A whole production team in one tab</h2>
+    <div class="bento">
+      <a class="bx b-auto" href="#autoedit"><h3>Auto editor</h3><p>Drop raw clips and a voiceover. It finds every spoken line, cuts the dead air and lays the most active footage on each line.</p><div class="mini-wave" aria-hidden="true"></div></a>
+      <a class="bx b-thumb" href="#thumbs"><h3>Thumbnail studio</h3><p>Three auto-designed variants from your own video, checked at real phone sizes before you upload.</p><canvas id="bxThumb" width="640" height="360"></canvas></a>
+      <a class="bx b-radar" href="#tools"><h3>Retention Radar</h3><p>Scans your rendered video second by second and flags the moments viewers are most likely to leave, with a fix for each.</p><canvas id="bxRadar" width="640" height="200"></canvas></a>
+      <a class="bx b-lib" href="#library"><h3>Motion library</h3><p>Lower thirds, counters, glass phone mockups, callouts and transitions that take your colours.</p><canvas id="bxLib" width="640" height="360"></canvas></a>
+      <a class="bx b-cast" href="#create"><h3>Characters that act</h3><p>Mouths follow the voice, hands gesture on key words, faces react to what you say.</p><canvas id="bxCast" width="640" height="360"></canvas></a>
+    </div>
+  </div>
+  <div class="band rv">
+    <h2 class="h2">Built around what actually stalls channels</h2>
+    <p class="mut">Creator surveys and comment studies published in 2026 rank editing as the biggest bottleneck, ahead of packaging and retention.</p>
     <div class="grid3" id="probGrid"></div>
   </div>
-  <div class="foot">Cutline Studio · everything renders on your device · exports WebM video, PNG thumbnails and SRT captions</div>
+  <div class="band rv" id="pricing">
+    <h2 class="h2">Simple plans</h2>
+    <div class="plans">
+      <div class="plan"><h3>Free</h3><div class="price"><b>$0</b></div><ul><li>All 18 styles</li><li>720p export</li><li>Auto editor &amp; thumbnails</li><li>Creator tools</li></ul><a class="btn big" href="#create">Start free</a></div>
+      <div class="plan hot"><span class="tag">Most popular</span><h3>Creator</h3><div class="price"><b>$12</b><span>/month</span></div><ul><li>1080p, no watermark</li><li>Brand kit on every video</li><li>Retention Radar &amp; Script X-Ray</li><li>Priority new styles</li></ul><button class="btn pri big" disabled>Coming soon</button></div>
+      <div class="plan"><h3>Studio</h3><div class="price"><b>$29</b><span>/month</span></div><ul><li>Everything in Creator</li><li>Multiple channel brand kits</li><li>Shorts batch export</li><li>Commercial licence</li></ul><button class="btn big" disabled>Coming soon</button></div>
+    </div>
+  </div>
+  <div class="band rv faq">
+    <h2 class="h2">Questions</h2>
+    <details><summary>Do my files get uploaded anywhere?</summary><p>No. Rendering, cutting and exporting all happen in your browser, so your footage never leaves your device.</p></details>
+    <details><summary>Which voice ends up in the exported video?</summary><p>The Studio neural voice (free, open-source Kokoro) and any voiceover you record or import are mixed into the export. Browser voices are for previewing.</p></details>
+    <details><summary>How does the AI scene direction work?</summary><p>Inside Claude it uses Claude. On this site, connect a free Google Gemini key from the AI button at the top; it stays in your browser. Without one, a built-in director picks props and styles from your words.</p></details>
+    <details><summary>Can I monetize videos made here?</summary><p>Everything is generated for you, with no stock licences to track. Add your own voice, opinions and research: YouTube rewards original, non-repetitive content.</p></details>
+  </div>
+  <div class="final rv"><h2 class="h2">Your next video is one script away.</h2><a class="btn pri big" href="#create">Open the studio</a></div>
+  <div class="foot">Cutline Studio · renders on your device · WebM video, PNG thumbnails, SRT/VTT captions</div>
 </section>
 
 <!-- ================= CREATE ================= -->
@@ -161,6 +203,9 @@
     <p class="mut">Every asset is drawn in code, so it stays sharp at any size, takes your colours and text, and animates in and out. Click one to add it at the editor's playhead.</p>
     <div class="seg" id="libCats" style="margin-top:12px"></div>
     <div class="gal" id="libGrid"></div>
+    <div class="row" style="margin-top:48px"><h2 class="grow">Props &amp; icons</h2><input type="text" id="propQ" placeholder="Search any object: helicopter, pizza, trophy…" style="max-width:380px"></div>
+    <p class="mut" id="propInfo">1,900+ colour emoji props built in, and over 200,000 open-source icons through Iconify when you are online. Every scene also picks props automatically from the words in your script. Click one to place it as an animated sticker at the editor's playhead.</p>
+    <div class="propgrid" id="propGrid"></div>
   </div>
 </section>
 
@@ -170,6 +215,7 @@
     <div>
       <div class="thumbwrap"><canvas id="thCanvas" width="1280" height="720"></canvas></div>
       <div class="card panel" style="margin-top:12px"><h3>How it reads on a phone</h3><p class="small mut">Most YouTube views happen on mobile, where thumbnails are tiny. If the headline is unreadable here, shorten it.</p><div class="mobile" id="thMobile"></div><div class="score" id="thScore"></div><div class="small mut" id="thTips"></div></div>
+      <div class="card panel" style="margin-top:12px"><h3>In the feed</h3><p class="small mut">Your thumbnail among other videos. The squint test blurs everything: if your headline still reads, it will stop the scroll.</p><div class="row" style="gap:14px"><label class="row small" style="gap:6px"><input type="checkbox" id="fdDark" checked> Dark mode</label><label class="row small" style="gap:6px"><input type="checkbox" id="fdSquint"> Squint test</label></div><div id="thFeed" class="feed dk"></div></div>
     </div>
     <div>
       <div class="card panel">
@@ -201,6 +247,11 @@
 <!-- ================= TOOLS ================= -->
 <section class="view" id="v-tools"><div class="tools" id="toolsGrid"></div></section>
 
+<div class="modal" id="aiModal"><div class="card"><h3>Connect free AI</h3><p class="small mut">Inside Claude, AI is built in. On your own site, paste a free Google Gemini API key (from aistudio.google.com → Get API key). It is stored only in this browser and sent only to the AI provider.</p>
+<label class="f" for="aiProv">Provider</label><select id="aiProv"><option value="gemini">Google Gemini (free tier)</option><option value="openai">OpenAI-compatible endpoint</option></select>
+<div id="aiUrlWrap" hidden><label class="f" for="aiUrl">Endpoint URL</label><input type="text" id="aiUrl" placeholder="https://…/v1/chat/completions"></div>
+<label class="f" for="aiKey">API key</label><input type="text" id="aiKey" placeholder="Paste key" autocomplete="off"><label class="f" for="aiModel">Model (optional)</label><input type="text" id="aiModel" placeholder="gemini-2.5-flash">
+<div class="row" style="margin-top:14px"><button class="btn" id="aiClear">Disconnect</button><span class="grow"></span><button class="btn" id="aiClose">Cancel</button><button class="btn pri" id="aiSave">Save</button></div></div></div>
 <div class="modal" id="modal"><div class="card"><h3 id="mTitle">Working…</h3><p class="small mut" id="mText"></p><div class="prog"><i id="mBar"></i></div><div class="row"><span class="grow"></span><button class="btn" id="mCancel">Cancel</button><button class="btn pri" id="mOk" hidden>Download</button></div></div></div>
 <div id="toasts"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
