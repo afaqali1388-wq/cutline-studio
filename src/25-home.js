@@ -38,7 +38,8 @@ function homeInit() {
   new IntersectionObserver(es => es.forEach(e => HERO.vis = e.isIntersecting)).observe(st);
   // rotating word
   const words = ['stickman cartoon', '3D animated', 'whiteboard', 'kinetic type', 'explainer', 'faceless Short']; let wi = 0; const rw = $('#rotWord');
-  setInterval(() => { if (VIEW !== 'home') return; rw.classList.add('out'); setTimeout(() => { wi = (wi + 1) % words.length; rw.textContent = words[wi]; rw.classList.remove('out'); rw.classList.add('pre'); requestAnimationFrame(() => requestAnimationFrame(() => rw.classList.remove('pre'))); }, 420); }, 2600);
+  const fitRot = () => { rw.style.fontSize = ''; rw.style.height = ''; rw.style.lineHeight = ''; const max = rw.closest('h1').clientWidth; const w = rw.scrollWidth; if (w > max && max > 0) { const k = max / w * .98; rw.style.fontSize = k + 'em'; rw.style.height = rw.style.lineHeight = (1.12 / k) + 'em'; } }; fitRot(); addEventListener('resize', fitRot);
+  setInterval(() => { if (VIEW !== 'home') return; rw.classList.add('r-out'); setTimeout(() => { wi = (wi + 1) % words.length; rw.textContent = words[wi]; fitRot(); rw.classList.remove('r-out'); rw.classList.add('r-pre'); requestAnimationFrame(() => requestAnimationFrame(() => rw.classList.remove('r-pre'))); }, 420); }, 2600);
   // marquee (two copies for a seamless loop)
   const tiles = STYLE_LIST.map(s => `<a class="mq" href="#create" data-s="${s.id}"><canvas width="384" height="216"></canvas><span>${esc(s.name)}</span></a>`).join(''); $('#marq').innerHTML = tiles + tiles;
   const mqs = $$('#marq .mq'); let k = 0; const next = () => { if (k >= mqs.length) return; const el = mqs[k++]; styleThumb(el.dataset.s, c => { el.querySelector('canvas').getContext('2d').drawImage(c, 0, 0); setTimeout(next, 25); }); }; next();

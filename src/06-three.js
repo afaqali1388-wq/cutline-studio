@@ -41,7 +41,7 @@ function clayPerson(color, skin) {
 }
 function build3D(kind, sc, pal, W, H) {
   if (kind === 'city3d') return buildCity3D(sc, pal, W, H);
-  if (kind === 'clay') return buildToonStage(sc, pal, W, H);
+  if (kind === 'clay') return buildWorld3D(sc, pal, W, H);
   const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(40, W / H, .1, 200); const U = {}; const r = rng(sc.seed);
   const icon = () => { const g = iconToGroup(sc.icons[0], pal); return g; };
   switch (kind) {

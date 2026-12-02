@@ -13,7 +13,7 @@ function moodFor(text) {
 function stickPoseFor(text, mood) {
   const w = String(text).toLowerCase();
   if (/\b(run|ran|rush|hurry|escape|chase|fast)\b/.test(w)) return 'run';
-  if (/\b(walk|go|went|travel|journey|move|road|step)\b/.test(w)) return 'walk';
+  if (/\b(walk\w*|go|goes|going|went|travel\w*|journey|move\w*|road|step\w*)\b/.test(w)) return 'walk';
   if (mood === 'shock' || mood === 'worried') return /\b(scared|afraid|danger|panic)\b/.test(w) ? 'scared' : 'shock';
   if (mood === 'laugh') return 'laughpoint';
   if (/\b(win|won|success|grow|grew|best|finally|celebrate|million)\b/.test(w)) return 'cheer';
@@ -25,7 +25,7 @@ function stickAngles(pose, tm) {
   const s = Math.sin(tm * 7), s2 = Math.sin(tm * 3);
   switch (pose) {
     case 'run': { const r = Math.sin(tm * 13); return { lean: .22, la: -1.1 * r, le: -1.4, ra: 1.1 * r, re: -1.4, ll: .9 * r, lk: Math.max(0, r) * 1.3, rl: -.9 * r, rk: Math.max(0, -r) * 1.3, bob: Math.abs(r) * .05 }; }
-    case 'walk': return { lean: .04, la: -.45 * s, le: -.2, ra: .45 * s, re: -.2, ll: .4 * s, lk: Math.max(0, -s) * .5, rl: -.4 * s, rk: Math.max(0, s) * .5, bob: Math.abs(s) * .02 };
+    case 'walk': { const p = tm * 6.4, c = Math.sin(p), k = Math.cos(p); return { lean: .06, la: -.5 * c, le: -.35 - .15 * Math.max(0, c), ra: .5 * c, re: -.35 - .15 * Math.max(0, -c), ll: .42 * c, lk: Math.max(0, k) * .85, rl: -.42 * c, rk: Math.max(0, -k) * .85, bob: .012 + .012 * Math.cos(2 * p) }; }
     case 'cheer': { const b = Math.abs(Math.sin(tm * 6)); return { lean: 0, la: 2.7 + .15 * Math.sin(tm * 12), le: .2, ra: -2.7 - .15 * Math.sin(tm * 12), re: -.2, ll: .2, lk: 0, rl: -.2, rk: 0, bob: b * .08 }; }
     case 'shock': return { lean: -.06, la: 2.2, le: .9, ra: -2.2, re: -.9, ll: .25, lk: 0, rl: -.25, rk: 0, bob: 0, shake: .012 };
     case 'scared': return { lean: -.1, la: 1.4, le: 1.6, ra: -1.4, re: -1.6, ll: .2, lk: .3, rl: -.2, rk: .3, bob: 0, shake: .02 };
@@ -36,9 +36,20 @@ function stickAngles(pose, tm) {
   }
 }
 /* Draw a big-head stickman. x,y = feet; h = total height. returns anchors */
+/* white cartoon glove hand, oriented along the forearm */
+function stickMitt(ctx, x, y, ang, h, ink, lw, pose, front) {
+  const r = h * .046; ctx.save(); ctx.translate(x, y); ctx.rotate(-ang); ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = ink; ctx.lineWidth = lw * .75; ctx.lineJoin = 'round';
+  const point = front && (pose === 'point' || pose === 'laughpoint'), fist = pose === 'run' || pose === 'cheer';
+  if (point) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-r * .28, r * .4, r * .56, r * 1.5, r * .28) : ctx.rect(-r * .28, r * .4, r * .56, r * 1.5); ctx.fill(); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(0, r * .55, r * .82, fist ? r * .78 : r * .95, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  if (!fist && !point) { ctx.beginPath(); ctx.ellipse(r * .7, r * .2, r * .3, r * .48, -.6, 0, TAU); ctx.fill(); ctx.stroke(); ctx.lineWidth = lw * .45; ctx.beginPath(); ctx.moveTo(-r * .3, r * 1.05); ctx.lineTo(-r * .3, r * 1.35); ctx.moveTo(r * .1, r * 1.1); ctx.lineTo(r * .1, r * 1.4); ctx.stroke(); }
+  // cuff
+  ctx.fillStyle = '#FFFFFF'; ctx.lineWidth = lw * .75; ctx.beginPath(); ctx.ellipse(0, -r * .1, r * .62, r * .26, 0, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
 function bigStick(ctx, x, y, h, o) {
   const tm = o.tm || 0, A = stickAngles(o.pose || 'talk', tm), mood = o.mood || 'happy', f = o.facing || 1, ink = '#151515';
-  const hr = h * .19, lw = Math.max(2, h * .018), leg = h * .3, torso = h * .27, arm = h * .17;
+  const hr = h * .19, lw = Math.max(1.6, h * .014), leg = h * .3, torso = h * .27, arm = h * .17;
   const sh = A.shake ? Math.sin(tm * 60) * h * A.shake : 0; const by = y - A.bob * h;
   ctx.save(); ctx.translate(x + sh, by); ctx.scale(f, 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   // ground shadow
@@ -49,14 +60,13 @@ function bigStick(ctx, x, y, h, o) {
   [[A.ll, A.lk], [A.rl, -A.rk]].forEach(([a, k]) => { const p = limbL(hip, a, k, leg * .52, leg * .5, lw); ctx.fillStyle = o.shoes || ink; ctx.beginPath(); ctx.ellipse(p[0] + h * .025, p[1] - h * .006, h * .045, h * .022, 0, 0, TAU); ctx.fill(); if (o.shoes && o.shoes !== ink) { ctx.lineWidth = lw * .5; ctx.stroke(); } });
   // back arm
   const shoulder = [neck[0], neck[1] + h * .03]; const bl = limbL(shoulder, A.la, A.le, arm, arm * .95, lw);
-  ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(bl[0], bl[1], h * .022, 0, TAU); ctx.fill();
+  stickMitt(ctx, bl[0], bl[1], bl[2], h, ink, lw, o.pose, false);
   // body
   if (o.shirt) { ctx.fillStyle = o.shirt; ctx.strokeStyle = ink; ctx.lineWidth = lw * .55; ctx.beginPath(); const nx = neck[0], ny = neck[1]; ctx.moveTo(nx - h * .06, ny + h * .01); ctx.quadraticCurveTo(nx, ny - h * .01, nx + h * .06, ny + h * .01); ctx.lineTo(hip[0] + h * .07, hip[1] + h * .02); ctx.lineTo(hip[0] - h * .07, hip[1] + h * .02); ctx.closePath(); ctx.fill(); ctx.stroke();
     if (o.pants) { ctx.fillStyle = o.pants; ctx.beginPath(); ctx.rect(hip[0] - h * .07, hip[1] + h * .015, h * .14, h * .07); ctx.fill(); ctx.stroke(); } }
   else { ctx.lineWidth = lw; ctx.strokeStyle = ink; ctx.beginPath(); ctx.moveTo(hip[0], hip[1]); ctx.lineTo(neck[0], neck[1]); ctx.stroke(); }
   // front arm
-  const fr = limbL(shoulder, A.ra, A.re, arm, arm * .95, lw); ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(fr[0], fr[1], h * .022, 0, TAU); ctx.fill();
-  if (o.pose === 'point' || o.pose === 'laughpoint') { ctx.lineWidth = lw * .8; ctx.beginPath(); ctx.moveTo(fr[0], fr[1]); ctx.lineTo(fr[0] + Math.sin(fr[2]) * h * .045, fr[1] + Math.cos(fr[2]) * h * .045); ctx.stroke(); }
+  const fr = limbL(shoulder, A.ra, A.re, arm, arm * .95, lw); stickMitt(ctx, fr[0], fr[1], fr[2], h, ink, lw, o.pose, true);
   // head
   const hx = neck[0] + Math.sin(A.lean) * hr * .6, hy = neck[1] - hr * .92; const tilt = (o.pose === 'think' ? .12 : 0) + Math.sin(tm * 1.7) * .03;
   ctx.save(); ctx.translate(hx, hy); ctx.rotate(tilt);
