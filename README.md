@@ -17,17 +17,16 @@ bash build.sh
 
 ## Deploying to Cloudflare (pick ONE)
 
-**Option A – Cloudflare Git integration (no secrets):**
-Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git → pick this repo.
-Build command: `bash build.sh` · Build output directory: `dist` · Production branch: `main`.
-Every push to `main` then deploys automatically. (You can delete the GitHub workflow if you use this.)
+**Option A – Cloudflare Git integration (no secrets, recommended):**
+Cloudflare dashboard → Workers & Pages → Create application → From Git repository → Continue with GitHub → pick this repo.
+- Build command: `bash build.sh`
+- Deploy command: `npx wrangler deploy`
+- Branch: `main`
+
+`wrangler.jsonc` tells Cloudflare to serve `dist/`. Every push to `main` then rebuilds and deploys automatically. If you use this, the GitHub Actions workflow stays idle (it only deploys when secrets are set).
 
 **Option B – GitHub Actions:**
-Add two repository secrets (Settings → Secrets and variables → Actions):
-- `CLOUDFLARE_API_TOKEN` – a token with the *Cloudflare Pages: Edit* permission
-- `CLOUDFLARE_ACCOUNT_ID` – shown on the right side of your Cloudflare dashboard
-
-Every push to `main` builds and deploys to the `cutline-studio` Pages project (created on the first run).
+Add repository secrets `CLOUDFLARE_API_TOKEN` (permission: *Workers Scripts: Edit*) and `CLOUDFLARE_ACCOUNT_ID`. Every push to `main` builds and runs `wrangler deploy`.
 
 ## Notes
 - On your own domain, AI writing falls back to the built-in templates (Claude AI features only work when the page is opened inside Claude). The Studio neural voice (Kokoro), microphone recording and downloads all work.
