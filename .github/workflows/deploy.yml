@@ -21,4 +21,10 @@ jobs:
         run: echo "::notice::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets to deploy from GitHub Actions (or use Cloudflare's Git integration instead)."
       - name: Deploy
         if: env.CLOUDFLARE_API_TOKEN != ''
-        run: npx --yes wrangler@4 deploy
+        run: |
+          # Accept an Account ID pasted with spaces, line breaks or a label around it
+          ID=$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | grep -oiE '[0-9a-f]{32}' | head -n1 || true)
+          if [ -z "$ID" ]; then echo "::error::CLOUDFLARE_ACCOUNT_ID secret does not contain a 32-character Cloudflare Account ID"; exit 1; fi
+          export CLOUDFLARE_ACCOUNT_ID="$ID"
+          export CLOUDFLARE_API_TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')"
+          npx --yes wrangler@4 deploy
