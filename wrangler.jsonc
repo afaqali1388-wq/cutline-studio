@@ -2,6 +2,8 @@
   // Cloudflare Worker that serves the built static site from ./dist
   "name": "cutline-studio",
   "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
