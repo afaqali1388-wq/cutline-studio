@@ -101,7 +101,7 @@ function build3D(kind, sc, pal, W, H) {
 }
 function render3D(ctx, W, H, sc, t, tm, pal) {
   if (!has3D()) { renderDepth25(ctx, W, H, sc, t, tm, pal); return; }
-  const key = `${sc.style}|${sc.id}|${sc.icons.join(',')}|${W}x${H}|${pal.a.join('')}`; let S = T3.cache.get(key);
+  const key = `${sc.style}|${sc.id}|${sc.icons.join(',')}|${W}x${H}|${pal.a.join('')}|${typeof _kitVer !== 'undefined' && sc.style === 'clay' ? _kitVer : 0}`; let S = T3.cache.get(key);
   if (!S) { S = build3D(sc.style, sc, pal, W, H); T3.cache.set(key, S); if (T3.cache.size > 14) { const k0 = T3.cache.keys().next().value; disposeScene(T3.cache.get(k0).scene); T3.cache.delete(k0); } }
   const r = get3DRenderer(W, H); if (S.cam.isPerspectiveCamera) { S.cam.aspect = W / H; S.cam.updateProjectionMatrix(); }
   S.U.update(t, tm, sc); r.render(S.scene, S.cam); ctx.drawImage(r.domElement, 0, 0, W, H);

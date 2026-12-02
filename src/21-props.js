@@ -13,11 +13,13 @@ function loadEmojiFont() { try { document.fonts.load('64px "Noto Color Emoji"', 
 const _emo = new Map();
 /* draw an emoji prop as a crisp cached sprite with optional sticker outline + shadow */
 function emojiSprite(ch, px = 256, sticker = false) {
-  const key = ch + px + sticker + _emojiReady; if (_emo.has(key)) return _emo.get(key);
+  const fim = typeof fluentImg === 'function' ? fluentImg(ch) : null;
+  const key = ch + px + sticker + _emojiReady + (fim ? 'F' : ''); if (_emo.has(key)) return _emo.get(key);
   const pad = sticker ? px * .1 : px * .04, S = px + pad * 2; const c = makeCanvas(S, S), x = c.getContext('2d');
+  const paint = (dx, dy) => { if (fim) { const z = px * .96; x.drawImage(fim, S / 2 - z / 2 + dx, S / 2 - z / 2 + dy, z, z); } else x.fillText(ch, S / 2 + dx, S / 2 + px * .04 + dy); };
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `${px * .86}px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-  if (sticker) { x.save(); x.shadowColor = '#fff'; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; x.fillText(ch, S / 2 + Math.cos(a) * pad * .55, S / 2 + px * .04 + Math.sin(a) * pad * .55); } x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.restore(); }
-  x.fillText(ch, S / 2, S / 2 + px * .04); if (_emo.size > 300) _emo.delete(_emo.keys().next().value); _emo.set(key, c); return c;
+  if (sticker) { x.save(); for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; paint(Math.cos(a) * pad * .55, Math.sin(a) * pad * .55); } x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); x.restore(); }
+  paint(0, 0); if (_emo.size > 300) _emo.delete(_emo.keys().next().value); _emo.set(key, c); return c;
 }
 function drawProp(ctx, ch, x, y, size, o = {}) {
   if (!ch) return; const sp = emojiSprite(ch, size > 180 ? 384 : 256, !!o.sticker); const s = size * (sp.width / (size > 180 ? 384 : 256));

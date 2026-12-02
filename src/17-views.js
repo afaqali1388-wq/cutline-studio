@@ -2,7 +2,7 @@
 const LIB = { cat: 'All', raf: 0 };
 let _propT = 0;
 async function renderProps() { const q = ($('#propQ').value || '').trim(); const loc = searchEmoji(q || 'star', q ? 90 : 60);
-  const html = loc.map(x => `<button class="pg" data-e="${esc(x.e)}" title="${esc(x.label)}">${x.e}<small>${esc(x.label)}</small></button>`).join(''); $('#propGrid').innerHTML = html;
+  const html = loc.map(x => `<button class="pg" data-e="${esc(x.e)}" title="${esc(x.label)}">${(typeof flPath === 'function' && USE_FLUENT && flPath(x.e)) ? `<img loading="lazy" alt="" src="${FL_BASE + flPath(x.e)}" onerror="this.replaceWith(document.createTextNode('${x.e}'))">` : x.e}<small>${esc(x.label)}</small></button>`).join(''); $('#propGrid').innerHTML = html;
   const bind = () => $$('#propGrid .pg').forEach(b => b.onclick = () => { const o = b.dataset.icon ? { icon: b.dataset.icon, x: .75, y: .4, scale: 1 } : { text: b.dataset.e, x: .75, y: .4, scale: 1, outline: true }; snapshot(); P.tracks.overlays.push({ id: uid(), assetId: 'sticker', start: PLAY.t, dur: 3, o }); saveLocal(); toast('Sticker added at ' + fmtT(PLAY.t)); }); bind();
   if (q) { const my = ++_propT; const ids = await iconifySearch(q, 60); if (my !== _propT || !ids.length) return; $('#propGrid').insertAdjacentHTML('beforeend', ids.map(id => `<button class="pg" data-icon="${esc(id)}" title="${esc(id)}"><img loading="lazy" alt="" src="https://api.iconify.design/${esc(id.split(':')[0])}/${esc(id.split(':')[1])}.svg?height=96"><small>${esc(id.split(':')[1].replace(/-/g, ' '))}</small></button>`).join('')); bind(); } }
 function renderLibrary() {

@@ -72,6 +72,7 @@ Return ONLY a JSON array, one object per scene, in order.
   if (o.cta) { const c = v[v.length - 1]; attach(P.tracks.overlays, c, { id: uid(), assetId: 'subscribe', dur: Math.min(4, c.dur), maxDur: 4, o: {} }, Math.max(0, c.dur - 4.2)); }
   // voice
   if (o.voice === 'neural') { const ok = await prepareNeuralVoice(); if (!ok) { P.voice.engine = 'browser'; toast('Neural voice unavailable here, switched to browser voice', 'err'); } }
+  try { await Promise.all([preloadFluent(v.flatMap(c => c.props || []), 5000), preloadKits(v, 12000)]); } catch (_) {}
   retimeAttached(); HIST.u = []; saveLocal(); closeModal(); return true;
 }
 async function prepareNeuralVoice() {

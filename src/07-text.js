@@ -1,6 +1,6 @@
 /* ============ TITLES (trendy typography, behind/front) + AUTO CAPTIONS ============ */
 const TITLE_STYLES = { impact: 'Impact slam', outline: 'Hollow outline', gradient: 'Chrome gradient', neon: 'Neon tube', editorial: 'Editorial serif', kinetic: 'Kinetic stack', typewriter: 'Typewriter', glitch: 'RGB glitch', marker: 'Marker highlight', extrude: 'Long-shadow 3D' };
-const CAPTION_STYLES = { amber: 'Creator: one amber key word', green: 'Whiteboard: green active word', bold: 'Bold pop (yellow word)', karaoke: 'Karaoke box', pop: 'One-word bounce', minimal: 'Minimal subtitle', neon: 'Neon glow', boxed: 'Boxed lines' };
+const CAPTION_STYLES = { beast: 'Hype: giant word-by-word punch', pill: 'Glide: active word in a sliding pill', duo: 'Duo: gradient words that bounce in', stack: 'Stack: two-size editorial lines', amber: 'Creator: one amber key word', green: 'Whiteboard: green active word', bold: 'Bold pop (yellow word)', karaoke: 'Karaoke box', pop: 'One-word bounce', minimal: 'Minimal subtitle', neon: 'Neon glow', boxed: 'Boxed lines' };
 function drawTitle(ctx, W, H, ti, lt, pal) {
   // ti: {text, style, color, font, pos:'center'|'top'|'bottom', size}, lt = seconds since title start, dur
   const U = Math.min(W, H), dur = ti.dur || 3; const inK = clamp(lt / .5), outK = clamp((dur - lt) / .35); const vis = Math.min(inK, outK); if (vis <= 0) return;
@@ -41,6 +41,7 @@ function drawCaptions(ctx, W, H, words, lt, cs, pal) {
   // cs: {style, pos, color, font, size, words}
   if (!words || !words.length) return; const U = Math.min(W, H), style = cs.style || 'amber';
   if (style === 'amber' || style === 'green') return drawCapPro(ctx, W, H, words, lt, cs, style);
+  if (['beast', 'pill', 'duo', 'stack'].includes(style)) return drawCapFX(ctx, W, H, words, lt, cs, style);
   const per = style === 'pop' ? 1 : style === 'minimal' || style === 'boxed' ? 7 : (cs.words || 3);
   const chunks = chunkWords(words, per); const ch = chunks.find(c => lt >= c[0].s - .05 && lt <= c[c.length - 1].e + .25); if (!ch) return;
   const font = cs.font || ({ bold: 'Montserrat', karaoke: 'Poppins', pop: 'Bangers', minimal: 'Inter', neon: 'Poppins', boxed: 'Inter' }[style]);
@@ -84,5 +85,37 @@ function drawCapPro(ctx, W, H, words, lt, cs, style) {
   const pop = E.back(clamp((lt - ch[0].s + .05) / .18)); ctx.translate(W / 2, y0); ctx.scale(.85 + .15 * pop, .85 + .15 * pop); ctx.translate(-W / 2, -y0);
   lines.forEach((ln, li) => { const w = ln.reduce((a, i) => a + ws[i], 0) + sp * (ln.length - 1); let x = W / 2 - w / 2; const y = y0 + li * lh;
     ln.forEach(i => { const t = toks[i]; const active = lt >= t.s - .03 && lt <= t.e + .05; const isHi = style === 'green' ? active : i === key; ctx.lineJoin = 'round'; ctx.lineWidth = size * .2; ctx.strokeStyle = '#0b0b0b'; ctx.strokeText(t.t, x, y); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowOffsetY = size * .06; ctx.shadowBlur = 0; ctx.fillStyle = isHi ? hi : '#FFF8EC'; ctx.fillText(t.t, x, y); ctx.shadowColor = 'transparent'; x += ws[i] + sp; }); });
+  ctx.restore();
+}
+
+/* ---- engaging caption styles ---- */
+function drawCapFX(ctx, W, H, words, lt, cs, style) {
+  const U = Math.min(W, H), portrait = H > W; const per = style === 'beast' ? 2 : 3; const chunks = chunkWords(words, per); const ch = chunks.find(c => lt >= c[0].s - .05 && lt <= c[c.length - 1].e + .2); if (!ch) return;
+  const baseY = cs.pos === 'top' ? H * .17 : cs.pos === 'middle' ? H * .58 : H * (portrait ? .78 : .84); const font = cs.font || 'Montserrat'; const key = capKey(ch);
+  const ai = ch.findIndex(w => lt >= w.s - .03 && lt <= w.e + .05); const acc = cs.color || '#FFD23D';
+  ctx.save(); ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  if (style === 'beast') { // only words already spoken, newest one punches in big with a tilt
+    const shown = ch.filter(w => lt >= w.s - .04); const size = U * (portrait ? .1 : .085) * (cs.size || 1); ctx.font = `900 ${size}px "${font}"`; ctx.textAlign = 'center';
+    const txt = shown.map(w => w.w.toUpperCase().replace(/[.,!?]+$/, '')); const lines = []; let cur = ''; txt.forEach(t => { const tryL = cur ? cur + ' ' + t : t; if (ctx.measureText(tryL).width > W * .86 && cur) { lines.push(cur); cur = t; } else cur = tryL; }); if (cur) lines.push(cur);
+    const last = shown[shown.length - 1]; const k = last ? E.back(clamp((lt - last.s + .04) / .16)) : 1; const tilt = ((ch[0].s * 7) % 1 - .5) * .08;
+    ctx.translate(W / 2, baseY - (lines.length - 1) * size * .55); ctx.rotate(tilt);
+    const n = txt.length; let idx = 0; lines.forEach((l, li) => { const ws2 = l.split(' '); const lwid = ctx.measureText(l).width; let x = -lwid / 2; ctx.textAlign = 'left';
+      ws2.forEach(wd => { const isNew = idx === n - 1; const w = ctx.measureText(wd).width; const sc2 = isNew ? .55 + .45 * k : 1; ctx.save(); ctx.translate(x + w / 2, li * size * 1.1); ctx.scale(sc2, sc2); ctx.lineWidth = size * .22; ctx.strokeStyle = '#000'; ctx.strokeText(wd, -w / 2, 0); ctx.fillStyle = isNew ? acc : '#fff'; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowOffsetY = size * .08; ctx.fillText(wd, -w / 2, 0); ctx.restore(); x += w + ctx.measureText(' ').width; idx++; }); });
+  } else if (style === 'pill') { // active word sits in a coloured pill that glides between words
+    const size = U * (portrait ? .062 : .056) * (cs.size || 1); ctx.font = `800 ${size}px "${font}"`; ctx.textAlign = 'left'; const toks = ch.map(w => w.w.replace(/[.,!?]+$/, '')); const sp = size * .35; const ws = toks.map(t => ctx.measureText(t).width); const tot = ws.reduce((a, b) => a + b, 0) + sp * (toks.length - 1);
+    let x = W / 2 - tot / 2; const xs = ws.map((w, i) => { const r = x; x += w + sp; return r; }); const j = Math.max(0, ai < 0 ? (lt > ch[ch.length - 1].e ? ch.length - 1 : 0) : ai); const prev = Math.max(0, j - 1); const kk = E.out(clamp((lt - ch[j].s + .03) / .14));
+    const px = lerp(xs[prev], xs[j], j === prev ? 1 : kk) - size * .28, pw = lerp(ws[prev], ws[j], j === prev ? 1 : kk) + size * .56; const g = ctx.createLinearGradient(px, 0, px + pw, 0); g.addColorStop(0, cs.color || '#7B61FF'); g.addColorStop(1, '#FF5A9A');
+    ctx.fillStyle = 'rgba(10,10,14,.55)'; roundRect(ctx, xs[0] - size * .45, baseY - size * .78, tot + size * .9, size * 1.56, size * .5); ctx.fill();
+    ctx.fillStyle = g; ctx.shadowColor = 'rgba(123,97,255,.6)'; ctx.shadowBlur = size * .5; roundRect(ctx, px, baseY - size * .62, pw, size * 1.24, size * .36); ctx.fill(); ctx.shadowBlur = 0;
+    toks.forEach((t, i) => { const spoken = lt >= ch[i].s - .03; ctx.fillStyle = i === j ? '#fff' : spoken ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.55)'; ctx.fillText(t, xs[i], baseY + size * .04); });
+  } else if (style === 'duo') { // gradient words drop in one by one with a bounce
+    const size = U * (portrait ? .07 : .062) * (cs.size || 1); ctx.font = `900 ${size}px "${font}"`; ctx.textAlign = 'left'; const toks = ch.map(w => w.w.toUpperCase()); const sp = size * .3; const ws = toks.map(t => ctx.measureText(t).width); const tot = ws.reduce((a, b) => a + b, 0) + sp * (toks.length - 1); let x = W / 2 - tot / 2;
+    toks.forEach((t, i) => { const k = E.back(clamp((lt - ch[i].s + .06) / .22)); if (k <= 0) { x += ws[i] + sp; return; } const y = baseY - (1 - k) * size * .7; ctx.save(); ctx.globalAlpha = clamp(k * 1.5); ctx.translate(x + ws[i] / 2, y); ctx.scale(k, k);
+      const g = ctx.createLinearGradient(0, -size / 2, 0, size / 2); const hi = i === key; g.addColorStop(0, hi ? '#FFE15A' : '#FFFFFF'); g.addColorStop(1, hi ? '#FF7A2F' : '#C9D4FF'); ctx.lineWidth = size * .16; ctx.strokeStyle = '#12101f'; ctx.strokeText(t, -ws[i] / 2, 0); ctx.fillStyle = g; ctx.fillText(t, -ws[i] / 2, 0); ctx.restore(); x += ws[i] + sp; });
+  } else { // stack: small lead-in line + big key word
+    const kw = ch[key] || ch[0]; const rest = ch.filter(w => w !== kw).map(w => w.w).join(' '); const big = U * (portrait ? .095 : .08) * (cs.size || 1), small = big * .42; const k = E.out(clamp((lt - ch[0].s + .05) / .25)); ctx.textAlign = 'center';
+    ctx.font = `700 ${small}px "${font}"`; ctx.fillStyle = '#fff'; ctx.lineWidth = small * .25; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.globalAlpha = k; ctx.strokeText(rest.toUpperCase(), W / 2, baseY - big * .62); ctx.fillText(rest.toUpperCase(), W / 2, baseY - big * .62);
+    const kk = E.back(clamp((lt - kw.s + .05) / .2)); if (kk > 0) { ctx.globalAlpha = 1; ctx.save(); ctx.translate(W / 2, baseY + big * .12); ctx.scale(kk, kk); ctx.font = `900 ${big}px "${font}"`; const t = kw.w.toUpperCase().replace(/[.,!?]+$/, ''); ctx.lineWidth = big * .2; ctx.strokeStyle = '#000'; ctx.strokeText(t, 0, 0); ctx.fillStyle = acc; ctx.fillText(t, 0, 0); ctx.restore(); }
+  }
   ctx.restore();
 }

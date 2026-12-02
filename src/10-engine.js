@@ -135,6 +135,7 @@ function liveVoice(t) {
 }
 /* ---------- export (real-time capture: canvas + mixed audio) ---------- */
 async function exportVideo(res = 720, onProg, signal) {
+  try { await Promise.all([preloadFluent(P.tracks.video.flatMap(c => c.props || []), 6000), preloadKits(P.tracks.video, 15000)]); } catch (_) {}
   const [bw, bh] = ASPECTS[P.aspect]; const sc = res / Math.min(bw, bh); const W = Math.round(bw * sc / 2) * 2, H = Math.round(bh * sc / 2) * 2;
   const cv = makeCanvas(W, H), ctx = cv.getContext('2d'); const ac = audioCtx(); if (ac.state === 'suspended') await ac.resume();
   const stream = cv.captureStream(30); AU.dest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
