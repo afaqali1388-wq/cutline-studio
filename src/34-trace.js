@@ -7,18 +7,18 @@ function _thin(B, S) { // Zhang-Suen thinning, in place on Uint8Array
     for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) { const i = y * S + x; if (!B[i]) continue; const p = N(i); const b = p.reduce((a, v) => a + v, 0); if (b < 2 || b > 6) continue; let a = 0; for (let k = 0; k < 8; k++) if (!p[k] && p[(k + 1) % 8]) a++; if (a !== 1) continue;
       if (pass === 0 ? (p[0] * p[2] * p[4] || p[2] * p[4] * p[6]) : (p[0] * p[2] * p[6] || p[0] * p[4] * p[6])) continue; del.push(i); }
     del.forEach(i => B[i] = 0); if (del.length) changed = true; } } return B; }
-function traceStrokes(ch, S = 300) { const la = lineArt(ch, S); if (la.strokes) return la; const B = new Uint8Array(S * S); for (const i of la.order) B[i] = 1;
+function traceStrokes(ch, S = 300) { const la = lineArt(ch, S); if (la.strokes) return la; const B0 = new Uint8Array(S * S); for (const i of la.order) B0[i] = 1; const B = new Uint8Array(S * S); for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) { const i = y * S + x; if (B0[i] || B0[i - 1] + B0[i + 1] + B0[i - S] + B0[i + S] >= 1 && (B0[i - 1] + B0[i + 1] + B0[i - S] + B0[i + S] + B0[i - S - 1] + B0[i - S + 1] + B0[i + S - 1] + B0[i + S + 1]) >= 2) B[i] = 1; } // bridge 1px gaps
   // close tiny gaps then thin
   _thin(B, S); const nb = [-S - 1, -S, -S + 1, -1, 1, S - 1, S, S + 1]; const deg = i => nb.reduce((a, d) => a + (B[i + d] ? 1 : 0), 0); const seen = new Uint8Array(S * S); const paths = [];
   const walk = st => { const p = [st]; seen[st] = 1; let cur = st, dir = null; for (;;) { let best = -1, bs = -9; for (const d of nb) { const j = cur + d; if (!B[j] || seen[j]) continue; const sc = dir === null ? 0 : (d === dir ? 2 : (Math.abs(d - dir) <= 1 || Math.abs(d - dir) === S ? 1 : 0)) - (Math.abs(d) === S + 1 || Math.abs(d) === S - 1 ? .1 : 0); if (sc > bs) { bs = sc; best = j; dir = d; } } if (best < 0) break; seen[best] = 1; p.push(best); cur = best; } return p; };
-  for (let i = S; i < S * S - S; i++) if (B[i] && !seen[i] && deg(i) === 1) { const p = walk(i); if (p.length > 5) paths.push(p); }
-  for (let i = S; i < S * S - S; i++) if (B[i] && !seen[i]) { const p = walk(i); if (p.length > 5) paths.push(p); }
+  for (let i = S; i < S * S - S; i++) if (B[i] && !seen[i] && deg(i) === 1) { const p = walk(i); if (p.length > 11) paths.push(p); }
+  for (let i = S; i < S * S - S; i++) if (B[i] && !seen[i]) { const p = walk(i); if (p.length > 11) paths.push(p); }
   // order strokes like a person: start top-left, then always the nearest next start (reverse a stroke if its end is closer)
   const pts = paths.map(p => p.map(i => [i % S, (i / S) | 0])); const out = []; let cx = 0, cy = 0; const left = pts.slice();
   while (left.length) { let bi = 0, bd = 1e9, rev = false; left.forEach((p, k) => { const a = p[0], b = p[p.length - 1]; const da = (a[0] - cx) ** 2 + (a[1] - cy) ** 2 * 1.4, db = (b[0] - cx) ** 2 + (b[1] - cy) ** 2 * 1.4; if (da < bd) { bd = da; bi = k; rev = false; } if (db < bd) { bd = db; bi = k; rev = true; } });
     let p = left.splice(bi, 1)[0]; if (rev) p = p.reverse(); // smooth: moving average + light decimation
     const sm = p.map((q, k) => { let sx = 0, sy = 0, n = 0; for (let j = Math.max(0, k - 2); j <= Math.min(p.length - 1, k + 2); j++) { sx += p[j][0]; sy += p[j][1]; n++; } return [sx / n, sy / n]; }).filter((q, k, a) => k % 2 === 0 || k === a.length - 1);
-    out.push(sm); cx = sm[sm.length - 1][0]; cy = sm[sm.length - 1][1]; }
+    const prev = out[out.length - 1]; if (prev && Math.hypot(sm[0][0] - cx, sm[0][1] - cy) < 5) prev.push(...sm); else out.push(sm); cx = sm[sm.length - 1][0]; cy = sm[sm.length - 1][1]; }
   let L = 0; const lens = out.map(p => { let l = 0; for (let k = 1; k < p.length; k++) l += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]); L += l + 6; return l; }); // +6 = pen lift time
   la.strokes = out; la.slen = lens; la.total = L; return la; }
 /* draw traced strokes to progress k; returns pen tip in canvas coords */
@@ -40,11 +40,18 @@ function handFromImage(im) { const S = 900, k = S / Math.max(im.width, im.height
   for (let y = 1; y < h - 1; y++) for (let xx = 1; xx < w - 1; xx++) { const i = y * w + xx; if (bg[i]) continue; const n = bg[i - 1] + bg[i + 1] + bg[i - w] + bg[i + w]; if (n) a[i * 4 + 3] = 255 - n * 50; }
   x.putImageData(d, 0, 0); HAND.img = c; HAND.w = w; HAND.h = h; HAND.tip = tip || [0, 0]; HAND.scale = 1; HAND.def = false; return HAND; }
 function loadHandFrom(url, save) { return new Promise(res => { const im = new Image(); im.onload = () => { handFromImage(im); if (save) { try { localStorage.setItem('cut_hand', HAND.img.toDataURL('image/png')); localStorage.setItem('cut_hand_tip', JSON.stringify([HAND.tip, HAND.w])); } catch (_) {} } res(true); }; im.onerror = () => res(false); im.src = url; }); }
-const HAND_DEFAULT = { src: 'kits/hand.png', tip: [7, 193], w: 997, h: 703, scale: 1.55 };
-function loadDefaultHand() { if (HAND.img) return; const im = new Image(); im.onload = () => { if (HAND.img) return; HAND.img = im; HAND.w = im.width; HAND.h = im.height; HAND.tip = HAND_DEFAULT.tip.map(v => v * im.width / HAND_DEFAULT.w); HAND.scale = HAND_DEFAULT.scale; HAND.def = true; }; im.src = HAND_DEFAULT.src; }
+const HAND_DEFAULT = { src: 'kits/hand.png?v=3', tip: [4, 168], w: 775, h: 586, arm: 757, dir: [0.7550, 0.6557], scale: 1 };
+function loadDefaultHand() { if (HAND.img) return; const im = new Image(); im.onload = () => { if (HAND.img) return; HAND.img = im; HAND.w = im.width; HAND.h = im.height; HAND.tip = HAND_DEFAULT.tip.map(v => v * im.width / HAND_DEFAULT.w); HAND.scale = HAND_DEFAULT.scale; HAND.arm = HAND_DEFAULT.arm * im.width / HAND_DEFAULT.w; HAND.dir = HAND_DEFAULT.dir; HAND.def = true; }; im.src = HAND_DEFAULT.src; }
 (function () { try { const u = localStorage.getItem('cut_hand'); if (u) { const im = new Image(); im.onload = () => { HAND.img = im; HAND.w = im.width; HAND.h = im.height; try { HAND.tip = JSON.parse(localStorage.getItem('cut_hand_tip'))[0]; } catch (_) {} }; im.src = u; } else loadDefaultHand(); } catch (_) { loadDefaultHand(); } })();
 /* draw the hand so its pen tip sits exactly on (x,y); s = on-screen hand height */
-function photoHand(ctx, x, y, s, tm) { if (!HAND.img) return false; const k = s * (HAND.scale || 1) / HAND.w; const wob = Math.sin(tm * 11) * s * .002; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = s * .05; ctx.shadowOffsetX = s * .03; ctx.shadowOffsetY = s * .04; ctx.drawImage(HAND.img, x - HAND.tip[0] * k + wob, y - HAND.tip[1] * k - wob, HAND.w * k, HAND.h * k); ctx.restore(); return true; }
+function photoHand(ctx, x, y, s, tm) { if (!HAND.img) return false; const T = ctx.getTransform(), cw = ctx.canvas.width, ch = ctx.canvas.height;
+  const sx = T.a * x + T.c * y + T.e, sy = T.b * x + T.d * y + T.f, zs = Math.hypot(T.a, T.b) || 1; // tip in screen space
+  const d0 = HAND.dir || [.755, .656], a0 = Math.atan2(d0[1], d0[0]); const ex = Math.min(cw * 1.05, sx + cw * .75), ey = ch * 1.08; // aim the forearm at the lower-right exit
+  let rot = Math.atan2(ey - sy, ex - sx) - a0; rot = Math.max(-.55, Math.min(.75, rot)); const dir = [Math.cos(a0 + rot), Math.sin(a0 + rot)];
+  let dist = 1e9; if (dir[0] > 0) dist = Math.min(dist, (cw - sx) / dir[0]); if (dir[1] > 0) dist = Math.min(dist, (ch - sy) / dir[1]); // distance until the arm leaves the frame
+  const arm = HAND.arm || HAND.w; let k = s * (HAND.scale || 1) / HAND.w * zs; k = Math.max(k, Math.min(k * 2.2, (dist + cw * .04) / (arm * .72))); // the visible (unfaded) arm always reaches past the edge
+  const wob = Math.sin(tm * 11) * s * .002; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.translate(sx + wob, sy - wob); ctx.rotate(rot); ctx.shadowColor = 'rgba(0,0,0,.16)'; ctx.shadowBlur = s * .05 * zs; ctx.shadowOffsetX = s * .03; ctx.shadowOffsetY = s * .045;
+  ctx.drawImage(HAND.img, -HAND.tip[0] * k, -HAND.tip[1] * k, HAND.w * k, HAND.h * k); ctx.restore(); return true; }
 
 /* uploader UI: a compact card in the Create page, shown with the whiteboard style */
 function handUI() { if ($('#handUI')) return; const grid = $('#styleGrid'); if (!grid) return; const box = document.createElement('div'); box.id = 'handUI'; box.className = 'handui';
