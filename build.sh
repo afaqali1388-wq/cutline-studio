@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p dist
-JS=(01-core.js 02-icons.js 03-characters.js 04-styles2d.js 05-stock.js 06-three.js 07-text.js 08-assets.js 09-audio.js 10-engine.js 11-ai.js 12-generate.js 18-pro-stick.js 19-pro-board.js 20-pro-type.js 21-props.js 22-toon2d.js 23-toon3d.js 24a-emojidata.js 24-library.js 25-home.js 26-tools-pro.js 27-board2.js 28-motion2.js 29-world3d.js 30-ux.js 31-fluent.js 32-kits.js 33-toonstick.js 13-ui-main.js 14-editor.js 15-fixit.js 16-autoedit.js 17-views.js)
+JS=(01-core.js 02-icons.js 03-characters.js 04-styles2d.js 05-stock.js 06-three.js 07-text.js 08-assets.js 09-audio.js 10-engine.js 11-ai.js 12-generate.js 18-pro-stick.js 19-pro-board.js 20-pro-type.js 21-props.js 22-toon2d.js 23-toon3d.js 24a-emojidata.js 24-library.js 25-home.js 26-tools-pro.js 27-board2.js 28-motion2.js 29-world3d.js 30-ux.js 31-fluent.js 32-kits.js 33-toonstick.js 34-trace.js 13-ui-main.js 14-editor.js 15-fixit.js 16-autoedit.js 17-views.js)
 {
   cat src/00-head.html src/01-body.html
   echo "{"

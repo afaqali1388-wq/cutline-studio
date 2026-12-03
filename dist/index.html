@@ -260,6 +260,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgb
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:10px;border:2px solid var(--bg)}::-webkit-scrollbar-track{background:transparent}
 .libstats b{background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));-webkit-background-clip:text;background-clip:text}
 :root[data-theme=light] .rail{background:rgba(246,246,248,.78)}:root[data-theme=light] .btn{background:#fff}:root[data-theme=light] .card{box-shadow:0 1px 2px rgba(10,10,20,.04),0 12px 30px -20px rgba(10,10,20,.25)}
+.handui{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border:1px dashed var(--ln2);border-radius:12px;background:rgba(255,255,255,.02)}.handui>div:first-child{display:flex;flex-direction:column;gap:2px;max-width:56ch}.handui .row{display:flex;gap:8px;align-items:center}.handui img{display:none;width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px}
 </style>
 </head>
 <body>
@@ -2774,12 +2775,13 @@ function renderBoard2(ctx, W, H, sc, t, tm, pal, pencil = false) {
   if (pencil) { ctx.translate(Math.sin(tm * .4) * U * .004, Math.cos(tm * .33) * U * .003); }
   let tip = null;
   els.forEach(e => { if (e.k2 <= 0) return;
-    if (e.k === 'art') { const colorK = pencil ? clamp((tm - e.p1 - .1) / .6) : 0; const tp = drawLineArt2(ctx, e.ch, e.x, e.y, e.size, e.k2, pencil ? 'pencil' : 'marker', colorK, tm); if (tp) tip = tp; }
+    if (e.k === 'art') { const colorK = pencil ? clamp((tm - e.p1 - .1) / .6) : 0; const tp = pencil ? drawLineArt2(ctx, e.ch, e.x, e.y, e.size, e.k2, 'pencil', colorK, tm) : drawTraced(ctx, e.ch, e.x, e.y, e.size, e.k2); if (tp) tip = tp; }
     else if (e.k === 'bust') { const s = (portrait ? U * .8 : H * .78) / 400; const paths = LINEART.thinker.paths.map(p => p === 'MOUTH' ? (mood === 'think' || mood === 'worried' ? 'M205 201 C215 205 228 204 238 199' : 'M200 196 C212 213 234 213 247 194') : p); ctx.save(); ctx.translate(e.x - 220 * s, e.y - 230 * s); ctx.scale(s, s); const tp = drawLineArt(ctx, paths, e.k2, 2.4 / s * U / 900); ctx.restore(); if (tp) tip = [e.x - 220 * s + tp[0] * s, e.y - 230 * s + tp[1] * s]; }
-    else if (e.k === 'word') { const fs = U * .085; ctx.font = `600 ${fs}px Caveat`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(e.text).width; ctx.save(); ctx.beginPath(); ctx.rect(e.x - w / 2 - 6, e.y - fs, (w + 12) * e.k2, fs * 2.2); ctx.clip(); ctx.fillStyle = pencil ? '#3a3a40' : '#1F3BB3'; ctx.fillText(e.text, e.x, e.y); ctx.strokeStyle = pencil ? '#555' : '#E8452C'; ctx.lineWidth = U * .005; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(e.x - w / 2, e.y + fs * .55); ctx.quadraticCurveTo(e.x, e.y + fs * .72, e.x + w / 2, e.y + fs * .5); ctx.stroke(); ctx.restore(); if (e.k2 < 1) tip = [e.x - w / 2 + w * e.k2, e.y]; }
+    else if (e.k === 'word') { const fs = U * .085; ctx.font = `600 ${fs}px Caveat`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(e.text).width; ctx.save(); ctx.beginPath(); ctx.rect(e.x - w / 2 - 6, e.y - fs, (w + 12) * e.k2, fs * 2.2); ctx.clip(); ctx.fillStyle = pencil ? '#3a3a40' : '#141414'; ctx.fillText(e.text, e.x, e.y); ctx.strokeStyle = pencil ? '#555' : '#141414'; ctx.lineWidth = U * .005; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(e.x - w / 2, e.y + fs * .55); ctx.quadraticCurveTo(e.x, e.y + fs * .72, e.x + w / 2, e.y + fs * .5); ctx.stroke(); ctx.restore(); if (e.k2 < 1) tip = [e.x - w / 2 + w * e.k2, e.y]; }
     else if (e.k === 'arrow') { const mx = (e.a0[0] + e.a1[0]) / 2 + (portrait ? U * .18 : 0), my = (e.a0[1] + e.a1[1]) / 2 - (portrait ? 0 : U * .16); const pts = []; for (let i = 0; i <= 24; i++) { const q = i / 24; pts.push((1 - q) ** 2 * e.a0[0] + 2 * (1 - q) * q * mx + q * q * e.a1[0], (1 - q) ** 2 * e.a0[1] + 2 * (1 - q) * q * my + q * q * e.a1[1]); }
-      ctx.strokeStyle = pencil ? '#444' : '#E8452C'; ctx.lineWidth = U * .006; ctx.lineCap = 'round'; const tp = drawPartial(ctx, pts, e.k2, pencil ? 1.2 : 0); if (e.k2 >= 1) { const ang = Math.atan2(pts[49] - pts[45], pts[48] - pts[44]); ctx.beginPath(); ctx.moveTo(e.a1[0], e.a1[1]); ctx.lineTo(e.a1[0] - Math.cos(ang - .45) * U * .04, e.a1[1] - Math.sin(ang - .45) * U * .04); ctx.moveTo(e.a1[0], e.a1[1]); ctx.lineTo(e.a1[0] - Math.cos(ang + .45) * U * .04, e.a1[1] - Math.sin(ang + .45) * U * .04); ctx.stroke(); } else tip = tp; } });
-  if (tip) realHand(ctx, tip[0], tip[1], U * .5, tm, pencil ? 'pencil' : 'marker'); else if (done) { const out = clamp((tm - drawDur) / .5); if (out < 1) realHand(ctx, lerp(W * .68, W * 1.25, E.in(out)), lerp(H * .62, H * 1.35, E.in(out)), U * .5, tm, pencil ? 'pencil' : 'marker'); }
+      ctx.strokeStyle = pencil ? '#444' : '#141414'; ctx.lineWidth = U * .0045; ctx.lineCap = 'round'; const tp = drawPartial(ctx, pts, e.k2, pencil ? 1.2 : 0); if (e.k2 >= 1) { const ang = Math.atan2(pts[49] - pts[45], pts[48] - pts[44]); ctx.beginPath(); ctx.moveTo(e.a1[0], e.a1[1]); ctx.lineTo(e.a1[0] - Math.cos(ang - .45) * U * .04, e.a1[1] - Math.sin(ang - .45) * U * .04); ctx.moveTo(e.a1[0], e.a1[1]); ctx.lineTo(e.a1[0] - Math.cos(ang + .45) * U * .04, e.a1[1] - Math.sin(ang + .45) * U * .04); ctx.stroke(); } else tip = tp; } });
+  const drawHand = (hx, hy) => { if (pencil || !photoHand(ctx, hx, hy, U * .6, tm)) realHand(ctx, hx, hy, U * .5, tm, pencil ? 'pencil' : 'marker'); };
+  if (tip) drawHand(tip[0], tip[1]); else if (done) { const out = clamp((tm - drawDur) / .5); if (out < 1) drawHand(lerp(W * .68, W * 1.25, E.in(out)), lerp(H * .62, H * 1.35, E.in(out))); }
   ctx.restore();
   if (pencil) { const g = ctx.createRadialGradient(W / 2, H / 2, U * .35, W / 2, H / 2, Math.max(W, H) * .78); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(70,50,20,.22)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
 }
@@ -3228,6 +3230,60 @@ function renderCartoonStick(ctx, W, H, sc, t, tm, pal) {
   // soft vignette like the reference
   const vg = ctx.createRadialGradient(W / 2, H / 2, U * .4, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.12)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 }
+
+/* ============ WHITEBOARD 3.0: true stroke tracing + photo hand ============
+   1) line art is thinned to a 1-px skeleton, chained into ordered pen strokes, smoothed, then drawn stroke by stroke
+   2) the hand is a real photo (user-supplied, background removed); its marker tip rides the exact point being drawn */
+function _thin(B, S) { // Zhang-Suen thinning, in place on Uint8Array
+  let changed = true; const N = i => [B[i - S], B[i - S + 1], B[i + 1], B[i + S + 1], B[i + S], B[i + S - 1], B[i - 1], B[i - S - 1]]; const del = [];
+  for (let it = 0; changed && it < 40; it++) { changed = false; for (let pass = 0; pass < 2; pass++) { del.length = 0;
+    for (let y = 1; y < S - 1; y++) for (let x = 1; x < S - 1; x++) { const i = y * S + x; if (!B[i]) continue; const p = N(i); const b = p.reduce((a, v) => a + v, 0); if (b < 2 || b > 6) continue; let a = 0; for (let k = 0; k < 8; k++) if (!p[k] && p[(k + 1) % 8]) a++; if (a !== 1) continue;
+      if (pass === 0 ? (p[0] * p[2] * p[4] || p[2] * p[4] * p[6]) : (p[0] * p[2] * p[6] || p[0] * p[4] * p[6])) continue; del.push(i); }
+    del.forEach(i => B[i] = 0); if (del.length) changed = true; } } return B; }
+function traceStrokes(ch, S = 300) { const la = lineArt(ch, S); if (la.strokes) return la; const B = new Uint8Array(S * S); for (const i of la.order) B[i] = 1;
+  // close tiny gaps then thin
+  _thin(B, S); const nb = [-S - 1, -S, -S + 1, -1, 1, S - 1, S, S + 1]; const deg = i => nb.reduce((a, d) => a + (B[i + d] ? 1 : 0), 0); const seen = new Uint8Array(S * S); const paths = [];
+  const walk = st => { const p = [st]; seen[st] = 1; let cur = st, dir = null; for (;;) { let best = -1, bs = -9; for (const d of nb) { const j = cur + d; if (!B[j] || seen[j]) continue; const sc = dir === null ? 0 : (d === dir ? 2 : (Math.abs(d - dir) <= 1 || Math.abs(d - dir) === S ? 1 : 0)) - (Math.abs(d) === S + 1 || Math.abs(d) === S - 1 ? .1 : 0); if (sc > bs) { bs = sc; best = j; dir = d; } } if (best < 0) break; seen[best] = 1; p.push(best); cur = best; } return p; };
+  for (let i = S; i < S * S - S; i++) if (B[i] && !seen[i] && deg(i) === 1) { const p = walk(i); if (p.length > 5) paths.push(p); }
+  for (let i = S; i < S * S - S; i++) if (B[i] && !seen[i]) { const p = walk(i); if (p.length > 5) paths.push(p); }
+  // order strokes like a person: start top-left, then always the nearest next start (reverse a stroke if its end is closer)
+  const pts = paths.map(p => p.map(i => [i % S, (i / S) | 0])); const out = []; let cx = 0, cy = 0; const left = pts.slice();
+  while (left.length) { let bi = 0, bd = 1e9, rev = false; left.forEach((p, k) => { const a = p[0], b = p[p.length - 1]; const da = (a[0] - cx) ** 2 + (a[1] - cy) ** 2 * 1.4, db = (b[0] - cx) ** 2 + (b[1] - cy) ** 2 * 1.4; if (da < bd) { bd = da; bi = k; rev = false; } if (db < bd) { bd = db; bi = k; rev = true; } });
+    let p = left.splice(bi, 1)[0]; if (rev) p = p.reverse(); // smooth: moving average + light decimation
+    const sm = p.map((q, k) => { let sx = 0, sy = 0, n = 0; for (let j = Math.max(0, k - 2); j <= Math.min(p.length - 1, k + 2); j++) { sx += p[j][0]; sy += p[j][1]; n++; } return [sx / n, sy / n]; }).filter((q, k, a) => k % 2 === 0 || k === a.length - 1);
+    out.push(sm); cx = sm[sm.length - 1][0]; cy = sm[sm.length - 1][1]; }
+  let L = 0; const lens = out.map(p => { let l = 0; for (let k = 1; k < p.length; k++) l += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]); L += l + 6; return l; }); // +6 = pen lift time
+  la.strokes = out; la.slen = lens; la.total = L; return la; }
+/* draw traced strokes to progress k; returns pen tip in canvas coords */
+function drawTraced(ctx, ch, cx, cy, size, k, ink = '#141414') { const la = traceStrokes(ch); const s = size / la.S, x0 = cx - size / 2, y0 = cy - size / 2; let budget = la.total * clamp(k), tip = null;
+  ctx.save(); ctx.strokeStyle = ink; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(1.8, size / 300 * 3.1);
+  for (let n = 0; n < la.strokes.length && budget > 0; n++) { const p = la.strokes[n]; ctx.beginPath(); ctx.moveTo(x0 + p[0][0] * s, y0 + p[0][1] * s); let used = 0;
+    for (let j = 1; j < p.length; j++) { const seg = Math.hypot(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]); if (used + seg > budget) { const f = (budget - used) / seg; const px = p[j - 1][0] + (p[j][0] - p[j - 1][0]) * f, py = p[j - 1][1] + (p[j][1] - p[j - 1][1]) * f; ctx.lineTo(x0 + px * s, y0 + py * s); tip = [x0 + px * s, y0 + py * s]; used = budget; break; } used += seg; ctx.lineTo(x0 + p[j][0] * s, y0 + p[j][1] * s); }
+    ctx.stroke(); budget -= la.slen[n] + 6; if (budget <= 0 && !tip) { const q = p[p.length - 1]; tip = [x0 + q[0] * s, y0 + q[1] * s]; } }
+  ctx.restore(); return k < 1 ? tip : null; }
+/* ---------- photo hand: background removal + tip detection, stored locally ---------- */
+const HAND = { img: null, tip: [0, 0], w: 1, h: 1, src: null };
+function handFromImage(im) { const S = 900, k = S / Math.max(im.width, im.height); const w = Math.round(im.width * k), h = Math.round(im.height * k); const c = makeCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h), a = d.data; const bg = new Uint8Array(w * h); const cs = [0, w - 1, (h - 1) * w, h * w - 1, (w >> 1), (h - 1) * w + (w >> 1)].map(i => [a[i * 4], a[i * 4 + 1], a[i * 4 + 2]]); const bgc = [0, 1, 2].map(k => cs.map(c => c[k]).sort((p, q) => p - q)[3]); const isBg = i => { if (a[i * 4 + 3] < 10) return true; const dr = a[i * 4] - bgc[0], dg = a[i * 4 + 1] - bgc[1], db = a[i * 4 + 2] - bgc[2]; return dr * dr + dg * dg + db * db < 22 * 22 * 3; };
+  const st = []; for (let i = 0; i < w; i++) { st.push(i, (h - 1) * w + i); } for (let j = 0; j < h; j++) { st.push(j * w, j * w + w - 1); } // flood fill white paper from the borders
+  while (st.length) { const i = st.pop(); if (bg[i] || !isBg(i)) continue; bg[i] = 1; const xx = i % w, yy = (i / w) | 0; if (xx > 0) st.push(i - 1); if (xx < w - 1) st.push(i + 1); if (yy > 0) st.push(i - w); if (yy < h - 1) st.push(i + w); }
+  let tip = null, best = -1e9; for (let i = 0; i < w * h; i++) { if (bg[i]) { a[i * 4 + 3] = 0; continue; } const xx = i % w, yy = (i / w) | 0; // soft edge
+    const sc = -xx - yy * .9; const lum = (a[i * 4] + a[i * 4 + 1] + a[i * 4 + 2]) / 3; if (sc > best) { best = sc; tip = [xx, yy]; } }
+  // feather the cut edge
+  for (let y = 1; y < h - 1; y++) for (let xx = 1; xx < w - 1; xx++) { const i = y * w + xx; if (bg[i]) continue; const n = bg[i - 1] + bg[i + 1] + bg[i - w] + bg[i + w]; if (n) a[i * 4 + 3] = 255 - n * 50; }
+  x.putImageData(d, 0, 0); HAND.img = c; HAND.w = w; HAND.h = h; HAND.tip = tip || [0, 0]; return HAND; }
+function loadHandFrom(url, save) { return new Promise(res => { const im = new Image(); im.onload = () => { handFromImage(im); if (save) { try { localStorage.setItem('cut_hand', HAND.img.toDataURL('image/png')); localStorage.setItem('cut_hand_tip', JSON.stringify([HAND.tip, HAND.w])); } catch (_) {} } res(true); }; im.onerror = () => res(false); im.src = url; }); }
+(function () { try { const u = localStorage.getItem('cut_hand'); if (u) { const im = new Image(); im.onload = () => { HAND.img = im; HAND.w = im.width; HAND.h = im.height; try { HAND.tip = JSON.parse(localStorage.getItem('cut_hand_tip'))[0]; } catch (_) {} }; im.src = u; } } catch (_) {} })();
+/* draw the hand so its pen tip sits exactly on (x,y); s = on-screen hand height */
+function photoHand(ctx, x, y, s, tm) { if (!HAND.img) return false; const k = s / HAND.w; const wob = Math.sin(tm * 11) * s * .002; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = s * .05; ctx.shadowOffsetX = s * .03; ctx.shadowOffsetY = s * .04; ctx.drawImage(HAND.img, x - HAND.tip[0] * k + wob, y - HAND.tip[1] * k - wob, HAND.w * k, HAND.h * k); ctx.restore(); return true; }
+
+/* uploader UI: a compact card in the Create page, shown with the whiteboard style */
+function handUI() { if ($('#handUI')) return; const grid = $('#styleGrid'); if (!grid) return; const box = document.createElement('div'); box.id = 'handUI'; box.className = 'handui';
+  box.innerHTML = `<div><b>Whiteboard hand</b><span class="mut small">Use a real photo: your own hand holding a marker on white paper, or a stock photo you have the rights to. The white background is removed and the marker tip is found automatically.</span></div><div class="row"><img id="handPrev" alt=""><label class="btn sm">Upload hand photo<input type="file" accept="image/*" id="handFile" hidden></label><button class="btn sm" id="handReset">Use drawn hand</button></div>`;
+  grid.parentNode.insertBefore(box, grid.nextSibling); const prev = () => { const p = $('#handPrev'); if (HAND.img) { p.src = HAND.img.toDataURL ? HAND.img.toDataURL() : HAND.img.src; p.style.display = 'block'; } else p.style.display = 'none'; }; setTimeout(prev, 300);
+  $('#handFile').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { await loadHandFrom(r.result, true); prev(); toast('Hand photo ready. Whiteboard scenes now use it.', 'ok'); try { invalidateAll && invalidateAll(); } catch (_) {} }; r.readAsDataURL(f); };
+  $('#handReset').onclick = () => { HAND.img = null; try { localStorage.removeItem('cut_hand'); } catch (_) {} prev(); toast('Back to the drawn hand.'); }; }
+window.addEventListener('load', () => setTimeout(handUI, 400));
 
 /* ============ UI: router, modal, home, create ============ */
 function setModal(title, text, frac, cancel) { const m = $('#modal'); m.classList.add('on'); if (title != null) $('#mTitle').textContent = title; if (text != null) $('#mText').textContent = text; if (frac != null) $('#mBar').style.width = Math.round(clamp(frac) * 100) + '%'; $('#mOk').hidden = true; $('#mCancel').hidden = !cancel; $('#mCancel').onclick = cancel || null; }
