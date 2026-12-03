@@ -13,7 +13,7 @@ function sceneWords(sc) { const hits = smartProps(sc.text, 3); const kw = (Strin
 function maskLine(ctx, text, x, y, size, k, col, font = 'Archivo Black', align = 'left') { ctx.save(); ctx.font = `400 ${size}px "${font}"`; ctx.textAlign = align; ctx.textBaseline = 'alphabetic'; const w = ctx.measureText(text).width; const left = align === 'center' ? x - w / 2 : x; ctx.beginPath(); ctx.rect(left - 4, y - size * 1.05, w + 8, size * 1.3); ctx.clip(); ctx.fillStyle = col; ctx.fillText(text, x, y + (1 - E.out(k)) * size * 1.15); ctx.restore(); return w; }
 function fitSize(ctx, text, font, maxW, base) { ctx.font = `400 ${base}px "${font}"`; const w = ctx.measureText(text).width; return w > maxW ? base * maxW / w : base; }
 function renderMotion2(ctx, W, H, sc, t, tm, pal0) {
-  const P2 = mgPal(sc), portrait = H > W, U = Math.min(W, H); const { head, list, hits } = sceneWords(sc); const props = (sc.props && sc.props.length ? sc.props : hits.map(h => h.e)); const tpl = (sc.seed || 0) % 4;
+  const P2 = mgPal(sc), portrait = H > W, U = Math.min(W, H); const { head, list, hits } = sceneWords(sc); const props = (sc.props && sc.props.length ? sc.props : hits.map(h => h.e)); const tpl = (sc.seed || 0) % 5; if (tpl === 4) return renderReelOrbit(ctx, W, H, sc, t, tm, props, head, list);
   // background: soft gradient blobs + fine grid + grain
   ctx.fillStyle = P2.bg; ctx.fillRect(0, 0, W, H);
   [[.2, .25, P2.a, .16], [.85, .7, P2.b, .2], [.6, .1, P2.bg2, .9]].forEach(([fx, fy, c, a], i) => { const x = W * fx + Math.sin(tm * .4 + i) * U * .05, y = H * fy + Math.cos(tm * .35 + i) * U * .04; const g = ctx.createRadialGradient(x, y, 0, x, y, U * .7); g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); });
@@ -75,4 +75,25 @@ function renderGlass(ctx, W, H, sc, t, tm, pal0) {
   // foreground bokeh for depth of field
   ctx.save(); ctx.filter = `blur(${Math.round(U * .012)}px)`; ctx.globalAlpha = .5; for (let i = 0; i < 3; i++) { ctx.fillStyle = rgba(C[(i + 1) % 3], .6); ctx.beginPath(); ctx.arc(W * (i ? .95 : .04) + rx * W * 2, H * (.85 - i * .3), U * (.05 + i * .02), 0, TAU); ctx.fill(); } ctx.restore();
   grain(ctx, W, H, .04, tm);
+}
+
+/* reels template (After Effects "viral reels" look): soft grey studio, blur-in headline, icon carousel on a ring with labels */
+function renderReelOrbit(ctx, W, H, sc, t, tm, props, head, list) {
+  { const caps = (String(sc.text).match(/\b[A-Z][A-Za-z0-9]+(?:\s[A-Z][A-Za-z0-9]+)?/g) || []).filter(w => !STOP.has(w.toLowerCase())); if (caps.length >= 2) { head = caps[0].toUpperCase(); list = caps.slice(1).map(w => w); const pp = list.map(w => (smartProps(w, 1)[0] || {}).e || null); props = pp; }
+    sc._sub = caps.length >= 2 ? String(sc.text).replace(caps[0], '').replace(/^[\s,]+/, '').split(/[,.]/)[0].toLowerCase().slice(0, 40) : null; }
+  const U = Math.min(W, H), portrait = H > W; const g = ctx.createRadialGradient(W / 2, H * .45, 0, W / 2, H * .45, Math.max(W, H) * .7); g.addColorStop(0, '#FAFAFA'); g.addColorStop(1, '#D9D9DC'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const words = head.split(' '); const fs = fitSize(ctx, head, 'Inter', W * .82, U * .1); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.font = `800 ${fs}px Inter`; let tw = ctx.measureText(head).width, x = W / 2 - tw / 2; const ty = portrait ? H * .2 : H * .2;
+  words.forEach((w, i) => { const k = E.out(clamp((tm - i * .18) / .45)); const ww = ctx.measureText(w + ' ').width; ctx.save(); ctx.globalAlpha = k; ctx.filter = `blur(${Math.round((1 - k) * U * .012)}px)`; ctx.fillStyle = '#3A3A3F'; ctx.fillText(w, x + (1 - k) * U * .03, ty); ctx.restore(); x += ww; });
+  const sub = sc._sub || list.slice(0, 3).join(' · '); const sk = E.out(clamp((tm - .5) / .4)); ctx.save(); ctx.globalAlpha = sk; ctx.font = `500 ${U * .03}px Inter`; ctx.textAlign = 'center'; ctx.fillStyle = '#55555C'; ctx.fillText(sub, W / 2, ty + U * .05); ctx.restore();
+  const cx = W / 2, cy = portrait ? H * .5 : H * .58, R = U * (portrait ? .17 : .16); const items = list.length ? list.slice(0, 5).map((w, i) => props[i] || ('#' + w)) : (props.length ? props : ['✨']).slice(0, 5); const step = Math.max(.9, (sc.dur - .8) / items.length); const idx = Math.min(items.length - 1, Math.floor(Math.max(0, tm - .6) / step)); const lt = Math.max(0, tm - .6) - idx * step;
+  // ring arc
+  ctx.save(); ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = U * .003; ctx.beginPath(); ctx.arc(cx, cy, R * 1.45, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke(); ctx.restore();
+  // labels appear around the arc, one per item seen so far
+  for (let i = 0; i <= idx; i++) { const a = Math.PI * (1.12 + i * .19); const k = E.out(clamp((i === idx ? lt : 1) / .35)); const lx = cx + Math.cos(a) * R * 1.75, ly = cy + Math.sin(a) * R * 1.75; ctx.save(); ctx.globalAlpha = k * (i === idx ? 1 : .55); ctx.font = `600 ${U * .026}px Inter`; ctx.textAlign = 'center'; ctx.fillStyle = '#3A3A3F'; const lab = (list[i] || '').replace(/^\w/, m => m.toUpperCase()); ctx.fillText(lab, lx, ly); ctx.restore(); }
+  // flipping disc
+  const flip = Math.cos(clamp(lt / .35) * Math.PI) * (idx > 0 && lt < .35 ? 1 : 0); const sx = idx > 0 && lt < .35 ? Math.abs(flip) : 1; const showPrev = idx > 0 && lt < .175;
+  ctx.save(); ctx.translate(cx, cy); ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = U * .05; ctx.shadowOffsetY = U * .02; ctx.scale(Math.max(.04, sx), 1); ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.strokeStyle = 'rgba(0,0,0,.06)'; ctx.lineWidth = U * .004; ctx.stroke();
+  const e = items[showPrev ? idx - 1 : idx]; if (e && e[0] === '#') { const w = e.slice(1); ctx.fillStyle = '#111'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${Math.min(R * .5, R * 1.5 / Math.max(3, w.length) * 1.6)}px Inter`; ctx.fillText(w.toUpperCase(), 0, 0); } else if (e) drawProp(ctx, e, 0, 0, R * 1.15, { shadow: false }); ctx.restore();
+  // glowing orbit dots
+  for (let i = 0; i < 4; i++) { const a = tm * 1.2 + i / 4 * TAU; const dx = cx + Math.cos(a) * R * 1.25, dy = cy + Math.sin(a) * R * .32 + R * .05; const front = Math.sin(a) > 0; ctx.save(); ctx.globalAlpha = front ? 1 : .45; ctx.shadowColor = '#B8FF4A'; ctx.shadowBlur = U * .03; ctx.fillStyle = '#C6FF6A'; ctx.beginPath(); ctx.arc(dx, dy, U * (front ? .014 : .009), 0, TAU); ctx.fill(); ctx.restore(); }
 }
