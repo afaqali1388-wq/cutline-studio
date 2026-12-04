@@ -1,6 +1,6 @@
 /* ============ PROJECT MODEL, COMPOSITOR, PLAYER, EXPORT ============ */
 const MEDIA = {};
-const TEXT_STYLES = new Set(['stickman', 'doodle', 'sketch', 'kinetic', 'minimal', 'motion', 'depth25', 'flat', 'city3d', 'clay', 'data3d']);
+const TEXT_STYLES = new Set(['explainer', 'stickman', 'doodle', 'sketch', 'kinetic', 'minimal', 'motion', 'depth25', 'flat', 'city3d', 'clay', 'data3d']);
 const ASSET_ZONE = { lt_bar: 'bottom', lt_glass: 'bottom', lt_split: 'bottom', lt_underline: 'bottom', subscribe: 'bottom', breaking: 'bottom', handle: 'top', comment: 'top', glassnote: 'top', counter: 'center', progress: 'center', statcard: 'center', ring: 'center', linechart: 'center', versus: 'full', checklist: 'center', countdown: 'center', chapter: 'full', quote: 'full', bignum: 'center', calendar: 'center', neonstat: 'full', phone: 'center', burst: 'center', like: 'center', callout: 'mid', pin: 'mid' }; // id -> {type, el, url, name, buf, dur, peaks}
 const ASPECTS = { '16:9': [1280, 720], '9:16': [720, 1280], '1:1': [1080, 1080], '4:5': [864, 1080] };
 const GRADES = { none: 'None', teal: 'Teal & orange', warm: 'Golden hour', noir: 'Noir B&W', vintage: 'Vintage film', vivid: 'Vivid pop', cool: 'Cool night', fade: 'Matte fade' };

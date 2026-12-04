@@ -1,7 +1,8 @@
 /* Cutline Studio worker: /api/* endpoints; every other path is the static site from ./dist */
 import { handlePlan, json } from './plan.js';
 import { handleStock, handleMedia, handleVpick, handleUnsplashPing } from './stock.js';
-const ROUTES = { '/api/plan': handlePlan, '/api/stock': handleStock, '/api/media': handleMedia, '/api/vpick': handleVpick, '/api/unsplash-ping': handleUnsplashPing };
+import { handleThumbplan } from './thumb.js';
+const ROUTES = { '/api/plan': handlePlan, '/api/stock': handleStock, '/api/media': handleMedia, '/api/vpick': handleVpick, '/api/unsplash-ping': handleUnsplashPing, '/api/thumbplan': handleThumbplan };
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url); const h = ROUTES[url.pathname];

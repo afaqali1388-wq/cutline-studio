@@ -20,3 +20,6 @@ test('endpoint: provider answers -> cleaned plan, cached on second call', async 
   const r2 = await (await handlePlan(mk(), env)).json(); assert.strictEqual(r2.cached, true); assert.strictEqual(calls, 1); });
 test('endpoint: 429 rests the provider and falls through; all busy -> 429 busy', async () => { const env = { GEMINI_API_KEY: 'k', OVH_ANON: '0', POLLINATIONS_ANON: '0' }; globalThis.fetch = async () => new Response('rate limited', { status: 429 });
   const res = await handlePlan(new Request('https://x/api/plan?check=1', { method: 'POST', body: JSON.stringify({ scenes: ['a b c d'] }) }), env); assert.strictEqual(res.status, 429); const j = await res.json(); assert.strictEqual(j.error, 'busy'); assert.strictEqual(j.log[0].why, '429 busy'); });
+import { cleanConcepts } from '../worker/thumb.js';
+test('thumbnail concepts: unknown layouts default, no MUST WATCH, deduped', () => { const c = cleanConcepts({ concepts: [{ hook: 'MUST WATCH NOW', layout: 'x' }, { hook: '900 Million Shop', hi: 9, layout: 'hologram', palette: 'neon', scene: 99 }, { hook: '900 million shop' }, { hook: 'Why Coffee Won', layout: 'versus' }] }, 5);
+  assert.strictEqual(c.length, 2); assert.strictEqual(c[0].layout, 'left'); assert.strictEqual(c[0].hi, 2); assert.strictEqual(c[0].scene, 4); assert.strictEqual(c[1].layout, 'versus'); });

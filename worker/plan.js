@@ -84,7 +84,7 @@ export function providers(env) { const L = []; const add = (id, url, key, model,
 /* ---------- resting, caps, model discovery (module-level: shared by all requests on this isolate) ---------- */
 const REST = new Map(), MODEL = new Map(), USED = new Map();
 const today = () => new Date().toISOString().slice(0, 10);
-const resting = p => (REST.get(p.id) || 0) > Date.now();
+export const resting = p => (REST.get(p.id) || 0) > Date.now();
 const rest = (p, ms) => REST.set(p.id, Date.now() + ms);
 async function capOk(env, p) { const k = `cap:${p.id}:${today()}`; let n = USED.get(k); if (n === undefined && env.CACHE) { n = +(await env.CACHE.get(k)) || 0; USED.set(k, n); } n = n || 0; const lim = +(env[`CAP_${p.id.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`] || p.cap || 200); return n < lim; }
 async function capUse(env, p, ctx) { const k = `cap:${p.id}:${today()}`; const n = (USED.get(k) || 0) + 1; USED.set(k, n); if (env.CACHE && (n % 3 === 1)) { const w = env.CACHE.put(k, String(n), { expirationTtl: 172800 }); ctx?.waitUntil ? ctx.waitUntil(w) : await w; } }

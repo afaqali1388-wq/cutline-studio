@@ -75,7 +75,8 @@ Return ONLY a JSON array, one object per scene, in order.
   if (o.cta) { const c = v[v.length - 1]; attach(P.tracks.overlays, c, { id: uid(), assetId: 'subscribe', dur: Math.min(4, c.dur), maxDur: 4, o: {} }, Math.max(0, c.dur - 4.2)); }
   // voice
   if (o.voice === 'neural') { const ok = await prepareNeuralVoice(); if (!ok) { P.voice.engine = 'browser'; toast('Neural voice unavailable here, switched to browser voice', 'err'); } }
-  const stockScenes = v.filter(c => c.style === 'stockimg' || c.style === 'stockvid'); if (stockScenes.length && /^https?:/.test(location.protocol)) { setModal('Finding footage…', `Searching free stock libraries for ${stockScenes.length} scene${stockScenes.length > 1 ? 's' : ''}.`, .5); try { const n = await fetchStockForProject(stockScenes, p => setModal(null, `Finding footage… ${Math.round(p * 100)}%`, .5 + p * .3)); if (!n) toast('No stock footage found (add free stock keys on the server). Using drawn scenes instead.', 'err'); } catch (_) {} }
+  const xpS = v.filter(c => c.style === 'explainer'); if (xpS.length) { planExplainer(xpS); xpLoadWorld(); }
+  const stockScenes = v.filter(c => c.style === 'stockimg' || c.style === 'stockvid' || (c.style === 'explainer' && c.xk === 'photo')); if (stockScenes.length && /^https?:/.test(location.protocol)) { setModal('Finding footage…', `Searching free stock libraries for ${stockScenes.length} scene${stockScenes.length > 1 ? 's' : ''}.`, .5); try { const n = await fetchStockForProject(stockScenes, p => setModal(null, `Finding footage… ${Math.round(p * 100)}%`, .5 + p * .3)); if (!n) toast('No stock footage found (add free stock keys on the server). Using drawn scenes instead.', 'err'); } catch (_) {} }
   try { await Promise.all([preloadFluent(v.flatMap(c => c.props || []), 5000), preloadKits(v, 12000)]); } catch (_) {}
   retimeAttached(); HIST.u = []; saveLocal(); closeModal(); return true;
 }

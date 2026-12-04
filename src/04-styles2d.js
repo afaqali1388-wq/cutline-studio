@@ -5,6 +5,7 @@ const STYLE_LIST = [
   { id: 'stickman', name: 'Stickman cartoon', group: '2D', desc: 'Big-head stickmen with reactions, sets and shot cuts' },
   { id: 'kinetic', name: 'Kinetic typography', group: '2D', desc: 'Words slam in on the beat, yellow/white wipes' },
   { id: 'minimal', name: 'Clean minimal', group: '2D', desc: 'Studio grey or cream, hero circle, orbit labels' },
+  { id: 'explainer', name: 'Explainer motion graphics', group: '2D', desc: 'Charts, maps, timelines, lists and a presenter, picked from what each line says' },
   { id: 'flat', name: 'Explainer cartoon', group: '2D', desc: 'Lip-synced cartoon presenter with gestures and real props' },
   { id: 'depth25', name: '2.7D glass', group: '2D', desc: 'Frosted glass layers, gradient mesh, tilted camera angles' },
   { id: 'motion', name: 'Motion graphics', group: '2D', desc: 'Editorial layouts, curated palettes, mask-reveal type' },
@@ -200,4 +201,4 @@ function renderMotion(ctx, W, H, sc, t, tm, pal) {
     const y = (portrait ? H * .54 : H * .36) + i * U * .1; ctx.fillText(w.toUpperCase(), tx + (1 - k) * U * .2 * (portrait ? 0 : 1), y + (1 - k) * (portrait ? 30 : 0)); });
   ctx.globalAlpha = 1;
 }
-const RENDER2D = { stickman: (...a) => renderCartoonStick(...a), stickpro: (...a) => renderStickPro(...a), motion: (...a) => renderMotion2(...a), depth25: (...a) => renderGlass(...a), motionclassic: renderMotion, depthclassic: renderDepth25, doodle: (W2c, W, H, sc, t, tm, p) => renderBoard2(W2c, W, H, sc, t, tm, p, false), sketch: (W2c, W, H, sc, t, tm, p) => renderBoard2(W2c, W, H, sc, t, tm, p, true), doodleclassic: (...a) => renderBoardPro(...a), kinetic: (...a) => renderKinetic(...a), minimal: (...a) => renderMinimal(...a), stickclassic: renderStickman, sketchclassic: renderSketch, flat: (...a) => renderExplainer(...a), flatclassic: renderFlat, };
+const RENDER2D = { explainer: (...a) => renderExplain(...a), stickman: (...a) => renderCartoonStick(...a), stickpro: (...a) => renderStickPro(...a), motion: (...a) => renderMotion2(...a), depth25: (...a) => renderGlass(...a), motionclassic: renderMotion, depthclassic: renderDepth25, doodle: (W2c, W, H, sc, t, tm, p) => renderBoard2(W2c, W, H, sc, t, tm, p, false), sketch: (W2c, W, H, sc, t, tm, p) => renderBoard2(W2c, W, H, sc, t, tm, p, true), doodleclassic: (...a) => renderBoardPro(...a), kinetic: (...a) => renderKinetic(...a), minimal: (...a) => renderMinimal(...a), stickclassic: renderStickman, sketchclassic: renderSketch, flat: (...a) => renderExplainer(...a), flatclassic: renderFlat, };
