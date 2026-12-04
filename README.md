@@ -53,3 +53,9 @@ Optional overrides: `GEMINI_PLAN_MODEL`, `GROQ_PLAN_MODEL`, `GITHUB_MODEL`, `OPE
 **Check it:** open `https://cutline-studio.afaqali1388.workers.dev/api/plan?check=1` to see which provider answered and why each one before it failed.
 
 Workers AI is not bound on purpose (on a paid Workers plan it bills past the free amount). Plans are cached 24 h in the free KV namespace `cutline-cache`.
+
+## Stock footage (`/api/stock`, `/api/media`, `/api/vpick`)
+
+Stock styles search free libraries through the Worker (keys never reach the browser) and play the media through `/api/media` so the canvas can export it.
+Keyless libraries work out of the box: Wikimedia Commons, Openverse (photos), NASA (space lines only). Add free keys for the big libraries: `PIXABAY_KEY`, `PEXELS_KEY`, `UNSPLASH_KEY` (credit is stored per scene and the Unsplash download ping is sent automatically), `COVERR_KEY`.
+The vision check uses `GEMINI_API_KEY` (+ `_2`..), then `GROQ_API_KEY`; without them the tag ranking decides.

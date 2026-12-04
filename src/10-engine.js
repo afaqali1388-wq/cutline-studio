@@ -24,6 +24,7 @@ function renderClip(ctx, W, H, c, lt, behind) {
   const style = c.kind === 'media' ? 'media' : c.style;
   ctx.save();
   if (style === 'media') { const m = MEDIA[c.mediaId]; if (m && m.el) renderMedia(ctx, W, H, m.el, camAt(c.cam || 'dollyIn', t, lt, c.camInt ?? 1), m.type === 'image' && c.depth3d !== false, { behind }); else { ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H); behind && behind(); } }
+  else if ((style === 'stockimg' || style === 'stockvid') && c.mediaId && MEDIA[c.mediaId] && MEDIA[c.mediaId].ready && renderCine(ctx, W, H, MEDIA[c.mediaId], c, lt)) { behind && behind(); }
   else if (style === 'stockimg' || style === 'stockvid') { renderStock(ctx, W, H, c.stock || 'city', c.seed, camAt(c.cam || 'dollyIn', t, lt, c.camInt ?? 1), { behind, loop: style === 'stockvid' ? (c.loop || LOOP_FOR[c.stock]) : null, tm: lt }); }
   else if (RENDER2D[style]) { const cuts = false && c.dur > 2.6; if (cuts) { const k = Math.floor(lt / 1.7), z = [1, 1.22, 1.1, 1.3][(k + (c.seed || 0)) % 4] * (1 + .04 * (1 - E.out(clamp((lt - k * 1.7) / .25)))); const fx = [.5, .4, .62, .5][(k + (c.seed || 0)) % 4] * W, fy = [.5, .45, .52, .4][(k + (c.seed || 0)) % 4] * H; ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-clamp(fx, W / 2 / z, W - W / 2 / z), -clamp(fy, H / 2 / z, H - H / 2 / z)); } RENDER2D[style](ctx, W, H, sc, t, lt, p); behind && behind(); }
   else { render3D(ctx, W, H, sc, t, lt, p); behind && behind(); }
@@ -91,7 +92,9 @@ function drawSafe(ctx, W, H) { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.
 /* ---------- media sync ---------- */
 function syncMedia(t, playing) {
   const v = P.tracks.video; const active = new Set();
-  v.forEach(c => { if (c.kind !== 'media') return; const m = MEDIA[c.mediaId]; if (!m || m.type !== 'video') return; const inClip = t >= c.start - .3 && t < c.start + c.dur; if (inClip) { active.add(m.el); const want = (c.mediaIn || 0) + Math.max(0, t - c.start) * (c.speed || 1); m.el.playbackRate = c.speed || 1; m.el.muted = !!c.mute; if (m.gain) m.gain.gain.value = c.mute ? 0 : (c.vol ?? 1);
+  v.forEach(c => { if (c.kind !== 'media') { const m = c.mediaId && MEDIA[c.mediaId]; if (!m || !m.stock || m.type !== 'video' || !m.ready) return; const inClip = t >= c.start - .3 && t < c.start + c.dur; if (!inClip) return; active.add(m.el); const d = m.el.duration || 10; const want = Math.max(0, t - c.start) % Math.max(.5, d - .1); m.el.muted = true;
+      if (Math.abs(m.el.currentTime - want) > (playing ? .35 : .04)) { try { m.el.currentTime = want; } catch (e) { } } if (playing && t >= c.start && m.el.paused) m.el.play().catch(() => { }); if (!playing && !m.el.paused) m.el.pause(); return; }
+    const m = MEDIA[c.mediaId]; if (!m || m.type !== 'video') return; const inClip = t >= c.start - .3 && t < c.start + c.dur; if (inClip) { active.add(m.el); const want = (c.mediaIn || 0) + Math.max(0, t - c.start) * (c.speed || 1); m.el.playbackRate = c.speed || 1; m.el.muted = !!c.mute; if (m.gain) m.gain.gain.value = c.mute ? 0 : (c.vol ?? 1);
     if (Math.abs(m.el.currentTime - want) > (playing ? .3 : .04)) { try { m.el.currentTime = Math.min(want, (m.el.duration || want) - .05); } catch (e) { } }
     if (playing && t >= c.start && m.el.paused) m.el.play().catch(() => { }); if (!playing && !m.el.paused) m.el.pause(); } });
   Object.values(MEDIA).forEach(m => { if (m.type === 'video' && !active.has(m.el) && !m.el.paused) m.el.pause(); });
