@@ -1,0 +1,10 @@
+/* ============ CINEMATIC AI: AI pictures for the opening scenes, stock for the rest, one film look ============ */
+function filmLook(ctx, W, H) { ctx.save(); const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgba(255,168,92,1)'); g.addColorStop(1, 'rgba(18,118,140,1)'); ctx.globalAlpha = .22; ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = .42; ctx.globalCompositeOperation = 'source-over'; const r = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .62); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,1)'); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+function cinePrompt(c) { const words = (c.queries && c.queries[0]) || stkWords(c.text).filter(w => w.length > 3).slice(0, 6).join(' '); return `${words}. ${String(c.text).slice(0, 220)}`; }
+function loadAIImage(c, aspect) { return new Promise(res => { const [w, h] = aspect === '9:16' ? [768, 1344] : aspect === '1:1' ? [1024, 1024] : [1344, 768]; const id = 'ai_' + c.id; const im = new Image(); im.crossOrigin = 'anonymous';
+  const tm = setTimeout(() => { delete MEDIA[id]; res(null); }, 65000); MEDIA[id] = { type: 'image', el: im, stock: true, ai: true, name: 'AI picture', item: { id, type: 'photo', src: '', tags: 'AI picture', source: 'AI' } };
+  im.onload = () => { clearTimeout(tm); MEDIA[id].ready = true; res(id); }; im.onerror = () => { clearTimeout(tm); delete MEDIA[id]; res(null); };
+  im.src = `/api/image?prompt=${encodeURIComponent(cinePrompt(c))}&w=${w}&h=${h}&seed=${(hash(c.id) % 99991) + 1}&device=${encodeURIComponent(deviceId())}`; }); }
+async function cineAI(v, aspect, onProg) { const first = v.slice(0, 3); let n = 0; await Promise.all(first.map(async (c, i) => { const id = await loadAIImage(c, aspect); onProg && onProg(++n / first.length); if (id) { c.mediaId = id; c.style = 'stockimg'; c.cine = ['push', 'dolly', 'orbit'][i % 3]; c.ai = true; } }));
+  v.forEach(c => c.film = true); return first.filter(c => c.ai).length; }

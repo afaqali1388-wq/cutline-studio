@@ -262,6 +262,46 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgb
 :root[data-theme=light] .rail{background:rgba(246,246,248,.78)}:root[data-theme=light] .btn{background:#fff}:root[data-theme=light] .card{box-shadow:0 1px 2px rgba(10,10,20,.04),0 12px 30px -20px rgba(10,10,20,.25)}
 .handui{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border:1px dashed var(--ln2);border-radius:12px;background:rgba(255,255,255,.02)}.handui>div:first-child{display:flex;flex-direction:column;gap:2px;max-width:56ch}.handui .row{display:flex;gap:8px;align-items:center}.handui img{display:none;width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px}
 .dirtext{width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln2);background:rgba(255,255,255,.03);color:var(--ink);font:500 14px Inter,sans-serif}
+/* ===== guided script-to-video ===== */
+.wz{max-width:1180px;margin:0 auto;padding:18px 4px 60px}
+.wz-steps{list-style:none;display:flex;gap:8px;justify-content:center;margin:6px 0 26px;padding:0}
+.wz-steps li{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--ln);color:var(--mut);font-weight:600;font-size:14px;transition:.25s}
+.wz-steps li i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.06);font-size:12px}
+.wz-steps li.on{color:var(--ink);border-color:rgba(var(--ac-rgb),.6);background:rgba(var(--ac-rgb),.12)}.wz-steps li.on i{background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff}
+.wz-steps li.done{color:var(--ink)}.wz-steps li.done i{background:var(--ok);color:#06261a;font-size:0}.wz-steps li.done i::after{content:"✓";font-size:12px}
+.wz-h{font-size:clamp(30px,5vw,56px);text-align:center;margin:4px 0 10px}.wz-h span{background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wz-sub{text-align:center;color:var(--mut);margin:0 auto 26px;max-width:60ch;font-size:16px}
+.wz-box{background:var(--p1);border:1px solid var(--ln2);border-radius:20px;padding:6px;box-shadow:0 30px 80px -40px rgba(var(--ac-rgb),.55);transition:border-color .2s,box-shadow .2s}
+.wz-box:focus-within{border-color:rgba(var(--ac-rgb),.7);box-shadow:0 0 0 5px rgba(var(--ac-rgb),.12),0 30px 80px -40px rgba(var(--ac-rgb),.7)}
+.wz-box textarea{width:100%;min-height:280px;resize:vertical;border:0;background:transparent;color:var(--ink);font:500 17px/1.65 Inter,sans-serif;padding:18px 20px;outline:none}
+.wz-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-top:1px solid var(--ln)}.wz-bar .grow,.wz-top .grow{flex:1}#wzSamples{display:flex;gap:6px;flex-wrap:wrap}
+.wz-topic{display:flex;gap:8px;margin:16px auto 0;max-width:720px}.wz-topic input{flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--ln2);background:rgba(255,255,255,.03);color:var(--ink);font:500 15px Inter,sans-serif}
+.wz-adv{display:block;text-align:center;margin-top:18px;color:var(--mut);font-size:14px}
+.wz-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}.wz-h2{font-size:clamp(22px,3vw,30px);margin:0}
+.wz-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.wz-cat{position:relative;text-align:left;border:1px solid var(--ln);background:var(--p1);border-radius:16px;padding:8px 8px 14px;color:var(--ink);cursor:pointer;transition:transform .2s cubic-bezier(.2,.9,.3,1.3),border-color .2s,box-shadow .25s;display:flex;flex-direction:column;gap:4px;font:inherit}
+.wz-cat:hover{transform:translateY(-3px);box-shadow:0 18px 40px -20px rgba(0,0,0,.8)}
+.wz-cat.on{border-color:rgba(var(--ac-rgb),.85);box-shadow:0 0 0 3px rgba(var(--ac-rgb),.35),0 18px 40px -20px rgba(var(--ac-rgb),.6)}
+.wz-cat canvas{width:100%;aspect-ratio:16/9;border-radius:10px;background:#111;display:block;margin-bottom:6px}
+.wz-cat b{font-size:16px;padding:0 6px}.wz-cat small{color:var(--mut);font-size:13px;line-height:1.4;padding:0 6px}
+.wz-tag{position:absolute;top:16px;left:16px;font-size:11px;font-weight:700;padding:4px 8px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(6px)}
+.wz-cat.on::after{content:"✓";position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;font-size:13px;font-weight:800}
+.wz-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 6px;padding:16px;border:1px solid var(--ln);border-radius:16px;background:var(--p1)}
+.wz-go{position:sticky;bottom:12px;display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(17,17,20,.85);backdrop-filter:blur(14px);border:1px solid var(--ln)}
+.wz-go .btn{min-width:220px}
+.wz-run{text-align:center;max-width:760px;margin:0 auto}
+.wz-stage{position:relative;margin:4px auto 22px;width:min(640px,100%);border-radius:18px;overflow:hidden;box-shadow:0 40px 90px -40px rgba(var(--ac-rgb),.8);border:1px solid var(--ln2)}
+.wz-stage canvas{display:block;width:100%;height:auto;max-height:420px;object-fit:contain;background:#000;margin:0 auto}
+.wz-orb{position:absolute;right:14px;top:14px;width:38px;height:38px}.wz-orb i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:#fff;animation:wzspin 1.1s linear infinite}.wz-orb i:nth-child(2){inset:6px;border-top-color:var(--g3);animation-duration:1.6s}.wz-orb i:nth-child(3){inset:12px;border-top-color:var(--g1);animation-duration:.8s}
+@keyframes wzspin{to{transform:rotate(360deg)}}
+.wz-pct{position:absolute;left:14px;top:12px;font:800 15px "Inter Tight",Inter;color:#fff;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:999px}
+.wz-meter{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:16px 0 18px}.wz-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));transition:width .5s ease;border-radius:6px}
+.wz-list{list-style:none;padding:0;margin:0 auto;display:grid;gap:8px;max-width:420px;text-align:left}
+.wz-list li{display:flex;align-items:center;gap:10px;color:var(--mut);font-weight:600;transition:color .3s}
+.wz-list li b{width:20px;height:20px;border-radius:50%;border:2px solid var(--ln2);flex:none;transition:.3s}
+.wz-list li.on{color:var(--ink)}.wz-list li.on b{border-color:var(--ac);border-top-color:transparent;animation:wzspin .9s linear infinite}
+.wz-list li.done{color:var(--ink)}.wz-list li.done b{background:var(--ok);border-color:var(--ok);display:grid;place-items:center}.wz-list li.done b::after{content:"✓";font-size:11px;color:#06261a;font-weight:900}
+@media(max-width:820px){.wz-opts{grid-template-columns:1fr 1fr}.wz-steps li{padding:6px 10px;font-size:12px}.wz-go{justify-content:space-between}.wz-go .btn{min-width:0}}
 </style>
 </head>
 <body>
@@ -1621,7 +1661,7 @@ function renderClip(ctx, W, H, c, lt, behind) {
   const style = c.kind === 'media' ? 'media' : c.style;
   ctx.save();
   if (style === 'media') { const m = MEDIA[c.mediaId]; if (m && m.el) renderMedia(ctx, W, H, m.el, camAt(c.cam || 'dollyIn', t, lt, c.camInt ?? 1), m.type === 'image' && c.depth3d !== false, { behind }); else { ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H); behind && behind(); } }
-  else if ((style === 'stockimg' || style === 'stockvid') && c.mediaId && MEDIA[c.mediaId] && MEDIA[c.mediaId].ready && renderCine(ctx, W, H, MEDIA[c.mediaId], c, lt)) { behind && behind(); }
+  else if ((style === 'stockimg' || style === 'stockvid') && c.mediaId && MEDIA[c.mediaId] && MEDIA[c.mediaId].ready && renderCine(ctx, W, H, MEDIA[c.mediaId], c, lt)) { if (c.film) filmLook(ctx, W, H); behind && behind(); }
   else if (style === 'stockimg' || style === 'stockvid') { renderStock(ctx, W, H, c.stock || 'city', c.seed, camAt(c.cam || 'dollyIn', t, lt, c.camInt ?? 1), { behind, loop: style === 'stockvid' ? (c.loop || LOOP_FOR[c.stock]) : null, tm: lt }); }
   else if (RENDER2D[style]) { const cuts = false && c.dur > 2.6; if (cuts) { const k = Math.floor(lt / 1.7), z = [1, 1.22, 1.1, 1.3][(k + (c.seed || 0)) % 4] * (1 + .04 * (1 - E.out(clamp((lt - k * 1.7) / .25)))); const fx = [.5, .4, .62, .5][(k + (c.seed || 0)) % 4] * W, fy = [.5, .45, .52, .4][(k + (c.seed || 0)) % 4] * H; ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-clamp(fx, W / 2 / z, W - W / 2 / z), -clamp(fy, H / 2 / z, H - H / 2 / z)); } RENDER2D[style](ctx, W, H, sc, t, lt, p); behind && behind(); }
   else { render3D(ctx, W, H, sc, t, lt, p); behind && behind(); }
@@ -1915,6 +1955,7 @@ Return ONLY a JSON array, one object per scene, in order.
   if (o.voice === 'neural') { const ok = await prepareNeuralVoice(); if (!ok) { P.voice.engine = 'browser'; toast('Neural voice unavailable here, switched to browser voice', 'err'); } }
   const xpS = v.filter(c => c.style === 'explainer'); if (xpS.length) { planExplainer(xpS); xpLoadWorld(); }
   const stockScenes = v.filter(c => c.style === 'stockimg' || c.style === 'stockvid' || (c.style === 'explainer' && c.xk === 'photo')); if (stockScenes.length && /^https?:/.test(location.protocol)) { setModal('Finding footage…', `Searching free stock libraries for ${stockScenes.length} scene${stockScenes.length > 1 ? 's' : ''}.`, .5); try { const n = await fetchStockForProject(stockScenes, p => setModal(null, `Finding footage… ${Math.round(p * 100)}%`, .5 + p * .3)); if (!n) toast('No stock footage found (add free stock keys on the server). Using drawn scenes instead.', 'err'); } catch (_) {} }
+  if (o.cine && /^https?:/.test(location.protocol)) { setModal('Painting AI pictures…', 'Making cinematic pictures for your opening scenes.', .82); try { const k = await cineAI(v, o.aspect, p => setModal(null, `Painting AI pictures… ${Math.round(p * 100)}%`, .82 + p * .1)); if (!k) toast('AI pictures are busy right now, so stock photos open the video instead.', 'err'); } catch (_) {} }
   try { await Promise.all([preloadFluent(v.flatMap(c => c.props || []), 5000), preloadKits(v, 12000)]); } catch (_) {}
   retimeAttached(); HIST.u = []; saveLocal(); closeModal(); usageRecord(projDur()); return true;
 }
@@ -3815,6 +3856,17 @@ async function exportMP4(res = 720, onProg, signal) {
     await as.add(audio); await out.finalize(); } finally { P.voice.engine = eng; Object.values(MEDIA).forEach(m => { if (m.type === 'video' && m.el && !m.el.paused) m.el.pause(); }); }
   onProg && onProg(1); const ext = fmt instanceof mb.Mp4OutputFormat ? 'mp4' : 'webm'; return { blob: new Blob([out.target.buffer], { type: ext === 'mp4' ? 'video/mp4' : 'video/webm' }), ext, codec, res: r }; }
 
+/* ============ CINEMATIC AI: AI pictures for the opening scenes, stock for the rest, one film look ============ */
+function filmLook(ctx, W, H) { ctx.save(); const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, 'rgba(255,168,92,1)'); g.addColorStop(1, 'rgba(18,118,140,1)'); ctx.globalAlpha = .22; ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = .42; ctx.globalCompositeOperation = 'source-over'; const r = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .62); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, 'rgba(0,0,0,1)'); ctx.fillStyle = r; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+function cinePrompt(c) { const words = (c.queries && c.queries[0]) || stkWords(c.text).filter(w => w.length > 3).slice(0, 6).join(' '); return `${words}. ${String(c.text).slice(0, 220)}`; }
+function loadAIImage(c, aspect) { return new Promise(res => { const [w, h] = aspect === '9:16' ? [768, 1344] : aspect === '1:1' ? [1024, 1024] : [1344, 768]; const id = 'ai_' + c.id; const im = new Image(); im.crossOrigin = 'anonymous';
+  const tm = setTimeout(() => { delete MEDIA[id]; res(null); }, 65000); MEDIA[id] = { type: 'image', el: im, stock: true, ai: true, name: 'AI picture', item: { id, type: 'photo', src: '', tags: 'AI picture', source: 'AI' } };
+  im.onload = () => { clearTimeout(tm); MEDIA[id].ready = true; res(id); }; im.onerror = () => { clearTimeout(tm); delete MEDIA[id]; res(null); };
+  im.src = `/api/image?prompt=${encodeURIComponent(cinePrompt(c))}&w=${w}&h=${h}&seed=${(hash(c.id) % 99991) + 1}&device=${encodeURIComponent(deviceId())}`; }); }
+async function cineAI(v, aspect, onProg) { const first = v.slice(0, 3); let n = 0; await Promise.all(first.map(async (c, i) => { const id = await loadAIImage(c, aspect); onProg && onProg(++n / first.length); if (id) { c.mediaId = id; c.style = 'stockimg'; c.cine = ['push', 'dolly', 'orbit'][i % 3]; c.ai = true; } }));
+  v.forEach(c => c.film = true); return first.filter(c => c.ai).length; }
+
 /* ============ UI: router, modal, home, create ============ */
 function setModal(title, text, frac, cancel) { const m = $('#modal'); m.classList.add('on'); if (title != null) $('#mTitle').textContent = title; if (text != null) $('#mText').textContent = text; if (frac != null) $('#mBar').style.width = Math.round(clamp(frac) * 100) + '%'; $('#mOk').hidden = true; $('#mCancel').hidden = !cancel; $('#mCancel').onclick = cancel || null; }
 function closeModal() { $('#modal').classList.remove('on'); }
@@ -4424,6 +4476,102 @@ function onPlatformReady() { if ($('#voiceEng')) voiceOptions(); }
   if (P.tracks.video.length) { renderBoard(); CR.aspect = P.aspect; $$('#aspSeg button').forEach(b => b.classList.toggle('on', b.dataset.a === P.aspect)); $('#btnGen').textContent = 'Regenerate video'; }
   route(); if (document.fonts) document.fonts.ready.then(() => { if (VIEW === 'editor') edFrame(PLAY.t); if (VIEW === 'create') cvFrame(PLAY.t); });
 })();
+
+/* ============ GUIDED SCRIPT-TO-VIDEO: paste -> pick a category -> watch it being made -> editor ============ */
+const WIZ_CATS = [
+  { id: 'stockvid', name: 'Stock video', tag: 'Real footage', desc: 'Matching clips for every line from free libraries', music: 'cinematic', cap: 'beast', sample: 'A busy city wakes up at sunrise.' },
+  { id: 'stockimg', name: 'Stock photos', tag: 'Camera moves', desc: 'Real photos with dolly, pan and orbit moves', music: 'cinematic', cap: 'beast', sample: 'The mountains glow at golden hour.' },
+  { id: 'cine', name: 'Cinematic AI', tag: 'AI pictures', desc: 'AI-made opening shots with a film look and 3D depth', music: 'cinematic', cap: 'stack', sample: 'An astronaut walks across a red desert planet.' },
+  { id: 'explainer', name: 'Explainer', tag: 'Charts & maps', desc: 'Counters, charts, maps, lists and a presenter', music: 'corporate', cap: 'amber', sample: 'Sales grew 40 percent in 2024.' },
+  { id: 'doodle', name: 'Whiteboard', tag: 'Hand-drawn', desc: 'A real hand draws every idea on a whiteboard', music: 'lofi', cap: 'green', sample: 'A great idea starts with one question.' },
+  { id: 'stickman', name: 'Stickman cartoon', tag: 'Comedy', desc: 'Expressive stickmen acting out the story', music: 'upbeat', cap: 'pill', sample: 'He ran home in a total panic.' },
+  { id: 'clay', name: '3D animation', tag: '3D worlds', desc: 'Script-built 3D worlds with animated characters', music: 'upbeat', cap: 'duo', sample: 'The knight rode to the castle.' },
+  { id: 'motion', name: 'Motion graphics', tag: 'Editorial', desc: 'Bold type, curated palettes, slick layouts', music: 'upbeat', cap: 'stack', sample: 'Packaging is the door to 10 million views.' },
+  { id: 'sketch', name: 'Pencil sketch', tag: 'Graphite', desc: 'Drawn in pencil with cross-hatch shading', music: 'ambient', cap: 'minimal', sample: 'The old lighthouse stood alone.' },
+  { id: 'depth25', name: '2.7D glass', tag: 'Glass layers', desc: 'Frosted glass panels and tilted camera angles', music: 'corporate', cap: 'pill', sample: 'Electric cars are changing cities.' },
+  { id: 'kinetic', name: 'Kinetic text', tag: 'Typography', desc: 'Words animate as they are spoken', music: 'upbeat', cap: 'none', sample: 'Every second counts.' },
+  { id: 'flat', name: 'Explainer cartoon', tag: 'Characters', desc: 'Flat cartoon people who gesture and talk', music: 'corporate', cap: 'amber', sample: 'Our team solved the problem together.' },
+];
+const WIZ = { step: 1, cat: 'stockvid', aspect: '16:9', voice: 'neural:af_heart', music: 'auto', cap: 'auto', active: false, t0: 0, prevTimer: null };
+function wizEl() { if ($('#v-make')) return $('#v-make'); const sec = document.createElement('section'); sec.className = 'view'; sec.id = 'v-make';
+  sec.innerHTML = `
+  <div class="wz">
+    <ol class="wz-steps"><li data-s="1"><i>1</i>Paste script</li><li data-s="2"><i>2</i>Pick a style</li><li data-s="3"><i>3</i>Generate</li></ol>
+    <div class="wz-pane" data-p="1">
+      <h1 class="wz-h">Paste your script. <span>We'll make the video.</span></h1>
+      <p class="wz-sub">Scenes, voiceover, captions and background music, planned from what every line says.</p>
+      <div class="wz-box"><textarea id="wzScript" placeholder="Paste or type your script here…&#10;&#10;Tip: write it the way you'd say it. Each sentence becomes part of a scene."></textarea>
+        <div class="wz-bar"><span id="wzStats" class="mut">0 words</span><span class="grow"></span><span class="mut small">Try:</span><span id="wzSamples"></span><button class="btn pri big" id="wzNext1" disabled>Continue →</button></div></div>
+      <div class="wz-topic"><input id="wzTopic" type="text" placeholder="No script? Type a topic, e.g. why octopuses are so smart"><button class="btn" id="wzWrite">Write it for me</button></div>
+      <a class="wz-adv" href="#create">Prefer every setting? Open advanced mode</a>
+    </div>
+    <div class="wz-pane" data-p="2" hidden>
+      <div class="wz-top"><button class="btn sm" id="wzBack2">← Back</button><h2 class="wz-h2">Pick a style for your video</h2><span class="grow"></span></div>
+      <div class="wz-cats" id="wzCats"></div>
+      <div class="wz-opts">
+        <div><label class="f">Format</label><div class="seg" id="wzAsp"><button data-v="16:9" class="on">16:9 YouTube</button><button data-v="9:16">9:16 Shorts</button><button data-v="1:1">1:1</button></div></div>
+        <div><label class="f" for="wzVoice">Voiceover</label><select id="wzVoice"><option value="neural:af_heart">Studio voice · female</option><option value="neural:am_michael">Studio voice · male</option><option value="neural:bf_emma">Studio voice · British female</option><option value="browser">Browser voice (preview only)</option><option value="none">No voiceover</option></select></div>
+        <div><label class="f" for="wzMusic">Background music</label><select id="wzMusic"><option value="auto">Auto (fits the style)</option>${Object.entries(MUSIC).map(([k, m]) => `<option value="${k}">${esc(m.name)}</option>`).join('')}<option value="none">No music</option></select></div>
+        <div><label class="f" for="wzCap">Captions</label><select id="wzCap"><option value="auto">Auto (fits the style)</option>${Object.entries(CAPTION_STYLES).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}<option value="none">No captions</option></select></div>
+      </div>
+      <div class="wz-go"><span class="mut small" id="wzSum"></span><button class="btn pri big" id="wzGen">Generate video ✦</button></div>
+    </div>
+    <div class="wz-pane wz-run" data-p="3" hidden>
+      <div class="wz-stage"><canvas id="wzPrev" width="640" height="360"></canvas><div class="wz-orb"><i></i><i></i><i></i></div><div class="wz-pct" id="wzPct">0%</div></div>
+      <h2 class="wz-h2" id="wzTitle">Reading your script…</h2><p class="mut" id="wzMsg">This takes about a minute. You can watch your scenes appear.</p>
+      <div class="wz-meter"><i id="wzBar"></i></div>
+      <ul class="wz-list" id="wzList">${[['read', 'Reading the script'], ['plan', 'Planning every scene'], ['visual', 'Creating the visuals'], ['voice', 'Recording the voiceover'], ['music', 'Adding music and captions'], ['open', 'Opening the editor']].map(([k, n]) => `<li data-k="${k}"><b></b>${n}</li>`).join('')}</ul>
+    </div>
+  </div>`;
+  const anchor = $('#v-create'); anchor.parentNode.insertBefore(sec, anchor); return sec; }
+function wizStats() { const t = $('#wzScript').value.trim(); const n = t ? t.split(/\s+/).length : 0; const sp = typeof SPLIT !== 'undefined' && t ? SPLIT.plan(t, 'photos') : null; const secs = sp && sp.scenes.length ? sp.scenes[sp.scenes.length - 1].end : n / 2.6;
+  $('#wzStats').textContent = n ? `${n} words · ~${fmtTS(secs)} video · ${sp ? sp.scenes.length : 0} scenes` : '0 words'; $('#wzNext1').disabled = n < 4; }
+function wizStep(n) { WIZ.step = n; $$('#v-make .wz-pane').forEach(p => p.hidden = +p.dataset.p !== n); $$('#v-make .wz-steps li').forEach(li => { li.classList.toggle('on', +li.dataset.s === n); li.classList.toggle('done', +li.dataset.s < n); }); if (n === 2) wizCards(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+/* category cards with live previews of each style */
+function wizCards() { const box = $('#wzCats'); if (!box.dataset.built) { box.dataset.built = 1;
+    box.innerHTML = WIZ_CATS.map(c => `<button class="wz-cat${c.id === WIZ.cat ? ' on' : ''}" data-id="${c.id}"><canvas width="320" height="180"></canvas><span class="wz-tag">${esc(c.tag)}</span><b>${esc(c.name)}</b><small>${esc(c.desc)}</small></button>`).join('');
+    $$('.wz-cat', box).forEach(b => { b.onclick = () => { WIZ.cat = b.dataset.id; $$('.wz-cat', box).forEach(x => x.classList.toggle('on', x === b)); wizSummary(); }; b.onmouseenter = () => wizAnim(b); b.onmouseleave = () => { b._anim = false; }; });
+    $$('.wz-cat', box).forEach((b, i) => setTimeout(() => wizDraw(b, 2.2), 60 * i)); }
+  wizSummary(); }
+function wizScene(cat) { const c = WIZ_CATS.find(x => x.id === cat); const text = c.sample; const st = cat === 'cine' ? 'stockimg' : cat; return { id: 'wz_' + cat, style: st, text, dur: 4, start: 0, seed: hash(cat) % 97, words: timeWords(text, 4), props: smartProps(text, 2).map(p => p.e), icons: [], kw: text.split(' ')[1] }; }
+function wizDraw(b, t) { const cv = $('canvas', b); const x = cv.getContext('2d'); try { const sc = wizScene(b.dataset.id); renderClip(x, cv.width, cv.height, sc, t); if (b.dataset.id === 'cine') { const g = x.createLinearGradient(0, 0, cv.width, cv.height); g.addColorStop(0, 'rgba(255,170,90,.25)'); g.addColorStop(1, 'rgba(20,120,140,.25)'); x.globalCompositeOperation = 'soft-light'; x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height); x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, 18); x.fillRect(0, cv.height - 18, cv.width, 18); } } catch (e) { x.fillStyle = '#222'; x.fillRect(0, 0, cv.width, cv.height); } }
+function wizAnim(b) { b._anim = true; const t0 = performance.now(); const loop = () => { if (!b._anim || VIEW !== 'make') return; wizDraw(b, ((performance.now() - t0) / 1000) % 4); requestAnimationFrame(loop); }; loop(); }
+function wizSummary() { const c = WIZ_CATS.find(x => x.id === WIZ.cat); const v = $('#wzVoice').value; $('#wzSum').textContent = `${c.name} · ${WIZ.aspect} · ${v.startsWith('neural') ? 'studio voiceover' : v === 'browser' ? 'browser voice' : 'no voice'} · ${$('#wzMusic').value === 'none' ? 'no music' : 'music'}`; }
+/* ---------- generating screen: listens to the pipeline's progress messages ---------- */
+const WIZ_STAGES = ['read', 'plan', 'visual', 'voice', 'music', 'open'];
+function wizStage(k, title, msg, frac) { const i = WIZ_STAGES.indexOf(k); if (i >= 0) $$('#wzList li').forEach((li, j) => { li.classList.toggle('done', j < i); li.classList.toggle('on', j === i); }); if (title) $('#wzTitle').textContent = title; if (msg) $('#wzMsg').textContent = msg;
+  if (frac != null) { const p = Math.round(clamp(frac) * 100); $('#wzBar').style.width = p + '%'; $('#wzPct').textContent = p + '%'; } }
+function wizHook(title, text, frac) { const t = String(title || '') + ' ' + String(text || ''); let k = null;
+  if (/Planning|Building/i.test(t)) k = 'plan'; else if (/footage|picture|Painting|visual|Drawing/i.test(t)) k = 'visual'; else if (/voice|Recording|Sentence/i.test(t)) k = 'voice'; else if (/music|caption/i.test(t)) k = 'music';
+  wizStage(k, title, text, frac != null ? Math.min(.97, frac) : null); }
+function wizPreviewLoop() { clearInterval(WIZ.prevTimer); let i = 0, t0 = performance.now(); const cv = $('#wzPrev'); const x = cv.getContext('2d');
+  const tick = () => { if (!WIZ.active) return; const v = P.tracks.video; if (!v.length) { const g = x.createLinearGradient(0, 0, cv.width, cv.height); const k = (performance.now() - t0) / 1000; g.addColorStop(0, `hsl(${260 + Math.sin(k) * 20},70%,22%)`); g.addColorStop(1, `hsl(${320 + Math.cos(k) * 20},70%,18%)`); x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height); requestAnimationFrame(tick); return; }
+    const c = v[i % v.length]; const lt = ((performance.now() - t0) / 1000) % Math.min(3, c.dur); try { composeFrame(x, cv.width, cv.height, c.start + lt); } catch (_) {} requestAnimationFrame(tick); };
+  WIZ.prevTimer = setInterval(() => { i++; t0 = performance.now(); }, 3000); tick(); }
+async function wizGenerate() { const script = $('#wzScript').value.trim(); if (!script) return wizStep(1); const cat = WIZ_CATS.find(x => x.id === WIZ.cat); const v = $('#wzVoice').value;
+  const lang = SPLIT.language(script); let voice = v.startsWith('neural') ? 'neural' : v; if (voice === 'neural' && lang !== 'en') { voice = 'browser'; toast('The studio voice speaks English only, so the browser voice will read this script', 'err'); }
+  if (voice === 'neural') VOICE.kVoice = v.split(':')[1] || 'af_heart'; VOICE.engine = voice; VOICE.rate = 1;
+  const asp = WIZ.aspect; const cvp = $('#wzPrev'); cvp.width = asp === '9:16' ? 270 : asp === '1:1' ? 360 : 640; cvp.height = 360;
+  wizStep(3); WIZ.active = true; WIZ.t0 = Date.now(); P.tracks.video = []; wizStage('read', 'Reading your script…', 'Splitting it into scenes that follow your voiceover.', .03); wizPreviewLoop();
+  const music = $('#wzMusic').value === 'auto' ? (MUSIC[cat.music] ? cat.music : 'lofi') : $('#wzMusic').value; const capSel = $('#wzCap').value === 'auto' ? cat.cap : $('#wzCap').value;
+  const saved = setModal, savedClose = closeModal; setModal = (title, text, frac) => wizHook(title, text, frac); closeModal = () => { };
+  let ok = false; try { ok = await buildFromScript({ script, direction: '', aspect: asp, style: cat.id === 'cine' ? 'stockimg' : cat.id, cine: cat.id === 'cine', mix: false, palette: 'Creator Pop', cam: 'auto', voice, rate: 1, pace: 1, capStyle: capSel === 'none' ? 'minimal' : capSel, capPos: 'bottom', titStyle: 'slam', titLayer: 'off', music, assets: false, sfx: true, cta: false }); }
+  catch (e) { console.error(e); toast('Something went wrong: ' + (e.message || e), 'err'); } finally { setModal = saved; closeModal = savedClose; }
+  if (!ok) { WIZ.active = false; wizStep(2); return; }
+  if (capSel === 'none') P.captions.on = false; if (!P.name || /^Untitled/i.test(P.name)) P.name = script.split(/\s+/).slice(0, 6).join(' ').replace(/[^\p{L}\p{N} ]/gu, '');
+  wizStage('music', 'Adding music and captions…', `${MUSIC[music] ? MUSIC[music].name : 'No'} music, ${capSel === 'none' ? 'no' : CAPTION_STYLES[capSel] ? CAPTION_STYLES[capSel].split(':')[0].toLowerCase() : capSel} captions.`, .97); saveLocal(); await new Promise(r => setTimeout(r, 700));
+  wizStage('open', 'Your video is ready', `${P.tracks.video.length} scenes · ${fmtTS(projDur())}. Opening the editor…`, 1); await new Promise(r => setTimeout(r, 900));
+  WIZ.active = false; clearInterval(WIZ.prevTimer); PLAY.t = 0; location.hash = '#editor'; setTimeout(() => wizStep(1), 400); toast('Your video is ready. Press play, then export when you like it.', 'ok'); }
+async function wizWrite() { const topic = $('#wzTopic').value.trim(); if (!topic) return toast('Type a topic first', 'err'); const b = $('#wzWrite'); b.disabled = true; b.textContent = 'Writing…';
+  let s = null; try { s = await ask(`Write a YouTube voiceover script (120-170 words) about: ${topic}. Hook in the first sentence, short spoken sentences, a clear payoff and a one-line call to action. Plain text only, no headings or scene labels.`, 'quick'); } catch (_) {}
+  $('#wzScript').value = String(s || localScript(topic)).trim(); wizStats(); b.disabled = false; b.textContent = 'Write it for me'; }
+function wizInit() { const sec = wizEl(); if (sec.dataset.init) return; sec.dataset.init = 1;
+  $('#wzScript').addEventListener('input', wizStats); $('#wzSamples').innerHTML = UX_SAMPLES.map((x, i) => `<button class="btn sm" data-i="${i}">${esc(x.t)}</button>`).join(''); $('#wzSamples').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#wzScript').value = UX_SAMPLES[+b.dataset.i].s; wizStats(); };
+  $('#wzNext1').onclick = () => wizStep(2); $('#wzBack2').onclick = () => wizStep(1); $('#wzWrite').onclick = wizWrite; $('#wzGen').onclick = wizGenerate;
+  $('#wzAsp').onclick = e => { const b = e.target.closest('button'); if (!b) return; WIZ.aspect = b.dataset.v; $$('#wzAsp button').forEach(x => x.classList.toggle('on', x === b)); wizSummary(); }; ['wzVoice', 'wzMusic', 'wzCap'].forEach(id => $('#' + id).onchange = wizSummary);
+  $$('a[href="#create"]').forEach(a => { if (!a.classList.contains('wz-adv')) a.setAttribute('href', '#make'); }); const nav = $('a[data-v="create"]'); if (nav) { nav.setAttribute('href', '#make'); nav.dataset.v = 'make'; }
+  const advNav = document.createElement('a'); }
+window.addEventListener('load', () => { wizInit(); if (location.hash === '#make') route(); });
 
 }
 </script></body></html>

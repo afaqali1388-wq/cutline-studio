@@ -3,8 +3,9 @@ import { handlePlan, json } from './plan.js';
 import { handleStock, handleMedia, handleVpick, handleUnsplashPing } from './stock.js';
 import { handleThumbplan } from './thumb.js';
 import { handleUsage, rateLimited } from './usage.js';
-const ROUTES = { '/api/plan': handlePlan, '/api/stock': handleStock, '/api/media': handleMedia, '/api/vpick': handleVpick, '/api/unsplash-ping': handleUnsplashPing, '/api/thumbplan': handleThumbplan, '/api/usage': handleUsage };
-const LIMITED = new Set(['/api/plan', '/api/thumbplan', '/api/vpick']);
+import { handleImage } from './image.js';
+const ROUTES = { '/api/plan': handlePlan, '/api/stock': handleStock, '/api/media': handleMedia, '/api/vpick': handleVpick, '/api/unsplash-ping': handleUnsplashPing, '/api/thumbplan': handleThumbplan, '/api/usage': handleUsage, '/api/image': handleImage };
+const LIMITED = new Set(['/api/plan', '/api/thumbplan', '/api/vpick', '/api/image']);
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url); const h = ROUTES[url.pathname];

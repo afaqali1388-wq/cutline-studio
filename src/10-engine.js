@@ -24,7 +24,7 @@ function renderClip(ctx, W, H, c, lt, behind) {
   const style = c.kind === 'media' ? 'media' : c.style;
   ctx.save();
   if (style === 'media') { const m = MEDIA[c.mediaId]; if (m && m.el) renderMedia(ctx, W, H, m.el, camAt(c.cam || 'dollyIn', t, lt, c.camInt ?? 1), m.type === 'image' && c.depth3d !== false, { behind }); else { ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H); behind && behind(); } }
-  else if ((style === 'stockimg' || style === 'stockvid') && c.mediaId && MEDIA[c.mediaId] && MEDIA[c.mediaId].ready && renderCine(ctx, W, H, MEDIA[c.mediaId], c, lt)) { behind && behind(); }
+  else if ((style === 'stockimg' || style === 'stockvid') && c.mediaId && MEDIA[c.mediaId] && MEDIA[c.mediaId].ready && renderCine(ctx, W, H, MEDIA[c.mediaId], c, lt)) { if (c.film) filmLook(ctx, W, H); behind && behind(); }
   else if (style === 'stockimg' || style === 'stockvid') { renderStock(ctx, W, H, c.stock || 'city', c.seed, camAt(c.cam || 'dollyIn', t, lt, c.camInt ?? 1), { behind, loop: style === 'stockvid' ? (c.loop || LOOP_FOR[c.stock]) : null, tm: lt }); }
   else if (RENDER2D[style]) { const cuts = false && c.dur > 2.6; if (cuts) { const k = Math.floor(lt / 1.7), z = [1, 1.22, 1.1, 1.3][(k + (c.seed || 0)) % 4] * (1 + .04 * (1 - E.out(clamp((lt - k * 1.7) / .25)))); const fx = [.5, .4, .62, .5][(k + (c.seed || 0)) % 4] * W, fy = [.5, .45, .52, .4][(k + (c.seed || 0)) % 4] * H; ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-clamp(fx, W / 2 / z, W - W / 2 / z), -clamp(fy, H / 2 / z, H - H / 2 / z)); } RENDER2D[style](ctx, W, H, sc, t, lt, p); behind && behind(); }
   else { render3D(ctx, W, H, sc, t, lt, p); behind && behind(); }

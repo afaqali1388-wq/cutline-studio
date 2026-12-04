@@ -79,6 +79,7 @@ Return ONLY a JSON array, one object per scene, in order.
   if (o.voice === 'neural') { const ok = await prepareNeuralVoice(); if (!ok) { P.voice.engine = 'browser'; toast('Neural voice unavailable here, switched to browser voice', 'err'); } }
   const xpS = v.filter(c => c.style === 'explainer'); if (xpS.length) { planExplainer(xpS); xpLoadWorld(); }
   const stockScenes = v.filter(c => c.style === 'stockimg' || c.style === 'stockvid' || (c.style === 'explainer' && c.xk === 'photo')); if (stockScenes.length && /^https?:/.test(location.protocol)) { setModal('Finding footage…', `Searching free stock libraries for ${stockScenes.length} scene${stockScenes.length > 1 ? 's' : ''}.`, .5); try { const n = await fetchStockForProject(stockScenes, p => setModal(null, `Finding footage… ${Math.round(p * 100)}%`, .5 + p * .3)); if (!n) toast('No stock footage found (add free stock keys on the server). Using drawn scenes instead.', 'err'); } catch (_) {} }
+  if (o.cine && /^https?:/.test(location.protocol)) { setModal('Painting AI pictures…', 'Making cinematic pictures for your opening scenes.', .82); try { const k = await cineAI(v, o.aspect, p => setModal(null, `Painting AI pictures… ${Math.round(p * 100)}%`, .82 + p * .1)); if (!k) toast('AI pictures are busy right now, so stock photos open the video instead.', 'err'); } catch (_) {} }
   try { await Promise.all([preloadFluent(v.flatMap(c => c.props || []), 5000), preloadKits(v, 12000)]); } catch (_) {}
   retimeAttached(); HIST.u = []; saveLocal(); closeModal(); usageRecord(projDur()); return true;
 }
