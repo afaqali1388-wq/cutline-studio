@@ -108,6 +108,7 @@ function bindInspector(k, c) {
   $$('[data-k]', el).forEach(i => i.addEventListener(i.type === 'range' ? 'input' : 'change', () => { snap(); let v = val(i); const key = i.dataset.k; if (key === 'speed') v = +v;
     if (key === 'dur') { c.dur = Math.max(.3, v); if (k === 'video') { if (c.words && !c.vbuf) c.words = timeWords(c.text, c.dur); reflow(); retimeAttached(); } }
     else { c[key] = v === '' ? undefined : v; }
+    if (key === 'text' && k === 'video' && P.vo) { P.vo = null; delete VOICEBUF.__vo; toast('Script changed: re-record the studio voice to keep it in sync'); }
     if (key === 'text' && k === 'video') { c.icons = pickIcons(c.text, 2); c.kw = keywords(c.text, 1)[0] || c.kw; c.pose = poseFor(c.text); if (c.vbuf) { c.vbuf = false; delete VOICEBUF[c.id]; } c.words = timeWords(c.text, c.dur); }
     if (key === 'assetId') c.o = assetDefaultsFor(ASSET_BY_ID[v], ''); if (key === 'style' || key === 'assetId' || key === 'text') { renderInspector(); } renderTimeline(); edFrame(PLAY.t); saveLocal(); }));
   $$('[data-icon]', el).forEach(i => i.onchange = () => { snap(); c.icons[+i.dataset.icon] = i.value; edFrame(PLAY.t); });

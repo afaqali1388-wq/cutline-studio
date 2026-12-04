@@ -45,7 +45,7 @@ async function buildFromScript(o) {
   const proj = newProject(o.name || punchTitle(parts[0], 5).toLowerCase().replace(/^\w/, m => m.toUpperCase()) || 'New video');
   proj.aspect = o.aspect; proj.palette = o.palette; proj.music.genre = o.music; proj.music.on = o.music !== 'none'; proj.captions.style = o.capStyle; proj.captions.pos = o.capPos; proj.voice.engine = o.voice;
   P = proj; const v = P.tracks.video;
-  P.topic = pv.plan.topic; P.lang = pv.lang; P.plannedBy = pv.plan.by; if (pv.plan.cast) P.cast = pv.plan.cast; if (pv.speed !== 1) VOICE.rate = Math.min(2, (+($('#rate') || {}).value || 1) * pv.speed); if (pv.dir.music && MUSIC[pv.dir.music]) { P.music.genre = pv.dir.music; P.music.on = true; }
+  P.sentences = pv.segments.map(g => g.text); P.vo = null; delete VOICEBUF.__vo; P.topic = pv.plan.topic; P.lang = pv.lang; P.plannedBy = pv.plan.by; if (pv.plan.cast) P.cast = pv.plan.cast; if (pv.speed !== 1) VOICE.rate = Math.min(2, (+($('#rate') || {}).value || 1) * pv.speed); if (pv.dir.music && MUSIC[pv.dir.music]) { P.music.genre = pv.dir.music; P.music.on = true; }
   parts.forEach((t, i) => { const c = makeScene(t, i, o); const sh = pv.scenes[i]; c.dur = Math.max(1.2, sh.end - sh.start); c.words = timeWords(t, c.dur); applyScenePlan(c, pv.plan.scenes[i], sh); v.push(c); });
   // AI art-direction pass (optional, falls back silently)
   if (pv.plan.by === 'device' && aiReady()) {
@@ -83,6 +83,8 @@ async function prepareNeuralVoice() {
   try {
     setModal('Loading studio voice…', 'Downloading the free Kokoro voice model (about 90 MB, once). This needs internet access from the page.', .02);
     await loadKokoro(p => { if (p && p.progress) setModal(null, `Downloading ${p.file || 'model'}… ${Math.round(p.progress)}%`, p.progress / 100 * .5); });
+    try { if (await recordSentenceVoice((i, n) => setModal('Recording voiceover…', `Sentence ${i + 1} of ${n}`, .5 + i / n * .5))) return true; } catch (e) { console.warn('sentence voice failed, using per-scene voice', e); }
+    P.vo = null; delete VOICEBUF.__vo;
     const v = P.tracks.video.filter(c => c.text && c.kind !== 'media');
     for (let i = 0; i < v.length; i++) { const c = v[i]; setModal('Recording voiceover…', `Scene ${i + 1} of ${v.length}`, .5 + i / v.length * .5); const buf = await kokoroBuffer(c.text); VOICEBUF[c.id] = buf; c.vbuf = true; c.vlead = .15;
       const segs = speechSegments(buf, { minSilence: .25 }).segs; const s0 = segs.length ? segs[0].s : 0, s1 = segs.length ? segs[segs.length - 1].e : buf.duration;

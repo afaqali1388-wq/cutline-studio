@@ -19,7 +19,7 @@ async function planVideo(script, styleId, dirText, onProg) { const [splitStyle, 
   const plan = await planScenes(sp.scenes.map(s => s.text), plannerStyle, sp.dir.look, onProg); return { ...sp, plannerStyle, plan }; }
 /* apply a plan to a scene object of the project */
 function applyScenePlan(c, s, sh) { if (!s) return; c.queries = s.queries || []; c.must = s.must || []; c.prompt = s.prompt || ''; if (s.x) c.x = s.x; if (s.a) c.a = s.a;
-  if (sh) { c.from = sh.from; c.to = sh.to; c.fa = sh.fa; c.fe = sh.fe; c.trans2 = sh.trans; c.transition = TRANS_MAP[sh.trans] || c.transition; if (sh.transDur) c.trDur = Math.max(.2, Math.min(.5, sh.transDur)); }
+  if (sh) { c.from = sh.from; c.to = sh.to; c.fa = sh.fa; c.fe = sh.fe; c.trans2 = sh.trans; c.transition = TRANSITIONS[sh.trans] ? sh.trans : (TRANS_MAP[sh.trans] || c.transition); if (sh.transDur) c.trDur = Math.max(.2, Math.min(.5, sh.transDur)); }
   // props: the planner's concrete nouns first, then the line's own words
   const fromMust = (c.must || []).flatMap(m => smartProps(m, 1).map(p => p.e)); const own = smartProps(c.text, 2).map(p => p.e); const props = [...new Set([...fromMust, ...own])].slice(0, 2); if (props.length) c.props = props;
   if (c.x && c.x.head) c.kw = c.x.head.split(/\s+/).slice(0, 2).join(' ');

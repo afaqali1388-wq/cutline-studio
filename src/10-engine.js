@@ -4,7 +4,7 @@ const TEXT_STYLES = new Set(['stickman', 'doodle', 'sketch', 'kinetic', 'minimal
 const ASSET_ZONE = { lt_bar: 'bottom', lt_glass: 'bottom', lt_split: 'bottom', lt_underline: 'bottom', subscribe: 'bottom', breaking: 'bottom', handle: 'top', comment: 'top', glassnote: 'top', counter: 'center', progress: 'center', statcard: 'center', ring: 'center', linechart: 'center', versus: 'full', checklist: 'center', countdown: 'center', chapter: 'full', quote: 'full', bignum: 'center', calendar: 'center', neonstat: 'full', phone: 'center', burst: 'center', like: 'center', callout: 'mid', pin: 'mid' }; // id -> {type, el, url, name, buf, dur, peaks}
 const ASPECTS = { '16:9': [1280, 720], '9:16': [720, 1280], '1:1': [1080, 1080], '4:5': [864, 1080] };
 const GRADES = { none: 'None', teal: 'Teal & orange', warm: 'Golden hour', noir: 'Noir B&W', vintage: 'Vintage film', vivid: 'Vivid pop', cool: 'Cool night', fade: 'Matte fade' };
-const TRANSITIONS = { cut: 'Cut', fade: 'Cross-fade', dip: 'Dip to black', slide: 'Slide push', zoom: 'Zoom punch', whip: 'Whip pan', wipe: 'Shape wipe', glitch: 'Glitch' };
+const TRANSITIONS = { cut: 'Cut', fade: 'Cross-fade', dip: 'Dip to black', slide: 'Slide push', slideLeft: 'Slide left', slideUp: 'Slide up', zoom: 'Zoom punch', zoomIn: 'Zoom in', zoomBlur: 'Zoom blur', whip: 'Whip pan', wipe: 'Shape wipe', glitch: 'Glitch', flash: 'Flash', cube: 'Cube turn', flip3d: '3D flip', spin: 'Spin', doors: 'Doors', diamond: 'Diamond reveal', circle: 'Circle reveal', maskBox: 'Box reveal', maskBars: 'Bars reveal', leak: 'Light leak' };
 function newProject(name = 'Untitled video') {
   return { id: uid(), name, aspect: '16:9', palette: 'Creator Pop', fx: { grade: 'none', vignette: .25, grain: .04, letterbox: false }, music: { genre: 'lofi', vol: .35, duck: true, on: true },
     captions: { on: true, style: 'amber', pos: 'bottom', color: '', size: 1, words: 3 }, voice: { engine: 'browser' }, tracks: { video: [], titles: [], overlays: [], audio: [] } };
@@ -66,6 +66,21 @@ function composeFrame(ctx, W, H, t, opt = {}) {
       case 'whip': { ctx.save(); ctx.filter = `blur(${Math.round((1 - Math.abs(k - .5) * 2) * 24)}px)`; ctx.drawImage(A, -W * k * 1.2, 0); ctx.drawImage(B, W * (1 - k) * 1.2, 0); ctx.restore(); break; }
       case 'wipe': ctx.drawImage(k < .5 ? A : B, 0, 0); ASSET_BY_ID.wipe.draw(ctx, W, H, k, 1, {}, p); break;
       case 'glitch': ctx.drawImage(k < .5 ? A : B, 0, 0); ASSET_BY_ID.glitchfx.draw(ctx, W, H, lt, 1, {}, p); break;
+      case 'slideLeft': ctx.drawImage(A, -W * k * .3, 0); ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.drawImage(B, W * (1 - k), 0); ctx.restore(); break;
+      case 'slideUp': ctx.drawImage(A, 0, -H * k * .3); ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.drawImage(B, 0, H * (1 - k)); ctx.restore(); break;
+      case 'zoomIn': { ctx.drawImage(A, 0, 0); const s2 = 1.35 - .35 * k; ctx.save(); ctx.globalAlpha = Math.min(1, k * 1.6); ctx.translate(W / 2, H / 2); ctx.scale(s2, s2); ctx.translate(-W / 2, -H / 2); ctx.drawImage(B, 0, 0); ctx.restore(); break; }
+      case 'zoomBlur': { const first = k < .5, q = first ? k * 2 : (1 - k) * 2; const s2 = 1 + q * .5; ctx.save(); ctx.filter = `blur(${Math.round(q * 18)}px)`; ctx.translate(W / 2, H / 2); ctx.scale(s2, s2); ctx.translate(-W / 2, -H / 2); ctx.drawImage(first ? A : B, 0, 0); ctx.restore(); break; }
+      case 'flash': ctx.drawImage(k < .5 ? A : B, 0, 0); ctx.fillStyle = `rgba(255,255,255,${Math.max(0, 1 - Math.abs(k - .5) * 3)})`; ctx.fillRect(0, 0, W, H); break;
+      case 'cube': { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); const wa = W * (1 - k), wb = W * k; ctx.drawImage(A, 0, 0, W, H, 0, H * .04 * k, wa, H * (1 - .08 * k)); ctx.fillStyle = `rgba(0,0,0,${k * .5})`; ctx.fillRect(0, 0, wa, H); ctx.drawImage(B, 0, 0, W, H, wa, H * .04 * (1 - k), wb, H * (1 - .08 * (1 - k))); ctx.fillStyle = `rgba(0,0,0,${(1 - k) * .5})`; ctx.fillRect(wa, 0, wb, H); break; }
+      case 'flip3d': { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); const first = k < .5, sx = Math.max(.02, Math.abs(Math.cos(k * Math.PI))); ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(sx, 1 - (1 - sx) * .08); ctx.translate(-W / 2, -H / 2); ctx.drawImage(first ? A : B, 0, 0); ctx.restore(); break; }
+      case 'spin': { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); const first = k < .5, q = first ? k * 2 : 1 - (k - .5) * 2; ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate((first ? 1 : -1) * q * Math.PI * .5); const s2 = 1 - q * .6; ctx.scale(s2, s2); ctx.translate(-W / 2, -H / 2); ctx.drawImage(first ? A : B, 0, 0); ctx.restore(); break; }
+      case 'doors': { ctx.drawImage(B, 0, 0); const o = W / 2 * k; ctx.drawImage(A, 0, 0, W / 2, H, -o, 0, W / 2, H); ctx.drawImage(A, W / 2, 0, W / 2, H, W / 2 + o, 0, W / 2, H); break; }
+      case 'diamond': case 'circle': case 'maskBox': { ctx.drawImage(A, 0, 0); ctx.save(); ctx.beginPath(); const R = Math.hypot(W, H) * .55 * k;
+        if (tr === 'circle') ctx.arc(W / 2, H / 2, R, 0, TAU); else if (tr === 'diamond') { ctx.moveTo(W / 2, H / 2 - R * 1.4); ctx.lineTo(W / 2 + R * 1.4, H / 2); ctx.lineTo(W / 2, H / 2 + R * 1.4); ctx.lineTo(W / 2 - R * 1.4, H / 2); ctx.closePath(); } else ctx.rect(W / 2 - W / 2 * k, H / 2 - H / 2 * k, W * k, H * k);
+        ctx.clip(); ctx.drawImage(B, 0, 0); ctx.restore(); break; }
+      case 'maskBars': { ctx.drawImage(A, 0, 0); const n = 7, bw = W / n; for (let j = 0; j < n; j++) { const q = clamp(k * 1.6 - j * .09); if (q <= 0) continue; ctx.save(); ctx.beginPath(); ctx.rect(j * bw, H * (1 - q), bw + 1, H * q); ctx.clip(); ctx.drawImage(B, 0, 0); ctx.restore(); } break; }
+      case 'leak': { ctx.drawImage(A, 0, 0); ctx.globalAlpha = k; ctx.drawImage(B, 0, 0); ctx.globalAlpha = 1; const a2 = Math.max(0, 1 - Math.abs(k - .5) * 2); const g = ctx.createRadialGradient(W * (.2 + k * .6), H * .3, 0, W * (.2 + k * .6), H * .3, Math.max(W, H) * .8); g.addColorStop(0, `rgba(255,190,120,${a2 * .85})`); g.addColorStop(.5, `rgba(255,90,60,${a2 * .35})`); g.addColorStop(1, 'rgba(255,60,30,0)'); ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); break; }
+      default: ctx.drawImage(A, 0, 0); ctx.globalAlpha = k; ctx.drawImage(B, 0, 0); ctx.globalAlpha = 1;
     }
     behindTitles();
   } else renderClip(ctx, W, H, c, lt, layered ? behindTitles : null);
@@ -112,6 +127,7 @@ function startAudio(t) {
     const m = MEDIA[a.mediaId]; if (!m || !m.buf || a.start + a.dur < t) return; const s = ctx.createBufferSource(); s.buffer = m.buf; const g = ctx.createGain(); g.gain.value = (a.vol ?? 1) * (a.norm || 1); s.connect(g); g.connect(a.kind === 'music' ? AU.musicBus : AU.voiceBus);
     const off = (a.in || 0) + Math.max(0, t - a.start); const when = now + Math.max(0, a.start - t); s.start(when, off, Math.max(.01, a.dur - Math.max(0, t - a.start))); PLAY.srcs.push(s);
   });
+  if (P.vo && P.vo.on && VOICEBUF.__vo && t < VOICEBUF.__vo.duration) { const s = ctx.createBufferSource(); s.buffer = VOICEBUF.__vo; s.connect(AU.voiceBus); s.start(now, Math.max(0, t)); PLAY.srcs.push(s); }
   P.tracks.video.forEach(c => { if (c.vbuf && VOICEBUF[c.id] && c.start + c.dur > t) { const s = ctx.createBufferSource(); s.buffer = VOICEBUF[c.id]; s.connect(AU.voiceBus); const off = Math.max(0, t - c.start - (c.vlead || .15)); if (off < s.buffer.duration) { s.start(now + Math.max(0, c.start + (c.vlead || .15) - t), off); PLAY.srcs.push(s); } } });
 }
 const VOICEBUF = {};
@@ -132,6 +148,7 @@ function sfxCross(t) { if (_sfxLast < 0 || t < _sfxLast || t - _sfxLast > .5) { 
   P.tracks.audio.forEach(a => { if (a.kind === 'sfx' && a.start > a0 && a.start <= t) playSfx(a.sfx, 0, a.vol ?? .8); }); }
 function liveVoice(t) {
   const eng = P.voice.engine; if (eng !== 'browser' && eng !== 'claude') return;
+  if (P.vo && P.vo.on && VOICEBUF.__vo) return;
   P.tracks.video.forEach(c => { if (!c.text || c.kind === 'media' || c.vbuf || PLAY.spoken.has(c.id)) return; if (t >= c.start && t < c.start + Math.min(.4, c.dur)) { PLAY.spoken.add(c.id);
     if (eng === 'browser') { try { speechSynthesis.cancel(); } catch (e) { } speakBrowser(c.text).catch(() => { }); }
     else if (VOICE.claude) VOICE.claude.speak(c.text, { voice: VOICE.cVoice, rate: VOICE.rate }).catch(() => { }); } });

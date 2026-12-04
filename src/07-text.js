@@ -32,18 +32,28 @@ function drawTitle(ctx, W, H, ti, lt, pal) {
 /* Distribute word timings over a duration, weighted by length and punctuation pauses */
 function timeWords(text, dur, lead = .12) {
   const words = String(text).split(/\s+/).filter(Boolean); if (!words.length) return [];
-  const wt = words.map(w => w.replace(/[^\w]/g, '').length * .9 + 2.2 + (/[,;:]$/.test(w) ? 2.6 : 0) + (/[.!?]$/.test(w) ? 4 : 0));
+  // brief 8.2: weight = 1.2 + letters, +2 after a comma, +3.5 after a sentence end; each word lasts 92% of its share
+  const wt = words.map(w => 1.2 + w.replace(/[^\p{L}\p{N}]/gu, '').length + (/[,;:،]["'”’)]*$/.test(w) ? 2 : 0) + (/[.!?؟۔।…]["'”’)]*$/.test(w) ? 3.5 : 0));
   const sum = wt.reduce((a, b) => a + b, 0); const span = Math.max(.3, dur - lead - .2); let t = lead;
   return words.map((w, i) => { const d = wt[i] / sum * span; const o = { w, s: t, e: t + d * .92 }; t += d; return o; });
 }
-function chunkWords(words, n) { const out = []; let cur = []; words.forEach((w, i) => { cur.push(w); if (cur.length >= n || /[.!?,]$/.test(w.w)) { out.push(cur); cur = []; } }); if (cur.length) out.push(cur); return out; }
+/* brief 8.4: phrases break at sentence ends, pauses > 0.7 s and commas once the line is long; each phrase is split evenly
+   into lines of max n words / 22 characters so no word is left alone */
+function chunkWords(words, n) { const max = Math.max(1, n || 3), phrases = []; let cur = [];
+  words.forEach((w, i) => { cur.push(w); const nx = words[i + 1]; const end = /[.!?؟۔।…]["'”’)]*$/.test(w.w), pause = nx && nx.s - w.e > .7, comma = /[,;:،]["'”’)]*$/.test(w.w) && cur.length >= 2;
+    if (!nx || end || pause || comma) { phrases.push(cur); cur = []; } });
+  const out = []; phrases.forEach(ph => { const chars = ph.reduce((a, w) => a + w.w.length + 1, 0); let k = Math.max(Math.ceil(ph.length / max), max <= 4 ? Math.ceil(chars / 23) : 1); if (max > 1) k = Math.min(k, Math.ceil(ph.length / 2)); k = Math.max(1, k);
+    const per = ph.length / k; for (let j = 0; j < k; j++) { const part = ph.slice(Math.round(j * per), Math.round((j + 1) * per)); if (part.length) out.push(part); } });
+  return out; }
+/* which line is on screen: shows 0.08 s before its first word, hides up to 0.35 s after its last, never overlapping the next */
+function chunkAt(chunks, lt) { for (let i = 0; i < chunks.length; i++) { const c = chunks[i], nx = chunks[i + 1]; const a = c[0].s - .08, b = Math.min(c[c.length - 1].e + .35, nx ? nx[0].s - .08 : 1e9); if (lt >= a && lt < b) return c; } return null; }
 function drawCaptions(ctx, W, H, words, lt, cs, pal) {
   // cs: {style, pos, color, font, size, words}
   if (!words || !words.length) return; const U = Math.min(W, H), style = cs.style || 'amber';
   if (style === 'amber' || style === 'green') return drawCapPro(ctx, W, H, words, lt, cs, style);
   if (['beast', 'pill', 'duo', 'stack'].includes(style)) return drawCapFX(ctx, W, H, words, lt, cs, style);
   const per = style === 'pop' ? 1 : style === 'minimal' || style === 'boxed' ? 7 : (cs.words || 3);
-  const chunks = chunkWords(words, per); const ch = chunks.find(c => lt >= c[0].s - .05 && lt <= c[c.length - 1].e + .25); if (!ch) return;
+  const chunks = chunkWords(words, per); const ch = chunkAt(chunks, lt); if (!ch) return;
   const font = cs.font || ({ bold: 'Montserrat', karaoke: 'Poppins', pop: 'Bangers', minimal: 'Inter', neon: 'Poppins', boxed: 'Inter' }[style]);
   const weight = (style === 'minimal' || style === 'boxed') ? 600 : (font === 'Bangers' ? 400 : 900);
   let size = U * (style === 'pop' ? .11 : style === 'minimal' || style === 'boxed' ? .042 : .07) * (cs.size || 1);
@@ -77,7 +87,7 @@ function toSRT(segs) { const f = s => { const ms = Math.round(s * 1000), h = Mat
 
 function capKey(ch) { let b = 0, bs = -1; ch.forEach((w, i) => { const c = w.w.replace(/[^\w$%]/g, ''); const sc = (/\d/.test(c) ? 20 : 0) + (STOP.has(c.toLowerCase()) ? -10 : c.length); if (sc > bs) { bs = sc; b = i; } }); return b; }
 function drawCapPro(ctx, W, H, words, lt, cs, style) {
-  const U = Math.min(W, H); const per = cs.words && cs.words < 3 ? cs.words : 3; const chunks = chunkWords(words, per); const ch = chunks.find(c => lt >= c[0].s - .05 && lt <= c[c.length - 1].e + .2); if (!ch) return;
+  const U = Math.min(W, H); const per = cs.words && cs.words < 3 ? cs.words : 3; const chunks = chunkWords(words, per); const ch = chunkAt(chunks, lt); if (!ch) return;
   const size = U * (H > W ? .068 : .062) * (cs.size || 1); const font = cs.font || 'Montserrat'; ctx.save(); ctx.font = `900 ${size}px "${font}"`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   const toks = ch.map(w => ({ ...w, t: w.w.toUpperCase() })); const sp = ctx.measureText(' ').width; const ws = toks.map(t => ctx.measureText(t.t).width); const maxW = W * (H > W ? .7 : .5);
   const lines = [[]]; let lw = 0; toks.forEach((t, i) => { if (lw + ws[i] > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push(i); lw += ws[i] + sp; });
@@ -90,7 +100,7 @@ function drawCapPro(ctx, W, H, words, lt, cs, style) {
 
 /* ---- engaging caption styles ---- */
 function drawCapFX(ctx, W, H, words, lt, cs, style) {
-  const U = Math.min(W, H), portrait = H > W; const per = style === 'beast' ? 2 : 3; const chunks = chunkWords(words, per); const ch = chunks.find(c => lt >= c[0].s - .05 && lt <= c[c.length - 1].e + .2); if (!ch) return;
+  const U = Math.min(W, H), portrait = H > W; const per = style === 'beast' ? 2 : 3; const chunks = chunkWords(words, per); const ch = chunkAt(chunks, lt); if (!ch) return;
   const baseY = cs.pos === 'top' ? H * .17 : cs.pos === 'middle' ? H * .58 : H * (portrait ? .78 : .84); const font = cs.font || 'Montserrat'; const key = capKey(ch);
   const ai = ch.findIndex(w => lt >= w.s - .03 && lt <= w.e + .05); const acc = cs.color || '#FFD23D';
   ctx.save(); ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
