@@ -1626,6 +1626,7 @@ function stopVoices() { try { speechSynthesis.cancel(); } catch (e) { } try { VO
 async function loadKokoro(onProgress) {
   if (VOICE.kokoro) return VOICE.kokoro; if (VOICE.kokoroLoading) throw new Error('loading');
   VOICE.kokoroLoading = true;
+  const of = window.fetch; if (/^https?:/.test(location.protocol) && !of.__hf) { const wrapped = async (u, o) => { const s = typeof u === 'string' ? u : (u && u.url) || ''; const m = s.match(/^https:\/\/huggingface\.co\/(onnx-community\/Kokoro-82M-v1\.0-ONNX\/.+)$/); if (m) { try { const r = await of('/api/hf/' + m[1], o); if (r.ok) return r; } catch (_) {} } return of(u, o); }; wrapped.__hf = true; window.fetch = wrapped; }
   try { const mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm'); VOICE.kokoro = await mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'wasm', progress_callback: p => onProgress && onProgress(p) }); return VOICE.kokoro; }
   finally { VOICE.kokoroLoading = false; }
 }
@@ -3601,10 +3602,10 @@ async function findSceneMedia(c, o) { const tries = []; const push = q => { q = 
 async function fetchStockForProject(scenes, onProg) { const orient = P.aspect === '9:16' ? 'portrait' : P.aspect === '1:1' ? 'square' : 'landscape'; const used = new Set(); const topic = P.topic || '';
   const topicShots = (typeof TOPICS !== 'undefined' && topic) ? (TOPICS.planLocal([topic]).scenes[0] || {}).queries || [] : []; let done = 0; const failed = [];
   const one = async (c, retry) => { const it = await findSceneMedia(c, { video: c.style === 'stockvid', orient, used, topic, topicShots: retry ? topicShots.slice().reverse() : topicShots }); let id = it ? await loadStockItem(it) : null;
-    if (id) { used.add(it.src); c.mediaId = id; c.credit = it.credit || null; c.cine = c.cine || CINE_MOVES[(P.tracks.video.indexOf(c)) % CINE_MOVES.length]; if (it.ping) fetch(`/api/unsplash-ping?u=${encodeURIComponent(it.ping)}`).catch(() => {}); } else if (!retry) failed.push(c); done++; onProg && onProg(done / scenes.length); };
+    if (id) { used.add(it.src); c.mediaId = id; c.media = { id: it.id, type: it.type, src: it.src, tags: String(it.tags || '').slice(0, 60) }; c.credit = it.credit || null; c.cine = c.cine || CINE_MOVES[(P.tracks.video.indexOf(c)) % CINE_MOVES.length]; if (it.ping) fetch(`/api/unsplash-ping?u=${encodeURIComponent(it.ping)}`).catch(() => {}); } else if (!retry) failed.push(c); done++; onProg && onProg(done / scenes.length); };
   for (let i = 0; i < scenes.length; i += 6) await Promise.all(scenes.slice(i, i + 6).map(c => one(c, false)));
   for (const c of failed) await one(c, true);
-  scenes.forEach((c, i) => { if (c.mediaId) return; for (let d = 1; d < scenes.length; d++) { const n = scenes[i - d] || scenes[i + d]; const m = (scenes[i - d] && scenes[i - d].mediaId) || (scenes[i + d] && scenes[i + d].mediaId); if (m) { c.mediaId = m; c.cine = CINE_MOVES[(i + 3) % CINE_MOVES.length]; break; } } });
+  scenes.forEach((c, i) => { if (c.mediaId) return; for (let d = 1; d < scenes.length; d++) { const n = scenes[i - d] || scenes[i + d]; const m = (scenes[i - d] && scenes[i - d].mediaId) || (scenes[i + d] && scenes[i + d].mediaId); if (m) { c.mediaId = m; const src = scenes.find(x => x.mediaId === m && x.media); if (src) c.media = src.media; c.cine = CINE_MOVES[(i + 3) % CINE_MOVES.length]; break; } } });
   P.credits = [...new Map(scenes.filter(c => c.credit).map(c => [c.credit.link || c.credit.name, c.credit])).values()];
   return scenes.filter(c => c.mediaId).length; }
 /* ---------- section 5: camera moves for photo scenes ---------- */
@@ -3618,6 +3619,13 @@ function renderCine(ctx, W, H, m, c, lt) { const el = m.el; const iw = el.videoW
   let k; if (m.type === 'video') { const zin = (P.tracks.video.indexOf(c) % 2) === 0; const z = zin ? 1.04 + .1 * p : 1.14 - .1 * p; k = { z, x: (zin ? -.015 : .015) * (p - .5), y: 0, r: 0 }; } else k = cineAt(c.cine || 'dolly', p);
   const cover = Math.max(W / iw, H / ih); ctx.save(); ctx.translate(W / 2 + k.x * W, H / 2 + k.y * H); ctx.rotate(k.r); ctx.scale(k.z, k.z); ctx.drawImage(el, -iw * cover / 2, -ih * cover / 2, iw * cover, ih * cover); ctx.restore(); return true; }
 if (typeof module !== 'undefined') module.exports = { rankFootage, cineAt };
+
+/* bring stock / AI pictures back after a reload (only their links are saved) */
+async function restoreProjectMedia() { if (!/^https?:/.test(location.protocol)) return; const v = P.tracks.video.filter(c => c.mediaId && c.media && !(MEDIA[c.mediaId] && MEDIA[c.mediaId].ready)); if (!v.length) return;
+  const byId = new Map(); v.forEach(c => { if (!byId.has(c.mediaId)) byId.set(c.mediaId, c.media); });
+  await Promise.all([...byId].map(async ([mid, m]) => { if (m.ai) { const im = new Image(); im.crossOrigin = 'anonymous'; MEDIA[mid] = { type: 'image', el: im, stock: true, ai: true, name: 'AI picture', item: m }; await new Promise(r => { im.onload = () => { MEDIA[mid].ready = true; r(); }; im.onerror = () => { delete MEDIA[mid]; r(); }; im.src = m.src; }); return; }
+    const id = await loadStockItem(m); if (id && id !== mid) P.tracks.video.forEach(c => { if (c.mediaId === mid) c.mediaId = id; }); }));
+  try { if (VIEW === 'editor') refreshEditor(); } catch (_) {} }
 
 /* ============ VOICE-OVER AS ONE TRACK (brief section 8) ============
    speak sentence by sentence, join with a 0.28 s gap, then move every scene onto the real voice timing (from/fa)
@@ -3864,7 +3872,7 @@ function loadAIImage(c, aspect) { return new Promise(res => { const [w, h] = asp
   const tm = setTimeout(() => { delete MEDIA[id]; res(null); }, 65000); MEDIA[id] = { type: 'image', el: im, stock: true, ai: true, name: 'AI picture', item: { id, type: 'photo', src: '', tags: 'AI picture', source: 'AI' } };
   im.onload = () => { clearTimeout(tm); MEDIA[id].ready = true; res(id); }; im.onerror = () => { clearTimeout(tm); delete MEDIA[id]; res(null); };
   im.src = `/api/image?prompt=${encodeURIComponent(cinePrompt(c))}&w=${w}&h=${h}&seed=${(hash(c.id) % 99991) + 1}&device=${encodeURIComponent(deviceId())}`; }); }
-async function cineAI(v, aspect, onProg) { const first = v.slice(0, 3); let n = 0; await Promise.all(first.map(async (c, i) => { const id = await loadAIImage(c, aspect); onProg && onProg(++n / first.length); if (id) { c.mediaId = id; c.style = 'stockimg'; c.cine = ['push', 'dolly', 'orbit'][i % 3]; c.ai = true; } }));
+async function cineAI(v, aspect, onProg) { const first = v.slice(0, 3); let n = 0; await Promise.all(first.map(async (c, i) => { const id = await loadAIImage(c, aspect); onProg && onProg(++n / first.length); if (id) { c.mediaId = id; c.media = { ai: true, src: MEDIA[id].el.src }; c.style = 'stockimg'; c.cine = ['push', 'dolly', 'orbit'][i % 3]; c.ai = true; } }));
   v.forEach(c => c.film = true); return first.filter(c => c.ai).length; }
 
 /* ============ UI: router, modal, home, create ============ */
@@ -4471,7 +4479,7 @@ function toolsInit() {
 /* ---------- INIT ---------- */
 function onPlatformReady() { if ($('#voiceEng')) voiceOptions(); }
 (function init() {
-  try { const s = localStorage.getItem('s2v_project'); if (s) { const p = JSON.parse(s); if (p && p.tracks) { P = p; P.tracks.video.forEach(c => { if (c.vbuf) c.vbuf = false; }); } } } catch (e) { }
+  try { const s = localStorage.getItem('s2v_project'); if (s) { const p = JSON.parse(s); if (p && p.tracks) { P = p; P.tracks.video.forEach(c => { if (c.vbuf) c.vbuf = false; }); setTimeout(() => restoreProjectMedia().catch(() => {}), 300); } } } catch (e) { }
   homeInit(); createInit(); editorInit(); autoeditInit(); $('#libSearch').oninput = renderLibrary; let pt; $('#propQ').oninput = () => { clearTimeout(pt); pt = setTimeout(renderProps, 250); }; loadEmojiFont();
   if (P.tracks.video.length) { renderBoard(); CR.aspect = P.aspect; $$('#aspSeg button').forEach(b => b.classList.toggle('on', b.dataset.a === P.aspect)); $('#btnGen').textContent = 'Regenerate video'; }
   route(); if (document.fonts) document.fonts.ready.then(() => { if (VIEW === 'editor') edFrame(PLAY.t); if (VIEW === 'create') cvFrame(PLAY.t); });
@@ -4531,7 +4539,7 @@ function wizStep(n) { WIZ.step = n; $$('#v-make .wz-pane').forEach(p => p.hidden
 function wizCards() { const box = $('#wzCats'); if (!box.dataset.built) { box.dataset.built = 1;
     box.innerHTML = WIZ_CATS.map(c => `<button class="wz-cat${c.id === WIZ.cat ? ' on' : ''}" data-id="${c.id}"><canvas width="320" height="180"></canvas><span class="wz-tag">${esc(c.tag)}</span><b>${esc(c.name)}</b><small>${esc(c.desc)}</small></button>`).join('');
     $$('.wz-cat', box).forEach(b => { b.onclick = () => { WIZ.cat = b.dataset.id; $$('.wz-cat', box).forEach(x => x.classList.toggle('on', x === b)); wizSummary(); }; b.onmouseenter = () => wizAnim(b); b.onmouseleave = () => { b._anim = false; }; });
-    $$('.wz-cat', box).forEach((b, i) => setTimeout(() => wizDraw(b, 2.2), 60 * i)); }
+    $$('.wz-cat', box).forEach((b, i) => { setTimeout(() => wizDraw(b, 2.2), 60 * i); setTimeout(() => wizDraw(b, 2.2), 2500 + 60 * i); setTimeout(() => wizDraw(b, 2.2), 6000 + 60 * i); }); }
   wizSummary(); }
 function wizScene(cat) { const c = WIZ_CATS.find(x => x.id === cat); const text = c.sample; const st = cat === 'cine' ? 'stockimg' : cat; return { id: 'wz_' + cat, style: st, text, dur: 4, start: 0, seed: hash(cat) % 97, words: timeWords(text, 4), props: smartProps(text, 2).map(p => p.e), icons: [], kw: text.split(' ')[1] }; }
 function wizDraw(b, t) { const cv = $('canvas', b); const x = cv.getContext('2d'); try { const sc = wizScene(b.dataset.id); renderClip(x, cv.width, cv.height, sc, t); if (b.dataset.id === 'cine') { const g = x.createLinearGradient(0, 0, cv.width, cv.height); g.addColorStop(0, 'rgba(255,170,90,.25)'); g.addColorStop(1, 'rgba(20,120,140,.25)'); x.globalCompositeOperation = 'soft-light'; x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height); x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, 18); x.fillRect(0, cv.height - 18, cv.width, 18); } } catch (e) { x.fillStyle = '#222'; x.fillRect(0, 0, cv.width, cv.height); } }

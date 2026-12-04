@@ -39,10 +39,10 @@ async function findSceneMedia(c, o) { const tries = []; const push = q => { q = 
 async function fetchStockForProject(scenes, onProg) { const orient = P.aspect === '9:16' ? 'portrait' : P.aspect === '1:1' ? 'square' : 'landscape'; const used = new Set(); const topic = P.topic || '';
   const topicShots = (typeof TOPICS !== 'undefined' && topic) ? (TOPICS.planLocal([topic]).scenes[0] || {}).queries || [] : []; let done = 0; const failed = [];
   const one = async (c, retry) => { const it = await findSceneMedia(c, { video: c.style === 'stockvid', orient, used, topic, topicShots: retry ? topicShots.slice().reverse() : topicShots }); let id = it ? await loadStockItem(it) : null;
-    if (id) { used.add(it.src); c.mediaId = id; c.credit = it.credit || null; c.cine = c.cine || CINE_MOVES[(P.tracks.video.indexOf(c)) % CINE_MOVES.length]; if (it.ping) fetch(`/api/unsplash-ping?u=${encodeURIComponent(it.ping)}`).catch(() => {}); } else if (!retry) failed.push(c); done++; onProg && onProg(done / scenes.length); };
+    if (id) { used.add(it.src); c.mediaId = id; c.media = { id: it.id, type: it.type, src: it.src, tags: String(it.tags || '').slice(0, 60) }; c.credit = it.credit || null; c.cine = c.cine || CINE_MOVES[(P.tracks.video.indexOf(c)) % CINE_MOVES.length]; if (it.ping) fetch(`/api/unsplash-ping?u=${encodeURIComponent(it.ping)}`).catch(() => {}); } else if (!retry) failed.push(c); done++; onProg && onProg(done / scenes.length); };
   for (let i = 0; i < scenes.length; i += 6) await Promise.all(scenes.slice(i, i + 6).map(c => one(c, false)));
   for (const c of failed) await one(c, true);
-  scenes.forEach((c, i) => { if (c.mediaId) return; for (let d = 1; d < scenes.length; d++) { const n = scenes[i - d] || scenes[i + d]; const m = (scenes[i - d] && scenes[i - d].mediaId) || (scenes[i + d] && scenes[i + d].mediaId); if (m) { c.mediaId = m; c.cine = CINE_MOVES[(i + 3) % CINE_MOVES.length]; break; } } });
+  scenes.forEach((c, i) => { if (c.mediaId) return; for (let d = 1; d < scenes.length; d++) { const n = scenes[i - d] || scenes[i + d]; const m = (scenes[i - d] && scenes[i - d].mediaId) || (scenes[i + d] && scenes[i + d].mediaId); if (m) { c.mediaId = m; const src = scenes.find(x => x.mediaId === m && x.media); if (src) c.media = src.media; c.cine = CINE_MOVES[(i + 3) % CINE_MOVES.length]; break; } } });
   P.credits = [...new Map(scenes.filter(c => c.credit).map(c => [c.credit.link || c.credit.name, c.credit])).values()];
   return scenes.filter(c => c.mediaId).length; }
 /* ---------- section 5: camera moves for photo scenes ---------- */
@@ -56,3 +56,10 @@ function renderCine(ctx, W, H, m, c, lt) { const el = m.el; const iw = el.videoW
   let k; if (m.type === 'video') { const zin = (P.tracks.video.indexOf(c) % 2) === 0; const z = zin ? 1.04 + .1 * p : 1.14 - .1 * p; k = { z, x: (zin ? -.015 : .015) * (p - .5), y: 0, r: 0 }; } else k = cineAt(c.cine || 'dolly', p);
   const cover = Math.max(W / iw, H / ih); ctx.save(); ctx.translate(W / 2 + k.x * W, H / 2 + k.y * H); ctx.rotate(k.r); ctx.scale(k.z, k.z); ctx.drawImage(el, -iw * cover / 2, -ih * cover / 2, iw * cover, ih * cover); ctx.restore(); return true; }
 if (typeof module !== 'undefined') module.exports = { rankFootage, cineAt };
+
+/* bring stock / AI pictures back after a reload (only their links are saved) */
+async function restoreProjectMedia() { if (!/^https?:/.test(location.protocol)) return; const v = P.tracks.video.filter(c => c.mediaId && c.media && !(MEDIA[c.mediaId] && MEDIA[c.mediaId].ready)); if (!v.length) return;
+  const byId = new Map(); v.forEach(c => { if (!byId.has(c.mediaId)) byId.set(c.mediaId, c.media); });
+  await Promise.all([...byId].map(async ([mid, m]) => { if (m.ai) { const im = new Image(); im.crossOrigin = 'anonymous'; MEDIA[mid] = { type: 'image', el: im, stock: true, ai: true, name: 'AI picture', item: m }; await new Promise(r => { im.onload = () => { MEDIA[mid].ready = true; r(); }; im.onerror = () => { delete MEDIA[mid]; r(); }; im.src = m.src; }); return; }
+    const id = await loadStockItem(m); if (id && id !== mid) P.tracks.video.forEach(c => { if (c.mediaId === mid) c.mediaId = id; }); }));
+  try { if (VIEW === 'editor') refreshEditor(); } catch (_) {} }

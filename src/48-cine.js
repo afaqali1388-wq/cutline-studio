@@ -6,5 +6,5 @@ function loadAIImage(c, aspect) { return new Promise(res => { const [w, h] = asp
   const tm = setTimeout(() => { delete MEDIA[id]; res(null); }, 65000); MEDIA[id] = { type: 'image', el: im, stock: true, ai: true, name: 'AI picture', item: { id, type: 'photo', src: '', tags: 'AI picture', source: 'AI' } };
   im.onload = () => { clearTimeout(tm); MEDIA[id].ready = true; res(id); }; im.onerror = () => { clearTimeout(tm); delete MEDIA[id]; res(null); };
   im.src = `/api/image?prompt=${encodeURIComponent(cinePrompt(c))}&w=${w}&h=${h}&seed=${(hash(c.id) % 99991) + 1}&device=${encodeURIComponent(deviceId())}`; }); }
-async function cineAI(v, aspect, onProg) { const first = v.slice(0, 3); let n = 0; await Promise.all(first.map(async (c, i) => { const id = await loadAIImage(c, aspect); onProg && onProg(++n / first.length); if (id) { c.mediaId = id; c.style = 'stockimg'; c.cine = ['push', 'dolly', 'orbit'][i % 3]; c.ai = true; } }));
+async function cineAI(v, aspect, onProg) { const first = v.slice(0, 3); let n = 0; await Promise.all(first.map(async (c, i) => { const id = await loadAIImage(c, aspect); onProg && onProg(++n / first.length); if (id) { c.mediaId = id; c.media = { ai: true, src: MEDIA[id].el.src }; c.style = 'stockimg'; c.cine = ['push', 'dolly', 'orbit'][i % 3]; c.ai = true; } }));
   v.forEach(c => c.film = true); return first.filter(c => c.ai).length; }

@@ -99,6 +99,7 @@ function stopVoices() { try { speechSynthesis.cancel(); } catch (e) { } try { VO
 async function loadKokoro(onProgress) {
   if (VOICE.kokoro) return VOICE.kokoro; if (VOICE.kokoroLoading) throw new Error('loading');
   VOICE.kokoroLoading = true;
+  const of = window.fetch; if (/^https?:/.test(location.protocol) && !of.__hf) { const wrapped = async (u, o) => { const s = typeof u === 'string' ? u : (u && u.url) || ''; const m = s.match(/^https:\/\/huggingface\.co\/(onnx-community\/Kokoro-82M-v1\.0-ONNX\/.+)$/); if (m) { try { const r = await of('/api/hf/' + m[1], o); if (r.ok) return r; } catch (_) {} } return of(u, o); }; wrapped.__hf = true; window.fetch = wrapped; }
   try { const mod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm'); VOICE.kokoro = await mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', { dtype: 'q8', device: 'wasm', progress_callback: p => onProgress && onProgress(p) }); return VOICE.kokoro; }
   finally { VOICE.kokoroLoading = false; }
 }

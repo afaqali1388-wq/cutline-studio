@@ -157,7 +157,7 @@ function toolsInit() {
 /* ---------- INIT ---------- */
 function onPlatformReady() { if ($('#voiceEng')) voiceOptions(); }
 (function init() {
-  try { const s = localStorage.getItem('s2v_project'); if (s) { const p = JSON.parse(s); if (p && p.tracks) { P = p; P.tracks.video.forEach(c => { if (c.vbuf) c.vbuf = false; }); } } } catch (e) { }
+  try { const s = localStorage.getItem('s2v_project'); if (s) { const p = JSON.parse(s); if (p && p.tracks) { P = p; P.tracks.video.forEach(c => { if (c.vbuf) c.vbuf = false; }); setTimeout(() => restoreProjectMedia().catch(() => {}), 300); } } } catch (e) { }
   homeInit(); createInit(); editorInit(); autoeditInit(); $('#libSearch').oninput = renderLibrary; let pt; $('#propQ').oninput = () => { clearTimeout(pt); pt = setTimeout(renderProps, 250); }; loadEmojiFont();
   if (P.tracks.video.length) { renderBoard(); CR.aspect = P.aspect; $$('#aspSeg button').forEach(b => b.classList.toggle('on', b.dataset.a === P.aspect)); $('#btnGen').textContent = 'Regenerate video'; }
   route(); if (document.fonts) document.fonts.ready.then(() => { if (VIEW === 'editor') edFrame(PLAY.t); if (VIEW === 'create') cvFrame(PLAY.t); });
