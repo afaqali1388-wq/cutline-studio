@@ -261,6 +261,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgb
 .libstats b{background:linear-gradient(90deg,var(--g1),var(--g2),var(--g3));-webkit-background-clip:text;background-clip:text}
 :root[data-theme=light] .rail{background:rgba(246,246,248,.78)}:root[data-theme=light] .btn{background:#fff}:root[data-theme=light] .card{box-shadow:0 1px 2px rgba(10,10,20,.04),0 12px 30px -20px rgba(10,10,20,.25)}
 .handui{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border:1px dashed var(--ln2);border-radius:12px;background:rgba(255,255,255,.02)}.handui>div:first-child{display:flex;flex-direction:column;gap:2px;max-width:56ch}.handui .row{display:flex;gap:8px;align-items:center}.handui img{display:none;width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px}
+.dirtext{width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln2);background:rgba(255,255,255,.03);color:var(--ink);font:500 14px Inter,sans-serif}
 </style>
 </head>
 <body>
@@ -1843,13 +1844,16 @@ function retimeAttached() {
   [...P.tracks.titles, ...P.tracks.overlays].forEach(o => { const c = by[o.scene]; if (!c) return; o.start = c.start + (o.rel || 0); if (o.fit !== false) o.dur = Math.max(.8, Math.min(o.maxDur || o.dur, c.dur - (o.rel || 0) - .1)); });
 }
 async function buildFromScript(o) {
-  const parts = splitScript(o.script); if (!parts.length) { toast('Write or paste a script first', 'err'); return false; }
+  if (!String(o.script || '').trim()) { toast('Write or paste a script first', 'err'); return false; }
+  setModal('Planning scenes…', 'Splitting the script into timed scenes and deciding what every scene must show.', .05);
+  const pv = await planVideo(o.script, o.style, o.direction || '', p => setModal(null, `Planning visuals… ${Math.round(p * 100)}%`, .05 + p * .1)); const parts = pv.scenes.map(s => s.text); if (!parts.length) { closeModal(); toast('Write or paste a script first', 'err'); return false; }
   const proj = newProject(o.name || punchTitle(parts[0], 5).toLowerCase().replace(/^\w/, m => m.toUpperCase()) || 'New video');
   proj.aspect = o.aspect; proj.palette = o.palette; proj.music.genre = o.music; proj.music.on = o.music !== 'none'; proj.captions.style = o.capStyle; proj.captions.pos = o.capPos; proj.voice.engine = o.voice;
   P = proj; const v = P.tracks.video;
-  parts.forEach((t, i) => v.push(makeScene(t, i, o)));
+  P.topic = pv.plan.topic; P.lang = pv.lang; P.plannedBy = pv.plan.by; if (pv.plan.cast) P.cast = pv.plan.cast; if (pv.speed !== 1) VOICE.rate = Math.min(2, (+($('#rate') || {}).value || 1) * pv.speed); if (pv.dir.music && MUSIC[pv.dir.music]) { P.music.genre = pv.dir.music; P.music.on = true; }
+  parts.forEach((t, i) => { const c = makeScene(t, i, o); const sh = pv.scenes[i]; c.dur = Math.max(1.2, sh.end - sh.start); c.words = timeWords(t, c.dur); applyScenePlan(c, pv.plan.scenes[i], sh); v.push(c); });
   // AI art-direction pass (optional, falls back silently)
-  if (aiReady()) {
+  if (pv.plan.by === 'device' && aiReady()) {
     setModal('Art-directing scenes…', `${aiLabel()} is directing every scene: props, set, mood, camera and on-screen words.`, .15);
     const plan = await askJSON(`You are the creative director of a top faceless YouTube channel. Direct this video scene by scene so the visuals match the narration EXACTLY.
 For each numbered scene return an object with:
@@ -3005,7 +3009,7 @@ function uxInit() {
   create.prepend(bar);
   bar.querySelectorAll('li').forEach((li, i) => li.onclick = () => { const t = create.querySelectorAll('.card.panel h3')[Math.min(i, 2)]; (i === 3 ? ($('#btnGen') || t) : t)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   // samples row under the script box
-  const sc = $('#script'); if (sc) { const row = document.createElement('div'); row.className = 'uxsamples'; row.innerHTML = '<span>Try a sample:</span>' + UX_SAMPLES.map((x, i) => `<button class="btn sm" data-i="${i}">${x.t}</button>`).join(''); sc.parentNode.insertBefore(row, sc); row.onclick = e => { const b = e.target.closest('button'); if (!b) return; sc.value = UX_SAMPLES[+b.dataset.i].s; sc.dispatchEvent(new Event('input', { bubbles: true })); try { scriptStats(); } catch (_) {} uxUpdate(); toast('Sample loaded. Pick a style, then press Generate.', 'ok'); }; }
+  const sc = $('#script'); if (sc) { const row = document.createElement('div'); row.className = 'uxsamples'; row.innerHTML = '<span>Try a sample:</span>' + UX_SAMPLES.map((x, i) => `<button class="btn sm" data-i="${i}">${x.t}</button>`).join(''); sc.parentNode.insertBefore(row, sc); const dir = document.createElement('input'); dir.type = 'text'; dir.id = 'dirText'; dir.className = 'dirtext'; dir.placeholder = 'Direction (optional): e.g. 8 scenes, 40 seconds, warm cinematic look, lofi'; dir.maxLength = 200; sc.parentNode.insertBefore(dir, sc.nextSibling); row.onclick = e => { const b = e.target.closest('button'); if (!b) return; sc.value = UX_SAMPLES[+b.dataset.i].s; sc.dispatchEvent(new Event('input', { bubbles: true })); try { scriptStats(); } catch (_) {} uxUpdate(); toast('Sample loaded. Pick a style, then press Generate.', 'ok'); }; }
   // plain-language hints on the step headers
   const hints = ['Each blank line becomes its own scene. Aim for 1–3 short sentences per scene.', 'Not sure? Turn on “Mix styles” and every line gets the style that suits it best.', 'Studio neural voices sound most natural. The browser voice gives the most exact caption timing.'];
   create.querySelectorAll('.card.panel > h3').forEach((h, i) => { if (i < 3 && !h.querySelector('.uxhelp')) { const q = document.createElement('span'); q.className = 'uxhelp'; q.tabIndex = 0; q.textContent = '?'; q.dataset.tip = hints[i]; h.appendChild(q); } });
@@ -3294,6 +3298,176 @@ function handUI() { if ($('#handUI')) return; const grid = $('#styleGrid'); if (
   $('#handReset').onclick = () => { HAND.img = null; try { localStorage.removeItem('cut_hand'); } catch (_) {} loadDefaultHand(); setTimeout(prev, 400); toast('Back to the built-in photo hand.'); }; }
 window.addEventListener('load', () => setTimeout(handUI, 400));
 
+/* ============ SCENE SPLITTER (brief section 2) ============
+   sentences -> reading-pace segments -> timed shots that keep their place in the sentence (from/to/fa/fe)
+   so they can be moved onto the real voice timing later. Pure functions: also loaded by the Node unit tests. */
+var SPLIT = (function () {
+  const END = /[.!?؟۔।…]+["'”’)\]]*/;
+  const JOINERS = new Set('a an the to of in on at by for from with and or but nor so that which who whom whose this these those its his her their my our your is are was were be as if than then into onto over under about ka ki ke aur ko se ne mein main par bhi to ya کا کی کے اور کو سے نے میں پر بھی یا का की के और को से ने में पर भी या'.split(' '));
+  const SHOT_MAX = { stock: 4.2, photos: 4.2, ai: 4.2, explainer: 8.2, animation: 6.5 };
+  const TRANS_TRENDY = ['whip', 'zoomIn', 'cube', 'flash', 'glitch', 'diamond', 'slideUp', 'flip3d', 'leak', 'zoomBlur', 'doors', 'spin', 'wipe', 'circle'];
+  const TRANS_CLEAN = ['slideLeft', 'wipe', 'zoomIn', 'circle', 'slideUp', 'maskBox', 'whip', 'fade', 'diamond', 'maskBars'];
+  const DIGITS = { '٠': 0, '١': 1, '٢': 2, '٣': 3, '٤': 4, '٥': 5, '٦': 6, '٧': 7, '٨': 8, '٩': 9, '۰': 0, '۱': 1, '۲': 2, '۳': 3, '۴': 4, '۵': 5, '۶': 6, '۷': 7, '۸': 8, '۹': 9, '०': 0, '१': 1, '२': 2, '३': 3, '४': 4, '५': 5, '६': 6, '७': 7, '८': 8, '९': 9 };
+  const normDigits = s => String(s).replace(/[٠-٩۰-۹०-९]/g, d => DIGITS[d]);
+  const words = s => String(s).trim().split(/\s+/).filter(Boolean);
+  const bare = w => w.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  function language(text) { const t = String(text); const ar = (t.match(/[؀-ۿ]/g) || []).length, hi = (t.match(/[ऀ-ॿ]/g) || []).length, la = (t.match(/[A-Za-z]/g) || []).length; if (ar > la && ar >= hi) return 'ur'; if (hi > la) return 'hi'; return 'en'; }
+  /* 2.1 sentences (long ones re-split at commas / semicolons) */
+  function sentences(script) { const out = []; const src = String(script).replace(/\r/g, '').replace(/\n{2,}/g, '\n').trim(); if (!src) return out;
+    const re = /[^.!?؟۔।…\n]+(?:[.!?؟۔।…]+["'”’)\]]*)?|\n/g; let m; while ((m = re.exec(src))) { const s = m[0].replace(/\s+/g, ' ').trim(); if (s && !/^[.!?؟۔।…]+$/.test(s)) out.push(s); else if (s && out.length) out[out.length - 1] += s; }
+    const fin = []; out.forEach(s => { if (s.length <= 260) return fin.push(s); let cur = ''; s.split(/(?<=[,;،؛])\s*/).forEach(p => { if (cur && (cur + ' ' + p).length > 260) { fin.push(cur.trim()); cur = p; } else cur = cur ? cur + ' ' + p : p; }); if (cur.trim()) fin.push(cur.trim()); });
+    return fin; }
+  /* 2.2 reading-pace segments */
+  function segments(sents, speed = 1) { let t = .3; return sents.map(text => { const n = words(text).length; const d = Math.max(1.4, n / 2.6) / speed; const seg = { text, start: t, end: t + d, n }; t += d + .3 / speed; return seg; }); }
+  /* token helpers: a shot is a run of word tokens {s: segment index, i: word index} */
+  const tokTime = (segs, s, i) => { const g = segs[s]; return g.start + (g.end - g.start) * (i / g.n); };
+  function shotFrom(segs, toks) { const a = toks[0], b = toks[toks.length - 1]; const segw = segs.map(g => words(g.text));
+    return { toks, text: toks.map(t => segw[t.s][t.i]).join(' '), from: a.s, to: b.s, fa: a.i / segs[a.s].n, fe: (b.i + 1) / segs[b.s].n, start: tokTime(segs, a.s, a.i), end: tokTime(segs, b.s, b.i + 1) }; }
+  const dur = sh => sh.end - sh.start;
+  /* best cut after word index k (cut lands between word k-1 and k), within +-2 words */
+  function cutAt(ws, k, lo, hi) { for (let d = 0; d <= 2; d++) for (const kk of [k + d, k - d]) { if (kk <= lo || kk >= hi) continue; if (/[,;:،؛—–-]["'”’]?$/.test(ws[kk - 1])) return kk; }
+    for (let d = 0; d <= 3; d++) for (const kk of [k + d, k - d]) { if (kk <= lo || kk >= hi) continue; if (!JOINERS.has(bare(ws[kk - 1]))) return kk; } return k; }
+  /* split one segment into shots no longer than max (at least 3 words each) */
+  function splitSegment(segs, s, max) { const g = segs[s], ws = words(g.text), N = ws.length; const d = g.end - g.start; let n = Math.min(Math.ceil(d / max), Math.floor(N / 3)); if (n < 2) return [[0, N]];
+    const parts = []; let lo = 0; for (let p = 1; p < n; p++) { const ideal = Math.round(N * p / n); let k = cutAt(ws, ideal, lo + 2, N - 2); if (k - lo < 3) k = lo + 3; if (N - k < 3) break; parts.push([lo, k]); lo = k; } parts.push([lo, N]);
+    // a part that is still too long is split again
+    const out = []; parts.forEach(([a, b]) => { const pd = d * (b - a) / N; if (pd > max * 1.15 && b - a >= 6) { const k = cutAt(ws, Math.round((a + b) / 2), a + 2, b - 2); out.push([a, k], [k, b]); } else out.push([a, b]); }); return out; }
+  /* 2.3 group segments into shots */
+  function shots(segs, style = 'photos', exactN = 0) { const max = SHOT_MAX[style] || 4.2; let list = [];
+    segs.forEach((g, s) => { splitSegment(segs, s, max).forEach(([a, b]) => { const toks = []; for (let i = a; i < b; i++) toks.push({ s, i }); const sh = shotFrom(segs, toks); const prev = list[list.length - 1];
+      if (prev) { const comb = sh.end - prev.start; const pd = dur(prev), cd = dur(sh); if ((pd < 1.6 && comb <= Math.max(max * 1.25, 3.2)) || (cd < 1 && comb < 6)) { list[list.length - 1] = shotFrom(segs, prev.toks.concat(toks)); return; } }
+      list.push(sh); }); });
+    if (exactN > 0) list = exact(segs, list, exactN);
+    // scenes touch end to end
+    for (let i = 1; i < list.length; i++) list[i].start = list[i - 1].end; if (list.length) list[0].start = 0;
+    return list; }
+  /* exact-N grouping: join the shortest neighbouring pair / split the longest */
+  function exact(segs, list, N) { let guard = 0;
+    while (list.length > N && guard++ < 500) { let bi = 0, bd = 1e9; for (let i = 0; i < list.length - 1; i++) { const d = list[i + 1].end - list[i].start; if (d < bd) { bd = d; bi = i; } } list.splice(bi, 2, shotFrom(segs, list[bi].toks.concat(list[bi + 1].toks))); }
+    while (list.length < N && guard++ < 500) { let bi = -1, bd = -1; list.forEach((sh, i) => { if (sh.toks.length >= 2 && dur(sh) > bd) { bd = dur(sh); bi = i; } }); if (bi < 0) break; const t = list[bi].toks; let k = -1;
+      if (list[bi].from !== list[bi].to) { const mid = t.length / 2; let best = 1e9; for (let j = 1; j < t.length; j++) if (t[j].s !== t[j - 1].s && Math.abs(j - mid) < best) { best = Math.abs(j - mid); k = j; } }
+      if (k < 0) { const ws = t.map(x => words(segs[x.s].text)[x.i]); k = cutAt(ws, Math.round(t.length / 2), 0, t.length); if (k <= 0 || k >= t.length) k = Math.round(t.length / 2); }
+      list.splice(bi, 1, shotFrom(segs, t.slice(0, k)), shotFrom(segs, t.slice(k))); }
+    return list; }
+  /* 2.4 transitions: centred on the boundary, at most half of either neighbour */
+  function transitions(list, style) { const L = style === 'explainer' || style === 'animation' ? TRANS_CLEAN : TRANS_TRENDY; list.forEach((sh, i) => { if (i === 0) { sh.trans = 'cut'; sh.transDur = 0; return; } sh.trans = L[(i - 1) % L.length]; sh.transDur = Math.min(.5, dur(list[i - 1]) / 2, dur(sh) / 2); }); return list; }
+  /* 2.5 direction text */
+  const MUSIC = ['lofi', 'cinematic', 'corporate', 'hiphop', 'ambient', 'edm', 'acoustic', 'pop'];
+  function direction(text) { const t = normDigits(String(text || '')).toLowerCase(); const o = { scenes: 0, seconds: 0, music: '', look: '' };
+    let m = t.match(/(\d+)\s*(?:scenes?|shots?|مناظر|سین|दृश्य|सीन)/); if (m) o.scenes = Math.min(200, +m[1]);
+    m = t.match(/(\d+(?:\.\d+)?)\s*(?:m|min|mins|minutes?|منٹ|मिनट)\b/); if (m) o.seconds = Math.round(+m[1] * 60); m = t.match(/(\d+(?:\.\d+)?)\s*(?:s|sec|secs|seconds?|سیکنڈ|सेकंड)\b/); if (m) o.seconds = Math.round(+m[1]);
+    const mm = t.match(/lo-?fi|hip-?hop|corporate|ambient|\bedm\b|acoustic|\bpop\b/) || t.match(/cinematic(?=\s*(?:music|score|soundtrack|track))/); if (mm) o.music = mm[0].replace('-', '');
+    o.look = t.replace(/(\d+(?:\.\d+)?)\s*(scenes?|shots?|m|min|mins|minutes?|s|sec|secs|seconds?)\b/g, '').replace(/lo-?fi|hip-?hop|cinematic music|corporate|ambient|edm|acoustic|\bpop\b|music/g, '').replace(/[,\s]+/g, ' ').trim().slice(0, 160); return o; }
+  function speedFor(segs, wanted) { if (!wanted || !segs.length) return 1; const natural = segs[segs.length - 1].end + .3; return Math.min(1.25, Math.max(.8, natural / wanted)); }
+  /* one call: script (+ direction) -> scenes */
+  function plan(script, style = 'photos', dirText = '') { const dir = direction(dirText); const sents = sentences(script); let segs = segments(sents); const speed = speedFor(segs, dir.seconds); if (speed !== 1) segs = segments(sents, speed);
+    const list = transitions(shots(segs, style, dir.scenes), style); return { lang: language(script), dir, speed, segments: segs, scenes: list.map(({ toks, ...rest }) => rest) }; }
+  return { language, sentences, segments, shots, transitions, direction, speedFor, plan, JOINERS, SHOT_MAX, normDigits };
+})();
+if (typeof module !== 'undefined') module.exports = SPLIT;
+
+/* ============ TOPIC DICTIONARY (brief 3.7): plans every scene on the device when no AI answers ============
+   concept = [name, english words (word-bounded), non-latin words (Urdu / Hindi / Roman Urdu), broad?, searches best first, picture prompt] */
+var TOPICS = (function () {
+  const C = [
+    ['taxation', 'tax|taxes|taxed|taxation|irs|fbr|vat|gst|deductions?|filing|tax return|income tax|corporate tax', 'ٹیکس|محصول|टैक्स|कर', 0, ['accountant calculating taxes', 'tax form paperwork', 'calculator receipts desk', 'businessman reviewing documents'], 'An accountant at a tidy office desk working through tax forms with a calculator and receipts, warm window light, eye-level shot'],
+    ['corporate business', 'company|companies|corporation|corporations|corporate|ceo|board|shareholders?|enterprise|firm|firms', 'کمپنی|کمپنیاں|कंपनी|कंपनियाँ', 1, ['corporate office meeting', 'business team boardroom', 'office building exterior', 'executive signing contract'], 'A business team in a glass-walled boardroom discussing charts on a screen, modern office, soft daylight'],
+    ['business', 'business|businesses|startup|startups|entrepreneur\\w*|founder|small business|shop owner|customers?|sales', 'کاروبار|بزنس|व्यापार|कारोबार|बिजनेस|karobar', 1, ['entrepreneur working laptop', 'small shop owner', 'startup team brainstorming', 'customer paying counter'], 'A young entrepreneur working on a laptop in a small bright workshop, products on shelves behind'],
+    ['income', 'income|salary|salaries|wages?|paycheck|earn|earning|earnings|side hustle|freelanc\\w*', 'تنخواہ|آمدنی|कमाई|वेतन|आय|tankhwah', 1, ['counting cash money', 'paycheck envelope desk', 'freelancer working laptop', 'worker receiving payment'], 'Hands counting banknotes on a wooden desk next to a laptop and a payslip, warm light'],
+    ['money', 'money|cash|dollars?|rupees?|wealth|rich|broke|savings?|save|budget\\w*|spend\\w*|debt|loan', 'پیسہ|پیسے|روپے|ڈالر|पैसा|रुपये|डॉलर|paisa|paise', 1, ['counting cash money', 'piggy bank coins', 'wallet banknotes', 'budget planning notebook'], 'Stacks of coins and banknotes beside a piggy bank on a table, shallow depth of field'],
+    ['finance', 'bank|banks|banking|interest rate|inflation|credit|mortgage|financ\\w*', 'بینک|سود|مہنگائی|बैंक|ब्याज|महंगाई', 0, ['bank building exterior', 'financial charts screen', 'credit card payment', 'banker meeting client'], 'A bank teller counter with a customer handing over documents, clean modern bank interior'],
+    ['investing', 'invest\\w*|stocks?|shares|portfolio|dividends?|index funds?|mutual funds?|trading|trader|wall street', 'سرمایہ کاری|شیئرز|निवेश|शेयर', 0, ['stock market screen', 'trader watching charts', 'investment growth chart', 'phone trading app'], 'A trader looking at multiple screens of green and red stock charts in a dark office'],
+    ['crypto', 'crypto\\w*|bitcoin|ethereum|blockchain|nft|token|wallet address|mining rig', 'کرپٹو|बिटकॉइन|क्रिप्टो', 0, ['bitcoin coin closeup', 'crypto chart screen', 'mining rig lights', 'blockchain network graphic'], 'A gold bitcoin coin on a keyboard lit by the glow of a trading chart'],
+    ['economy', 'economy|economic|gdp|recession|market crash|unemployment|exports?|imports?|trade deficit', 'معیشت|اقتصاد|अर्थव्यवस्था', 0, ['stock market screen', 'busy shipping port', 'factory production line', 'city financial district'], 'A busy container port with cranes loading ships at sunset, wide shot'],
+    ['government', 'government|parliament|minister|president|prime minister|policy|policies|election\\w*|vote|voting|law makers?|senate|congress', 'حکومت|وزیر|پارلیمنٹ|انتخابات|सरकार|मंत्री|संसद|चुनाव', 0, ['parliament building', 'politician giving speech', 'voters at polling station', 'official signing documents'], 'A grand parliament building under a clear sky with flags, low angle'],
+    ['law', 'law|laws|legal|court|courts|judge|lawyer|lawsuit|police|crime|criminal|prison|jail|arrest\\w*', 'قانون|عدالت|جج|وکیل|پولیس|कानून|अदालत|पुलिस|वकील', 0, ['judge gavel courtroom', 'lawyer reading documents', 'police car lights', 'scales of justice'], 'A wooden judge gavel on a desk in a courtroom with soft side light'],
+    ['real estate', 'house|houses|home buyers?|property|properties|real estate|rent|renting|apartment|landlord|plot', 'مکان|جائیداد|کرایہ|प्रॉपर्टी|मकान|किराया', 0, ['house for sale sign', 'modern apartment interior', 'real estate agent keys', 'suburban houses street'], 'A real estate agent handing house keys to a smiling couple in front of a new home'],
+    ['marketing', 'marketing|brand|branding|advert\\w*|ads|campaign|seo|funnel|leads?|conversion', 'مارکیٹنگ|اشتہار|मार्केटिंग|विज्ञापन', 0, ['marketing team planning', 'billboard advertising city', 'analytics dashboard laptop', 'brainstorm sticky notes'], 'A marketing team putting sticky notes on a glass wall, colourful, bright office'],
+    ['social media', 'social media|instagram|tiktok|facebook|twitter|followers|likes|viral|influencer\\w*|content creator', 'سوشل میڈیا|सोशल मीडिया|इंस्टाग्राम', 0, ['scrolling phone social media', 'influencer filming phone', 'phone notifications likes', 'creator ring light'], 'A young creator filming herself with a phone on a ring light in a cosy room'],
+    ['youtube', 'youtube|youtuber|channel|subscribers?|views|thumbnail|algorithm|watch time|monetiz\\w*', 'یوٹیوب|यूट्यूब|सब्सक्राइबर', 0, ['youtuber recording video', 'video editing timeline', 'camera on tripod studio', 'analytics graph screen'], 'A YouTuber at a desk with a microphone and camera, editing timeline glowing on a monitor'],
+    ['ai', 'ai|artificial intelligence|chatgpt|machine learning|neural network|robots?|automation|algorithm', 'مصنوعی ذہانت|آرٹیفیشل|कृत्रिम बुद्धिमत्ता|रोबोट', 0, ['robot hand technology', 'data center servers', 'programmer coding screen', 'futuristic interface hologram'], 'A white robot hand reaching toward a glowing digital interface, dark blue lab'],
+    ['technology', 'technology|tech|software|app|apps|internet|computer|computers|coding|programmer|developer|cyber\\w*|hackers?', 'ٹیکنالوجی|کمپیوٹر|इंटरनेट|तकनीक|कंप्यूटर', 0, ['programmer coding screen', 'server room lights', 'circuit board closeup', 'person using laptop'], 'A developer typing code on a laptop at night, code reflected in glasses'],
+    ['smartphones', 'phone|phones|smartphone|iphone|android|mobile|screen time|notifications?', 'موبائل|فون|मोबाइल|फोन', 1, ['person scrolling phone', 'smartphone closeup hands', 'phone notifications screen', 'people using phones'], 'Close-up of hands holding a smartphone with a bright screen, blurred cafe behind'],
+    ['health', 'health|healthy|doctor|doctors|hospital|disease|illness|medicine|vaccine|patient|heart|blood|cancer|diabetes', 'صحت|ڈاکٹر|ہسپتال|بیماری|दवा|डॉक्टर|अस्पताल|बीमारी|स्वास्थ्य', 0, ['doctor talking patient', 'hospital corridor', 'stethoscope closeup', 'medicine pills table'], 'A doctor in a white coat explaining something to a patient in a bright clinic'],
+    ['healthy food', 'diet|vegetables?|fruits?|protein|calories|sugar|nutrition|salad|vitamins?|eat healthy', 'خوراک|سبزی|پھل|सब्जी|फल|आहार', 0, ['fresh vegetables kitchen', 'healthy salad bowl', 'fruit market stall', 'person cooking vegetables'], 'A colourful healthy salad bowl on a wooden table with fresh vegetables around it'],
+    ['fitness', 'gym|workout|exercise|fitness|muscle|running|run|weights|yoga|cardio|push ?ups?', 'ورزش|جم|व्यायाम|जिम|योग', 0, ['man lifting weights gym', 'woman running outdoors', 'yoga class morning', 'push ups workout'], 'A man lifting dumbbells in a sunlit gym, determined face, side angle'],
+    ['mental health', 'stress|stressed|anxiety|anxious|depress\\w*|mental health|burnout|lonely|loneliness|therapy|overthink\\w*', 'ذہنی دباؤ|پریشانی|ڈپریشن|तनाव|चिंता|डिप्रेशन', 0, ['stressed man laptop', 'woman looking window thoughtful', 'therapy session talking', 'person meditating calm'], 'A stressed young man with his head in his hands at a laptop late at night'],
+    ['sleep', 'sleep|sleeping|insomnia|bed|nap|tired|dream\\w*|night routine', 'نیند|سونا|नींद|सोना', 0, ['person sleeping bed', 'alarm clock night', 'tired man yawning', 'bedroom night lamp'], 'A person sleeping peacefully in a cosy bedroom with a dim night lamp'],
+    ['education', 'school|schools|student|students|teacher|teachers|class|classroom|exam|exams|study|studying|university|college|learn\\w*|lesson|homework', 'اسکول|طالب علم|استاد|امتحان|پڑھائی|स्कूल|छात्र|शिक्षक|परीक्षा|पढ़ाई', 0, ['students in classroom', 'student studying books', 'teacher at blackboard', 'university campus'], 'Students at desks in a bright classroom while a teacher writes on a board'],
+    ['jobs and careers', 'job|jobs|career|careers|interview|resume|cv|hired|hiring|fired|boss|employer|employees?|office worker|promotion', 'نوکری|ملازمت|انٹرویو|नौकरी|इंटरव्यू|naukri', 1, ['job interview office', 'office worker desk', 'handshake hiring', 'resume on desk'], 'A job interview in a modern office, candidate shaking hands with a manager'],
+    ['productivity and success', 'productiv\\w*|success|successful|habits?|discipline|goals?|motivation|focus|routine|morning routine|procrastinat\\w*|time management', 'کامیابی|عادت|محنت|सफलता|आदत|मेहनत', 1, ['person writing planner', 'focused man working', 'morning routine coffee', 'checklist notebook desk'], 'A focused person writing goals in a planner at a sunny desk with coffee'],
+    ['environment', 'climate|global warming|pollution|carbon|environment\\w*|plastic|recycl\\w*|deforestation|emissions?|heatwave|flood\\w*', 'آلودگی|ماحول|سیلاب|प्रदूषण|पर्यावरण|बाढ़', 0, ['factory smoke pollution', 'plastic waste beach', 'melting ice glacier', 'flooded street'], 'Smoke rising from factory chimneys against an orange sky, wide shot'],
+    ['travel', 'travel\\w*|trip|tourist|tourism|vacation|holiday|flight|airport|hotel|passport|visa', 'سفر|سیاحت|ہوائی اڈہ|यात्रा|पर्यटन|हवाई अड्डा', 0, ['airplane taking off', 'traveler with backpack', 'airport terminal', 'tourist at landmark'], 'A traveller with a backpack looking at a mountain view at sunrise'],
+    ['history', 'history|historic\\w*|ancient|empire|king|queen|kingdom|war|wars|battle|century|centuries|medieval|pharaoh|colonial', 'تاریخ|بادشاہ|سلطنت|جنگ|इतिहास|राजा|साम्राज्य|युद्ध', 0, ['ancient ruins', 'old castle walls', 'historic map parchment', 'museum artifacts'], 'Ancient stone ruins at golden hour with long shadows, wide angle'],
+    ['faith', 'god|allah|prayer|pray|praying|mosque|church|temple|quran|bible|faith|ramadan|eid|religion|spiritual', 'اللہ|نماز|مسجد|دعا|قرآن|رمضان|عید|भगवान|प्रार्थना|मंदिर', 0, ['mosque at sunset', 'hands praying', 'person reading quran', 'temple lamps'], 'Silhouette of a mosque at sunset with soft orange sky'],
+    ['family', 'family|families|parents?|mother|father|mom|dad|kids?|children|child|son|daughter|baby|marriage|wedding', 'خاندان|والدین|ماں|باپ|بچے|شادی|परिवार|माता|पिता|बच्चे|शादी', 1, ['family dinner table', 'parent playing with child', 'family walking park', 'mother holding baby'], 'A family laughing together around a dinner table, warm home light'],
+    ['relationships', 'relationship\\w*|love|girlfriend|boyfriend|partner|dating|breakup|friends?|friendship|trust', 'محبت|دوست|رشتہ|प्यार|दोस्त|रिश्ता', 0, ['couple holding hands', 'friends laughing together', 'couple talking cafe', 'sad person alone'], 'A couple holding hands while walking on a city street at sunset'],
+    ['farming', 'farm|farms|farmer|farmers|crop|crops|harvest\\w*|wheat|rice|cattle|agricultur\\w*|tractor|village', 'کسان|فصل|گندم|کھیت|गांव|किसान|फसल|खेत|गेहूं', 0, ['farmer harvesting wheat', 'tractor in field', 'green crop field', 'cattle on farm'], 'A farmer harvesting golden wheat in a wide field at sunset'],
+    ['cars', 'car|cars|vehicle|engine|tesla|electric car|ev|driving|driver|traffic|highway|fuel|petrol', 'گاڑی|کار|ٹریفک|पेट्रोल|गाड़ी|कार|ट्रैफिक', 0, ['car driving highway', 'electric car charging', 'traffic jam city', 'mechanic fixing engine'], 'A car driving on an open highway through hills, tracking shot, golden light'],
+    ['cooking', 'cook|cooking|recipe|kitchen|chef|bake|baking|dish|meal|restaurant|food', 'کھانا|ترکیب|باورچی|खाना|रसोई|रेसिपी', 0, ['chef cooking kitchen', 'chopping vegetables', 'food plating restaurant', 'pan frying closeup'], 'A chef tossing vegetables in a pan with flames in a professional kitchen'],
+    ['space', 'space|planet|planets|moon|mars|galaxy|universe|star|stars|rocket|astronaut\\w*|nasa|orbit|black hole|solar system|asteroid', 'خلا|سیارہ|چاند|ستارے|راکٹ|अंतरिक्ष|ग्रह|चांद|रॉकेट', 0, ['rocket launch', 'earth from space', 'astronaut floating space', 'night sky stars'], 'A rocket launching into a clear blue sky with a bright plume of smoke'],
+    ['ocean', 'ocean|sea|seas|marine|whale|whales|shark|sharks|coral|reef|fish|underwater|beach|waves', 'سمندر|مچھلی|समुद्र|मछली', 0, ['underwater coral reef', 'ocean waves aerial', 'whale swimming', 'fishing boat sea'], 'An underwater coral reef with colourful fish and sunbeams through the water'],
+    ['energy', 'energy|electricity|power plant|solar|wind turbine|oil|gas|nuclear|battery|batteries|load shedding|grid', 'بجلی|توانائی|لوڈ شیڈنگ|बिजली|ऊर्जा', 0, ['solar panels field', 'wind turbines', 'power lines sunset', 'oil refinery'], 'Rows of solar panels in a sunny field with wind turbines on the horizon'],
+    ['trade', 'trade|tariffs?|import|export|shipping|containers?|supply chain|cargo|customs', 'تجارت|درآمد|برآمد|व्यापार|आयात|निर्यात', 0, ['container ship port', 'cargo containers stacked', 'truck logistics warehouse', 'customs inspection'], 'Stacks of colourful shipping containers at a busy port with cranes'],
+    ['gaming', 'game|games|gaming|gamer|gamers|playstation|xbox|nintendo|minecraft|fortnite|esports', 'گیم|گیمنگ|गेम|गेमिंग', 0, ['gamer playing controller', 'esports arena', 'gaming setup rgb', 'kids playing video games'], 'A gamer with headphones playing on a glowing RGB setup in a dark room'],
+    ['true crime', 'mystery|murder|detective|investigat\\w*|suspect|missing|evidence|case|unsolved|heist|robbery|stolen|thief', 'قتل|جاسوس|چوری|हत्या|जासूस|चोरी', 0, ['detective evidence board', 'crime scene tape', 'police investigation night', 'old case files'], 'A detective studying an evidence board with photos and red string in a dim office'],
+    ['animals', 'animal|animals|dog|dogs|cat|cats|lion|tiger|elephant|bird|birds|wildlife|pet|pets', 'جانور|کتا|بلی|शेर|जानवर|कुत्ता|बिल्ली', 0, ['dog running grass', 'lion in savanna', 'cat closeup', 'birds flying sky'], 'A golden retriever running across green grass in soft morning light'],
+    ['sports', 'football|soccer|cricket|basketball|tennis|match|tournament|world cup|olympics?|team|player|players|goal|stadium', 'کرکٹ|فٹبال|میچ|क्रिकेट|फुटबॉल|मैच', 0, ['cricket stadium match', 'football player kicking', 'stadium crowd cheering', 'athlete training'], 'A packed stadium at night with floodlights and a cheering crowd'],
+    ['weather', 'rain|raining|storm|storms|thunder|lightning|snow|winter|summer|heat|weather|hurricane|cyclone', 'بارش|طوفان|برف|گرمی|बारिश|तूफान|बर्फ|गर्मी', 0, ['heavy rain street', 'lightning storm sky', 'snow falling town', 'hot sun desert'], 'Heavy rain pouring on a city street at night with reflections of lights'],
+  ];
+  const BROAD = new Set(C.filter(c => c[3]).map(c => c[0]));
+  const RE = C.map(c => new RegExp(`\\b(?:${c[1]})\\b` + (c[2] ? `|${c[2]}` : ''), 'giu'));
+  const BYNAME = Object.fromEntries(C.map((c, i) => [c[0], i]));
+  const SUBJECTS = new Set(('notebook coffee laptop doctor planet eggs phone car money cash coins bank house tree river mountain beach ocean fish dog cat lion bird horse cow farmer tractor wheat rice bread pizza burger apple banana water fire rocket moon sun star earth map book pen desk chair door window kitchen chef knife plate cup tea computer robot camera microphone guitar piano ball football cricket trophy medal crown sword castle king queen soldier tank plane train ship boat bus bike truck road bridge city tower building factory hospital school teacher student child baby mother father family wedding ring heart brain eye hand clock watch calendar gift box bag key lock shield gold diamond oil gas battery bulb lamp solar wind snow rain storm volcano desert forest jungle island cave lab microscope virus pill syringe police judge court prison thief detective gun flag vote parliament mosque church temple quran candle market shop store customer wallet card receipt calculator chart graph screen keyboard server cloud satellite telescope astronaut alien dinosaur skeleton').split(' '));
+  const STOP = new Set('a an the and or but so to of in on at by for from with as is are was were be been being it its this that these those there here he she they we you i me my our your their his her them us not no yes do does did done have has had will would can could should may might must just very really also too more most much many some any all each every than then when where why how what who whom which while if because about into over under again once only own same other such up down out off one two first last new old good bad big small thing things way ways lot lots kind sort minutes minute seconds second day days year years time times people person man woman get got make made go going went come came know think say said see seen look want need like take use'.split(' '));
+  const VAGUE = new Set('minutes thing things really first second actually basically simply literally important different number amount part stuff point reason fact idea'.split(' '));
+  /* which concept is this text about (precise concepts outweigh broad ones) */
+  function scoreText(t) { const sc = C.map((c, i) => { const m = String(t).match(RE[i]); return m ? m.length * (c[3] ? 1 : 3) : 0; }); return sc; }
+  function topicOf(text) { const sc = scoreText(text); let bi = -1, bs = 0; sc.forEach((v, i) => { if (v > bs) { bs = v; bi = i; } }); return bi < 0 ? null : C[bi][0]; }
+  function keywordsFor(text) { const t = String(text); if (!/[A-Za-z]/.test(t)) return []; const ws = (t.toLowerCase().match(/[a-z][a-z'-]+/g) || []).filter(w => !STOP.has(w) && w.length > 2);
+    const sc = ws.map((w, i) => ({ w, i, s: (SUBJECTS.has(w) || SUBJECTS.has(w.replace(/s$/, '')) ? 100 : 0) - (VAGUE.has(w) ? 50 : 0) + w.length })); const top = sc.sort((a, b) => b.s - a.s).slice(0, 2).sort((a, b) => a.i - b.i); return top.map(x => x.w); }
+  function concreteWords(text, n = 2) { return (String(text).toLowerCase().match(/[a-z]+/g) || []).map(w => SUBJECTS.has(w) ? w : SUBJECTS.has(w.replace(/e?s$/, '')) ? w.replace(/e?s$/, '') : null).filter(Boolean).filter((w, i, a) => a.indexOf(w) === i).slice(0, n); }
+  /* plan every scene locally: same shape as the AI planner's answer */
+  function planLocal(scenes, only) { const all = scenes.join(' '); const topic = topicOf(all); const ti = topic != null ? BYNAME[topic] : -1;
+    const out = scenes.map((text, i) => { if (only && !only.includes(i)) return null; let ci = -1; const own = topicOf(text); if (own != null) ci = BYNAME[own];
+      if (ci >= 0 && ti >= 0 && BROAD.has(C[ci][0]) && !BROAD.has(topic)) ci = ti; if (ci < 0) ci = ti;
+      const must = concreteWords(text, 2); let queries = [];
+      if (ci >= 0) { const q = C[ci][4]; queries = q.map((_, k) => q[(k + i) % q.length]); }
+      if (must.length) { const lead = must[0]; queries = queries.filter(q => q.includes(lead)).concat(queries.filter(q => !q.includes(lead))); if (!queries.some(q => q.includes(lead))) queries.unshift(must.join(' ')); }
+      if (!queries.length) { const k = keywordsFor(text); if (k.length) queries = [k.join(' ')]; }
+      const prompt = ci >= 0 ? C[ci][5] : (must.length ? `A clear photograph of ${must.join(' and ')}, natural light, eye-level shot` : ''); return { queries: queries.slice(0, 4), must, prompt, local: true }; });
+    return { topic: topic || (keywordsFor(all)[0] || ''), scenes: out }; }
+  return { concepts: C.map(c => c[0]), topicOf, keywordsFor, concreteWords, planLocal, SUBJECTS };
+})();
+if (typeof module !== 'undefined') module.exports = TOPICS;
+
+/* ============ PLANNING CLIENT: splitter -> /api/plan (server, free AI chain) -> topic dictionary fallback ============ */
+const PLAN_FAMILY = { stockvid: ['stock', 'photo'], stockimg: ['photos', 'photo'], clay: ['animation', 'animation'], stickman: ['animation', 'animation'], city3d: ['animation', 'animation'] };
+function planFamily(styleId) { return PLAN_FAMILY[styleId] || ['explainer', 'explainer']; } // [splitter style, planner style]
+const TRANS_MAP = { whip: 'whip', zoomIn: 'zoom', zoomBlur: 'zoom', slideLeft: 'slide', slideUp: 'slide', cube: 'slide', flip3d: 'slide', spin: 'slide', doors: 'slide', wipe: 'wipe', diamond: 'wipe', circle: 'wipe', maskBox: 'wipe', maskBars: 'wipe', fade: 'fade', leak: 'fade', flash: 'dip', glitch: 'whip', cut: 'cut' };
+let _planRestUntil = 0;
+async function serverPlan(group, style, look, intro, timeoutMs) { if (Date.now() < _planRestUntil || !/^https?:/.test(location.protocol)) return null; const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), timeoutMs);
+  try { const r = await fetch('/api/plan', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ style, look, intro, scenes: group }), signal: ac.signal }); if (r.status === 404) { _planRestUntil = Date.now() + 600000; return null; } if (!r.ok) return null; const j = await r.json(); return j && Array.isArray(j.scenes) ? j : null; }
+  catch (_) { return null; } finally { clearTimeout(tm); } }
+/* plan all scenes: groups of 24 (12 for animation), up to 3 groups at once, each carrying the script's opening */
+async function planScenes(texts, plannerStyle, look, onProg) { const size = plannerStyle === 'animation' ? 12 : 24, timeout = plannerStyle === 'animation' ? 90000 : 60000; const groups = []; for (let i = 0; i < texts.length; i += size) groups.push(i);
+  const intro = groups.length > 1 ? texts.slice(0, 6).join(' ').slice(0, 300) : ''; const out = new Array(texts.length).fill(null); let topic = '', cast = null, by = ''; let done = 0;
+  const run = async g0 => { const grp = texts.slice(g0, g0 + size); const r = await serverPlan(grp, plannerStyle, look, intro, timeout); done++; onProg && onProg(done / groups.length);
+    if (r) { r.scenes.forEach((s, k) => { if (s && s.queries && s.queries.length) out[g0 + k] = s; }); topic = topic || r.topic; cast = cast || r.cast; by = by || r.by; } };
+  for (let i = 0; i < groups.length; i += 3) await Promise.all(groups.slice(i, i + 3).map(run));
+  const missing = out.map((s, i) => s ? -1 : i).filter(i => i >= 0); if (missing.length) { const loc = TOPICS.planLocal(texts, missing); missing.forEach(i => { out[i] = loc.scenes[i]; }); topic = topic || loc.topic; }
+  return { topic, cast, by: by || 'device', local: missing.length, scenes: out }; }
+/* full step 1-3: script -> timed scenes with visual plans */
+async function planVideo(script, styleId, dirText, onProg) { const [splitStyle, plannerStyle] = planFamily(styleId); const sp = SPLIT.plan(script, splitStyle, dirText);
+  const plan = await planScenes(sp.scenes.map(s => s.text), plannerStyle, sp.dir.look, onProg); return { ...sp, plannerStyle, plan }; }
+/* apply a plan to a scene object of the project */
+function applyScenePlan(c, s, sh) { if (!s) return; c.queries = s.queries || []; c.must = s.must || []; c.prompt = s.prompt || ''; if (s.x) c.x = s.x; if (s.a) c.a = s.a;
+  if (sh) { c.from = sh.from; c.to = sh.to; c.fa = sh.fa; c.fe = sh.fe; c.trans2 = sh.trans; c.transition = TRANS_MAP[sh.trans] || c.transition; if (sh.transDur) c.trDur = Math.max(.2, Math.min(.5, sh.transDur)); }
+  // props: the planner's concrete nouns first, then the line's own words
+  const fromMust = (c.must || []).flatMap(m => smartProps(m, 1).map(p => p.e)); const own = smartProps(c.text, 2).map(p => p.e); const props = [...new Set([...fromMust, ...own])].slice(0, 2); if (props.length) c.props = props;
+  if (c.x && c.x.head) c.kw = c.x.head.split(/\s+/).slice(0, 2).join(' ');
+  if (c.a && c.a.set && typeof WORLD_ENVS !== 'undefined') { const map = { office: 'office', classroom: 'classroom', kitchen: 'kitchen', cafe: 'kitchen', city: 'street', street: 'street', market: 'street', road: 'street', park: 'park', forest: 'forest', jungle: 'forest', beach: 'beach', underwater: 'beach', desert: 'desert', mountains: 'mountain', snowtown: 'mountain', space: 'space', lab: 'lab', hospital: 'lab', stage: 'stage', talkshow: 'stage', studio: 'stage', podcast: 'stage', home: 'home', bedroom: 'home', suburb: 'home', village: 'park', farm: 'park' }; if (map[c.a.set]) c.set = map[c.a.set]; } }
+
 /* ============ UI: router, modal, home, create ============ */
 function setModal(title, text, frac, cancel) { const m = $('#modal'); m.classList.add('on'); if (title != null) $('#mTitle').textContent = title; if (text != null) $('#mText').textContent = text; if (frac != null) $('#mBar').style.width = Math.round(clamp(frac) * 100) + '%'; $('#mOk').hidden = true; $('#mCancel').hidden = !cancel; $('#mCancel').onclick = cancel || null; }
 function closeModal() { $('#modal').classList.remove('on'); }
@@ -3372,7 +3546,7 @@ function createInit() {
 async function generate() {
   if (PLAY.on) pause(); applyVoiceSel(); const btn = $('#btnGen'); btn.disabled = true; btn.textContent = 'Generating…';
   setModal('Building your video…', 'Splitting the script into scenes and choosing visuals.', .08);
-  const ok = await buildFromScript({ script: $('#script').value, aspect: CR.aspect, style: CR.style, mix: $('#mixStyles').checked, palette: $('#palSel').value, cam: $('#camSel').value, voice: $('#voiceEng').value, rate: +$('#rate').value, pace: +$('#paceSel').value,
+  const ok = await buildFromScript({ script: $('#script').value, direction: ($('#dirText') || {}).value || '', aspect: CR.aspect, style: CR.style, mix: $('#mixStyles').checked, palette: $('#palSel').value, cam: $('#camSel').value, voice: $('#voiceEng').value, rate: +$('#rate').value, pace: +$('#paceSel').value,
     capStyle: $('#capSel').value, capPos: $('#capPos').value, titStyle: $('#titSel').value, titLayer: $('#titLayer').value, music: $('#musSel').value, assets: $('#autoAssets').checked, sfx: $('#autoSfx').checked, cta: $('#autoCta').checked });
   closeModal(); btn.disabled = false; btn.textContent = 'Regenerate video'; if (!ok) return;
   PLAY.t = 0; renderBoard(); cvFrame(0); toast(`Built ${P.tracks.video.length} scenes · ${fmtTS(projDur())}`, 'ok');

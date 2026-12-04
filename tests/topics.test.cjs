@@ -1,0 +1,10 @@
+const test = require('node:test'); const assert = require('node:assert');
+const T = require('../src/41-topics.js');
+test('precise topic beats broad one', () => { assert.strictEqual(T.topicOf('companies pay corporate tax on their profits'), 'taxation'); });
+test('urdu and hindi topics', () => { assert.strictEqual(T.topicOf('کمپنیاں اپنے منافع پر ٹیکس دیتی ہیں'), 'taxation'); assert.strictEqual(T.topicOf('भारत में किसान गेहूं की फसल काटते हैं'), 'farming'); });
+test('plan is never empty and rotates searches', () => { const sc = ['Companies pay corporate tax.', 'The rate was 21 percent.', 'Every business must file on time.', 'Hmm.'];
+  const p = T.planLocal(sc); assert.strictEqual(p.topic, 'taxation'); assert.strictEqual(p.scenes.length, 4); p.scenes.forEach(s => assert.ok(s.queries.length > 0, 'has queries'));
+  assert.notStrictEqual(p.scenes[0].queries[0], p.scenes[1].queries[0]); });
+test('concrete subject goes first', () => { const p = T.planLocal(['She drank her coffee and opened the laptop to check her savings.']); assert.ok(p.scenes[0].queries[0].includes('coffee'), p.scenes[0].queries[0]); assert.deepStrictEqual(p.scenes[0].must, ['coffee', 'laptop']); });
+test('keywordsFor picks picturable words, none for non-latin', () => { assert.deepStrictEqual(T.keywordsFor('Really the first thing is the rocket on the moon'), ['rocket', 'moon']); assert.deepStrictEqual(T.keywordsFor('یہ بہت اہم ہے'), []); });
+test('only fills requested scenes', () => { const p = T.planLocal(['a farmer', 'a rocket'], [1]); assert.strictEqual(p.scenes[0], null); assert.ok(p.scenes[1].queries[0].includes('rocket')); });

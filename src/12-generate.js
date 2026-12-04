@@ -39,13 +39,16 @@ function retimeAttached() {
   [...P.tracks.titles, ...P.tracks.overlays].forEach(o => { const c = by[o.scene]; if (!c) return; o.start = c.start + (o.rel || 0); if (o.fit !== false) o.dur = Math.max(.8, Math.min(o.maxDur || o.dur, c.dur - (o.rel || 0) - .1)); });
 }
 async function buildFromScript(o) {
-  const parts = splitScript(o.script); if (!parts.length) { toast('Write or paste a script first', 'err'); return false; }
+  if (!String(o.script || '').trim()) { toast('Write or paste a script first', 'err'); return false; }
+  setModal('Planning scenes…', 'Splitting the script into timed scenes and deciding what every scene must show.', .05);
+  const pv = await planVideo(o.script, o.style, o.direction || '', p => setModal(null, `Planning visuals… ${Math.round(p * 100)}%`, .05 + p * .1)); const parts = pv.scenes.map(s => s.text); if (!parts.length) { closeModal(); toast('Write or paste a script first', 'err'); return false; }
   const proj = newProject(o.name || punchTitle(parts[0], 5).toLowerCase().replace(/^\w/, m => m.toUpperCase()) || 'New video');
   proj.aspect = o.aspect; proj.palette = o.palette; proj.music.genre = o.music; proj.music.on = o.music !== 'none'; proj.captions.style = o.capStyle; proj.captions.pos = o.capPos; proj.voice.engine = o.voice;
   P = proj; const v = P.tracks.video;
-  parts.forEach((t, i) => v.push(makeScene(t, i, o)));
+  P.topic = pv.plan.topic; P.lang = pv.lang; P.plannedBy = pv.plan.by; if (pv.plan.cast) P.cast = pv.plan.cast; if (pv.speed !== 1) VOICE.rate = Math.min(2, (+($('#rate') || {}).value || 1) * pv.speed); if (pv.dir.music && MUSIC[pv.dir.music]) { P.music.genre = pv.dir.music; P.music.on = true; }
+  parts.forEach((t, i) => { const c = makeScene(t, i, o); const sh = pv.scenes[i]; c.dur = Math.max(1.2, sh.end - sh.start); c.words = timeWords(t, c.dur); applyScenePlan(c, pv.plan.scenes[i], sh); v.push(c); });
   // AI art-direction pass (optional, falls back silently)
-  if (aiReady()) {
+  if (pv.plan.by === 'device' && aiReady()) {
     setModal('Art-directing scenes…', `${aiLabel()} is directing every scene: props, set, mood, camera and on-screen words.`, .15);
     const plan = await askJSON(`You are the creative director of a top faceless YouTube channel. Direct this video scene by scene so the visuals match the narration EXACTLY.
 For each numbered scene return an object with:

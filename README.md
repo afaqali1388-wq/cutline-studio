@@ -40,3 +40,16 @@ Add repository secrets `CLOUDFLARE_API_TOKEN` (permission: *Workers Scripts: Edi
 ## Notes
 - On your own domain, AI writing falls back to the built-in templates (Claude AI features only work when the page is opened inside Claude). The Studio neural voice (Kokoro), microphone recording and downloads all work.
 - Three.js loads from jsDelivr; fonts from Google Fonts.
+
+
+## Script-to-video planner (`/api/plan`)
+
+The site now runs a small Cloudflare Worker (`worker/`) in front of the static files. `POST /api/plan` asks free AI providers what every scene must show; when none answers, the browser plans on the device with the topic dictionary (`src/41-topics.js`), so the tool works with zero keys.
+
+**Add keys** in Cloudflare → Workers & Pages → cutline-studio → Settings → Variables and secrets (type: Secret). Every key is optional; a missing key removes that provider:
+`GEMINI_API_KEY` (+ `_2`.. `_9`), `GROQ_API_KEY` (+ `_2`..), `GITHUB_MODELS_TOKEN`, `CEREBRAS_API_KEY`, `SAMBANOVA_API_KEY`, `MISTRAL_API_KEY`, `POLLINATIONS_KEY`, `OPENROUTER_API_KEY` (only `:free` models are ever used), `COHERE_API_KEY`, `NVIDIA_API_KEY`, `NEBIUS_API_KEY`, `NOVITA_API_KEY`, `HYPERBOLIC_API_KEY`, `VERCEL_AI_GATEWAY_KEY`, `ZAI_API_KEY`, `HF_TOKEN`.
+Optional overrides: `GEMINI_PLAN_MODEL`, `GROQ_PLAN_MODEL`, `GITHUB_MODEL`, `OPENROUTER_MODEL`, `PLAN_HEDGE_MS`, and daily caps `CAP_<PROVIDER>` (e.g. `CAP_GEMINI=300`).
+
+**Check it:** open `https://cutline-studio.afaqali1388.workers.dev/api/plan?check=1` to see which provider answered and why each one before it failed.
+
+Workers AI is not bound on purpose (on a paid Workers plan it bills past the free amount). Plans are cached 24 h in the free KV namespace `cutline-cache`.

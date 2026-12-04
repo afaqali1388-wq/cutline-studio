@@ -76,7 +76,7 @@ function createInit() {
 async function generate() {
   if (PLAY.on) pause(); applyVoiceSel(); const btn = $('#btnGen'); btn.disabled = true; btn.textContent = 'Generating…';
   setModal('Building your video…', 'Splitting the script into scenes and choosing visuals.', .08);
-  const ok = await buildFromScript({ script: $('#script').value, aspect: CR.aspect, style: CR.style, mix: $('#mixStyles').checked, palette: $('#palSel').value, cam: $('#camSel').value, voice: $('#voiceEng').value, rate: +$('#rate').value, pace: +$('#paceSel').value,
+  const ok = await buildFromScript({ script: $('#script').value, direction: ($('#dirText') || {}).value || '', aspect: CR.aspect, style: CR.style, mix: $('#mixStyles').checked, palette: $('#palSel').value, cam: $('#camSel').value, voice: $('#voiceEng').value, rate: +$('#rate').value, pace: +$('#paceSel').value,
     capStyle: $('#capSel').value, capPos: $('#capPos').value, titStyle: $('#titSel').value, titLayer: $('#titLayer').value, music: $('#musSel').value, assets: $('#autoAssets').checked, sfx: $('#autoSfx').checked, cta: $('#autoCta').checked });
   closeModal(); btn.disabled = false; btn.textContent = 'Regenerate video'; if (!ok) return;
   PLAY.t = 0; renderBoard(); cvFrame(0); toast(`Built ${P.tracks.video.length} scenes · ${fmtTS(projDur())}`, 'ok');
