@@ -76,7 +76,7 @@ Return ONLY a JSON array, one object per scene, in order.
   if (o.assets) v.forEach((c, i) => { if (i === v.length - 1 && o.cta) return; const a = c.aiAsset ? ASSET_BY_ID[c.aiAsset] : suggestAssets(c.text, 1)[0]; if (!a || i % 2) return; attach(P.tracks.overlays, c, { id: uid(), assetId: a.id, dur: Math.min(a.dur, c.dur - .6), maxDur: a.dur, o: assetDefaultsFor(a, c.text) }, Math.min(.6, c.dur * .2)); });
   if (o.cta) { const c = v[v.length - 1]; attach(P.tracks.overlays, c, { id: uid(), assetId: 'subscribe', dur: Math.min(4, c.dur), maxDur: 4, o: {} }, Math.max(0, c.dur - 4.2)); }
   // voice
-  if (o.voice === 'neural') { const ok = await prepareNeuralVoice(); if (!ok) { P.voice.engine = 'browser'; toast('Neural voice unavailable here, switched to browser voice', 'err'); } }
+  if (o.voice === 'neural') { const ok = await prepareNeuralVoice(); if (!ok) { P.voice.engine = 'browser'; toast('Studio voice could not load (' + (VOICE.lastErr || 'unknown') + '), switched to browser voice', 'err'); } }
   const xpS = v.filter(c => c.style === 'explainer'); if (xpS.length) { planExplainer(xpS); xpLoadWorld(); }
   const stockScenes = v.filter(c => c.style === 'stockimg' || c.style === 'stockvid' || (c.style === 'explainer' && c.xk === 'photo')); if (stockScenes.length && /^https?:/.test(location.protocol)) { setModal('Finding footage…', `Searching free stock libraries for ${stockScenes.length} scene${stockScenes.length > 1 ? 's' : ''}.`, .5); try { const n = await fetchStockForProject(stockScenes, p => setModal(null, `Finding footage… ${Math.round(p * 100)}%`, .5 + p * .3)); if (!n) toast('No stock footage found (add free stock keys on the server). Using drawn scenes instead.', 'err'); } catch (_) {} }
   if (o.cine && /^https?:/.test(location.protocol)) { setModal('Painting AI pictures…', 'Making cinematic pictures for your opening scenes.', .82); try { const k = await cineAI(v, o.aspect, p => setModal(null, `Painting AI pictures… ${Math.round(p * 100)}%`, .82 + p * .1)); if (!k) toast('AI pictures are busy right now, so stock photos open the video instead.', 'err'); } catch (_) {} }
@@ -94,7 +94,7 @@ async function prepareNeuralVoice() {
       const segs = speechSegments(buf, { minSilence: .25 }).segs; const s0 = segs.length ? segs[0].s : 0, s1 = segs.length ? segs[segs.length - 1].e : buf.duration;
       c.dur = Math.max(1.6, buf.duration + .45); c.words = timeWords(c.text, s1 - s0 + .1, 0).map(w => ({ ...w, s: w.s + s0 + c.vlead, e: w.e + s0 + c.vlead })); }
     reflow(); retimeAttached(); return true;
-  } catch (e) { console.warn(e); closeModal(); return false; }
+  } catch (e) { console.warn(e); VOICE.lastErr = String((e && e.message) || e).slice(0, 160); closeModal(); return false; }
 }
 /* measure real browser / Claude voice timing per scene (plays aloud) */
 async function measureVoice(onStep) {

@@ -6,7 +6,7 @@ const stkWords = s => (String(s || '').toLowerCase().match(/[a-z][a-z'-]+/g) || 
 /* 4.3 ranking */
 function rankFootage(items, o) { const qw = stkWords(o.query).map(stkStem), sw = stkWords(o.line).filter(w => w.length >= 4).map(stkStem), tw = stkWords(o.topic).map(stkStem), mw = (o.must || []).map(stkStem);
   return items.map(it => { const tags = new Set(stkWords(it.tags + ' ' + (it.title || '')).map(stkStem)); let s = 0, overlap = 0; const add = (w, pts) => { if (tags.has(w)) { s += STK_WEAK.has(w) ? pts * .25 : pts; overlap++; } };
-    qw.forEach(w => add(w, 2)); sw.forEach(w => add(w, .5)); tw.forEach(w => add(w, 1)); if (mw.length) { if (mw.some(w => tags.has(w))) s += 4; else s -= 1.5; } if (!overlap) s = -3; s -= .15 * (it.pos || 0); return { ...it, fit: s }; }).sort((a, b) => b.fit - a.fit); }
+    qw.forEach(w => add(w, 2)); sw.forEach(w => add(w, .5)); tw.forEach(w => add(w, 1)); if (mw.length) { if (mw.some(w => tags.has(w))) s += 4; else s -= 1.5; } if (!overlap) s = -3; if (/chroma ?key|green ?screen|blue ?screen|alpha channel|matte|transparent background|overlay/i.test(it.tags + ' ' + (it.title || ''))) s -= 8; s -= .15 * (it.pos || 0); return { ...it, fit: s }; }).sort((a, b) => b.fit - a.fit); }
 /* server calls */
 const STOCK_CACHE = new Map(); let _stockOff = 0, _vpickOff = 0;
 async function searchStock(q, type, orient) { const k = `${type}|${orient}|${q}`; if (STOCK_CACHE.has(k)) return STOCK_CACHE.get(k); if (Date.now() < _stockOff || !/^https?:/.test(location.protocol)) return [];

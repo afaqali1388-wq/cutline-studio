@@ -119,7 +119,7 @@ function bindInspector(k, c) {
   b('iRetime') && (b('iRetime').onclick = () => { snapshot(); c.words = timeWords(c.text, c.dur); edFrame(PLAY.t); toast('Captions spread across the scene'); });
   b('iPrevSfx') && (b('iPrevSfx').onclick = () => playSfx(c.sfx));
   b('iMeasure') && (b('iMeasure').onclick = async () => { if (PLAY.on) pause(); snapshot(); applyEngine(); setModal('Syncing captions to voice…', 'Listening to each line once to measure exact timing.', 0, () => { MEASURE.on = false; stopVoices(); closeModal(); }); await measureVoice((i, n) => setModal(null, `Line ${i + 1} of ${n}`, i / n, () => { MEASURE.on = false; stopVoices(); closeModal(); })); closeModal(); refreshEditor(); toast('Captions now match the voice', 'ok'); });
-  b('iNeural') && (b('iNeural').onclick = async () => { if (PLAY.on) pause(); snapshot(); const ok = await prepareNeuralVoice(); closeModal(); if (ok) { P.voice.engine = 'neural'; refreshEditor(); toast('Neural voiceover recorded for every scene', 'ok'); } else toast('Neural voice needs internet access from the page (use the standalone file).', 'err'); });
+  b('iNeural') && (b('iNeural').onclick = async () => { if (PLAY.on) pause(); snapshot(); const ok = await prepareNeuralVoice(); closeModal(); if (ok) { P.voice.engine = 'neural'; refreshEditor(); toast('Neural voiceover recorded for every scene', 'ok'); } else toast('Studio voice could not load: ' + (VOICE.lastErr || 'check your connection'), 'err'); });
 }
 function applyEngine() { VOICE.engine = P.voice.engine; }
 /* ---------- left panels ---------- */
