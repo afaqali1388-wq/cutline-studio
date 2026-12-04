@@ -39,6 +39,7 @@ export async function handleStock(req, env) { const u = new URL(req.url); const 
   let lists; if (type === 'video') lists = await Promise.all([pixabayVideos(env, q, o), pexelsVideos(env, q, o), coverrVideos(env, q), wikiSearch(q, true), nasaSearch(q, true)]);
   else if (type === 'anim') lists = await Promise.all([pixabayVideos(env, q, o, 'animation')]);
   else lists = await Promise.all([unsplashPhotos(env, q, o), pexelsPhotos(env, q, o), pixabayPhotos(env, q, o), openversePhotos(q, o), wikiSearch(q, false), nasaSearch(q, false)]);
+  if (type === 'video' && lists.some((l, i) => i !== 3 && l.length)) lists[3] = []; // Wikimedia videos (large originals, often news recordings) only when no stock library has a clip
   const items = interleave(lists).filter(it => hostOk(it.src)).slice(0, 60); const out = { q, type, orient, items, libs: [...new Set(items.map(i => i.lib))] }; memSet(key, out, 6 * 3600 * 1000);
   return new Response(JSON.stringify(out), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' } }); }
 /* media proxy: streams allow-listed stock media with CORS so the canvas can export it */
