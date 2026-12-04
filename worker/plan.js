@@ -57,7 +57,7 @@ export function cleanPlan(raw, n, style) { if (!raw || typeof raw !== 'object') 
 const keysOf = (env, base, max = 9) => { const k = []; if (env[base]) k.push([base, env[base]]); for (let i = 2; i <= max; i++) if (env[`${base}_${i}`]) k.push([`${base}_${i}`, env[`${base}_${i}`]]); return k; };
 export function providers(env) { const L = []; const add = (id, url, key, model, extra = {}) => L.push({ id, url, key, model, ...extra });
   const gem = keysOf(env, 'GEMINI_API_KEY'), groq = keysOf(env, 'GROQ_API_KEY'); const G = 'https://generativelanguage.googleapis.com/v1beta/openai'; const GQ = 'https://api.groq.com/openai/v1';
-  if (gem[0]) add('gemini', G, gem[0][1], env.GEMINI_PLAN_MODEL || 'gemini-flash-latest', { cap: 450 });
+  if (gem[0]) add('gemini', G, gem[0][1], env.GEMINI_PLAN_MODEL || 'gemini-flash-latest', { cap: 450, reasoning: 'low', slow: true });
   if (groq[0]) add('groq', GQ, groq[0][1], env.GROQ_PLAN_MODEL || 'openai/gpt-oss-120b', { cap: 900 });
   if (env.GITHUB_MODELS_TOKEN) add('github', 'https://models.github.ai/inference', env.GITHUB_MODELS_TOKEN, env.GITHUB_MODEL || 'openai/gpt-4.1-mini', { cap: 140 });
   if (env.CEREBRAS_API_KEY) add('cerebras', 'https://api.cerebras.ai/v1', env.CEREBRAS_API_KEY, 'gpt-oss-120b', { cap: 800 });
@@ -66,7 +66,8 @@ export function providers(env) { const L = []; const add = (id, url, key, model,
   if (env.POLLINATIONS_KEY) add('pollinations', 'https://text.pollinations.ai/openai', env.POLLINATIONS_KEY, 'openai', { cap: 400, path: '' });
   if (env.OPENROUTER_API_KEY) add('openrouter', 'https://openrouter.ai/api/v1', env.OPENROUTER_API_KEY, env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free', { cap: 45, freeOnly: true });
   if (env.COHERE_API_KEY) add('cohere', 'https://api.cohere.ai/compatibility/v1', env.COHERE_API_KEY, 'command-a-03-2025', { cap: 30 });
-  gem.slice(1).forEach(([n, k]) => add(n.toLowerCase(), G, k, env.GEMINI_PLAN_MODEL || 'gemini-flash-latest', { cap: 450 }));
+  gem.slice(1).forEach(([n, k]) => add(n.toLowerCase(), G, k, env.GEMINI_PLAN_MODEL || 'gemini-flash-latest', { cap: 450, reasoning: 'low', slow: true }));
+  gem.forEach(([n, k]) => add(n.toLowerCase() + '-lite', G, k, 'gemini-flash-lite-latest', { cap: 900, reasoning: 'none' }));
   groq.slice(1).forEach(([n, k]) => add(n.toLowerCase(), GQ, k, env.GROQ_PLAN_MODEL || 'openai/gpt-oss-120b', { cap: 900 }));
   groq.forEach(([n, k]) => add(n.toLowerCase() + '-20b', GQ, k, 'openai/gpt-oss-20b', { cap: 900 }));
   if (env.NVIDIA_API_KEY) add('nvidia', 'https://integrate.api.nvidia.com/v1', env.NVIDIA_API_KEY, 'meta/llama-3.3-70b-instruct', { cap: 300 });
@@ -96,17 +97,18 @@ async function callProvider(env, p, sys, user, maxTokens, timeoutMs, ctx) {
   if (p.freeOnly && !(MODEL.get(p.id) || p.model).endsWith(':free')) return { ok: false, why: 'not a :free model' };
   if (!(await capOk(env, p))) return { ok: false, why: 'daily cap reached' };
   if (p.workersAI) { if (!(await neuronGuard(env, p.neurons))) return { ok: false, why: 'neuron guard' }; try { await capUse(env, p, ctx); const r = await env.AI.run(p.model, { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: Math.min(maxTokens, 8000), temperature: .3 }); return { ok: true, text: r.response || '' }; } catch (e) { rest(p, 600000); return { ok: false, why: String(e.message || e).slice(0, 120) }; } }
-  const once = async (model, jsonMode) => { const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), timeoutMs);
-    try { const body = { model, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], temperature: .3, max_tokens: maxTokens }; if (jsonMode) body.response_format = { type: 'json_object' };
+  const once = async (model, jsonMode, reasoning = p.reasoning) => { const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), timeoutMs);
+    try { const body = { model, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], temperature: .3, max_tokens: maxTokens }; if (jsonMode) body.response_format = { type: 'json_object' }; if (reasoning) { body.reasoning_effort = reasoning; body.max_tokens = maxTokens + 2048; }
       const r = await fetch(p.url + (p.path ?? '/chat/completions'), { method: 'POST', signal: ac.signal, headers: { 'content-type': 'application/json', ...(p.key ? { authorization: `Bearer ${p.key}` } : {}), ...(p.id.startsWith('openrouter') ? { 'HTTP-Referer': 'https://cutline-studio.afaqali1388.workers.dev', 'X-Title': 'Cutline Studio' } : {}) }, body: JSON.stringify(body) });
       const txt = await r.text(); return { status: r.status, txt }; } catch (e) { return { status: 0, txt: e.name === 'AbortError' ? 'timeout' : String(e.message || e) }; } finally { clearTimeout(tm); } };
   await capUse(env, p, ctx); let model = MODEL.get(p.id) || p.model; let jsonMode = !p.noJsonMode; let r = await once(model, jsonMode);
+  if (r.status === 400 && p.reasoning && /reasoning|thinking/i.test(r.txt)) { p.reasoning = null; r = await once(model, jsonMode, null); }
   if (r.status === 400 && jsonMode && /response_format|json_object|json mode/i.test(r.txt)) { jsonMode = false; r = await once(model, false); }
   if (r.status === 404 || (r.status === 400 && /model/i.test(r.txt) && !/response_format/i.test(r.txt))) { const m = await discoverModel(p); if (m && m !== model) { MODEL.set(p.id, m); model = m; r = await once(m, jsonMode); } }
   if (r.status === 400 && jsonMode) { const r2 = await once(model, false); if (r2.status === 200) r = r2; }
   if (r.status === 429) { rest(p, 60000); return { ok: false, why: '429 busy' }; }
   if (r.status === 402 || /top.?up|out of credits|insufficient (credit|balance|quota)|quota exceeded|billing/i.test(r.txt) && r.status !== 200) { rest(p, 3600000); return { ok: false, why: `${r.status} out of free credit` }; }
-  if (r.status !== 200) { if (r.status === 0 && r.txt === 'timeout') return { ok: false, why: 'timeout' }; if (r.status >= 500) rest(p, 120000); return { ok: false, why: `${r.status} ${r.txt.slice(0, 100)}` }; }
+  if (r.status !== 200) { if (r.status === 0 && r.txt === 'timeout') { rest(p, 120000); return { ok: false, why: 'timeout' }; } if (r.status >= 500) rest(p, 120000); return { ok: false, why: `${r.status} ${r.txt.slice(0, 100)}` }; }
   let j; try { j = JSON.parse(r.txt); } catch { rest(p, 600000); return { ok: false, why: '200 but not JSON' }; }
   const text = j?.choices?.[0]?.message?.content ?? ''; return { ok: true, text, model };
 }
@@ -132,7 +134,7 @@ export async function handlePlan(req, env, ctx) {
   const sys = systemPrompt(style, look, n), user = userMessage(scenes, intro);
   const maxTokens = style === 'animation' ? 600 + n * 560 : 300 + n * (style === 'explainer' ? 260 : 190);
   const list = providers(env); if (!list.length) return json({ error: 'busy', why: 'no providers configured' }, 429);
-  const res = await hedgeFirst(list, async p => { const r = await callProvider(env, p, sys, user, maxTokens, 25000, ctx); if (!r.ok) return r; const plan = cleanPlan(parseLoose(r.text), n, style); if (!plan) return { ok: false, why: 'answer did not fit the schema' }; return { ok: true, value: plan }; }, +env.PLAN_HEDGE_MS || 8000);
+  const res = await hedgeFirst(list, async p => { const r = await callProvider(env, p, sys, user, maxTokens, p.slow ? 40000 : 25000, ctx); if (!r.ok) return r; const plan = cleanPlan(parseLoose(r.text), n, style); if (!plan) return { ok: false, why: 'answer did not fit the schema' }; return { ok: true, value: plan }; }, +env.PLAN_HEDGE_MS || 8000);
   if (!res.ok) return json({ error: 'busy', ...(check ? { log: res.log } : {}) }, 429);
   const out = { ...res.value, by: res.by }; if (env.CACHE) { const w = env.CACHE.put('plan:' + key, JSON.stringify(out), { expirationTtl: 86400 }); ctx?.waitUntil ? ctx.waitUntil(w) : await w; }
   return json(check ? { ...out, log: res.log } : out);
