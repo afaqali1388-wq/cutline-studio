@@ -67,7 +67,7 @@ export function providers(env) { const L = []; const add = (id, url, key, model,
   if (env.OPENROUTER_API_KEY) add('openrouter', 'https://openrouter.ai/api/v1', env.OPENROUTER_API_KEY, env.OPENROUTER_MODEL || 'meta-llama/llama-3.3-70b-instruct:free', { cap: 45, freeOnly: true });
   if (env.COHERE_API_KEY) add('cohere', 'https://api.cohere.ai/compatibility/v1', env.COHERE_API_KEY, 'command-a-03-2025', { cap: 30 });
   gem.slice(1).forEach(([n, k]) => add(n.toLowerCase(), G, k, env.GEMINI_PLAN_MODEL || 'gemini-flash-latest', { cap: 450, reasoning: 'low', slow: true }));
-  gem.forEach(([n, k]) => add(n.toLowerCase() + '-lite', G, k, 'gemini-flash-lite-latest', { cap: 900, reasoning: 'none' }));
+  gem.forEach(([n, k]) => { add(n.toLowerCase() + '-lite', G, k, 'gemini-flash-lite-latest', { cap: 900 }); add(n.toLowerCase() + '-25', G, k, 'gemini-2.5-flash', { cap: 240, reasoning: 'low', slow: true }); });
   groq.slice(1).forEach(([n, k]) => add(n.toLowerCase(), GQ, k, env.GROQ_PLAN_MODEL || 'openai/gpt-oss-120b', { cap: 900 }));
   groq.forEach(([n, k]) => add(n.toLowerCase() + '-20b', GQ, k, 'openai/gpt-oss-20b', { cap: 900 }));
   if (env.NVIDIA_API_KEY) add('nvidia', 'https://integrate.api.nvidia.com/v1', env.NVIDIA_API_KEY, 'meta/llama-3.3-70b-instruct', { cap: 300 });
@@ -102,10 +102,11 @@ async function callProvider(env, p, sys, user, maxTokens, timeoutMs, ctx) {
       const r = await fetch(p.url + (p.path ?? '/chat/completions'), { method: 'POST', signal: ac.signal, headers: { 'content-type': 'application/json', ...(p.key ? { authorization: `Bearer ${p.key}` } : {}), ...(p.id.startsWith('openrouter') ? { 'HTTP-Referer': 'https://cutline-studio.afaqali1388.workers.dev', 'X-Title': 'Cutline Studio' } : {}) }, body: JSON.stringify(body) });
       const txt = await r.text(); return { status: r.status, txt }; } catch (e) { return { status: 0, txt: e.name === 'AbortError' ? 'timeout' : String(e.message || e) }; } finally { clearTimeout(tm); } };
   await capUse(env, p, ctx); let model = MODEL.get(p.id) || p.model; let jsonMode = !p.noJsonMode; let r = await once(model, jsonMode);
-  if (r.status === 400 && p.reasoning && /reasoning|thinking/i.test(r.txt)) { p.reasoning = null; r = await once(model, jsonMode, null); }
+  if (r.status === 400 && p.reasoning) { p.reasoning = null; r = await once(model, jsonMode, null); }
   if (r.status === 400 && jsonMode && /response_format|json_object|json mode/i.test(r.txt)) { jsonMode = false; r = await once(model, false); }
   if (r.status === 404 || (r.status === 400 && /model/i.test(r.txt) && !/response_format/i.test(r.txt))) { const m = await discoverModel(p); if (m && m !== model) { MODEL.set(p.id, m); model = m; r = await once(m, jsonMode); } }
   if (r.status === 400 && jsonMode) { const r2 = await once(model, false); if (r2.status === 200) r = r2; }
+  if (r.status === 503) { await new Promise(z => setTimeout(z, 1200)); r = await once(model, jsonMode, p.reasoning); }
   if (r.status === 429) { rest(p, 60000); return { ok: false, why: '429 busy' }; }
   if (r.status === 402 || /top.?up|out of credits|insufficient (credit|balance|quota)|quota exceeded|billing/i.test(r.txt) && r.status !== 200) { rest(p, 3600000); return { ok: false, why: `${r.status} out of free credit` }; }
   if (r.status !== 200) { if (r.status === 0 && r.txt === 'timeout') { rest(p, 120000); return { ok: false, why: 'timeout' }; } if (r.status >= 500) rest(p, 120000); return { ok: false, why: `${r.status} ${r.txt.slice(0, 100)}` }; }
