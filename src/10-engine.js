@@ -120,7 +120,7 @@ const PLAY = { on: false, t: 0, t0: 0, c0: 0, raf: 0, srcs: [], spoken: new Set(
 function voIntervals() { const out = []; P.tracks.audio.forEach(a => { if (a.kind === 'vo') { const m = MEDIA[a.mediaId]; if (m && m.segs) m.segs.forEach(s => { const st = a.start + s.s - (a.in || 0); if (st + (s.e - s.s) > a.start) out.push([Math.max(a.start, st), st + (s.e - s.s)]); }); else out.push([a.start, a.start + a.dur]); } });
   if (!out.length && P.voice.engine !== 'none') P.tracks.video.forEach(c => { if (c.text && c.kind !== 'media') out.push([c.start, c.start + c.dur]); }); return out; }
 function startAudio(t) {
-  const ctx = audioCtx(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume(); const now = ctx.currentTime + .05;
+  const ctx = audioCtx(); if (!ctx) return; if (ctx.state === 'suspended' && !(window.OfflineAudioContext && ctx instanceof OfflineAudioContext)) ctx.resume(); const now = ctx.currentTime + .05;
   if (P.music.on && P.music.genre !== 'none') { PLAY.music = new MusicPlayer(P.music.genre, P.music.vol); PLAY.music.start(t); if (P.music.duck) { voIntervals().forEach(([a, b]) => { if (b < t) return; const s = now + Math.max(0, a - t), e = now + Math.max(0, b - t); PLAY.music.out.gain.setTargetAtTime(P.music.vol * .32, s, .12); PLAY.music.out.gain.setTargetAtTime(P.music.vol, e, .3); }); } }
   P.tracks.audio.forEach(a => {
     if (a.kind === 'sfx') return;

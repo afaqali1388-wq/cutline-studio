@@ -189,12 +189,17 @@ async function recordVO() {
 /* ---------- export ---------- */
 async function doExport() {
   if (!P.tracks.video.length) return toast('Nothing to export yet', 'err'); if (PLAY.on) pause();
-  const res = P.aspect === '16:9' ? 720 : 720; const ac = new AbortController(); let blob = null;
-  const liveVoice = ['browser', 'claude'].includes(P.voice.engine) && !P.tracks.audio.some(a => a.kind === 'vo');
-  setModal('Exporting video…', (liveVoice ? 'Note: browser/Claude voices can\'t be recorded into files — use "Record neural voice" or import a voiceover to include narration. ' : '') + 'Rendering in real time; keep this tab visible.', 0, () => { ac.abort(); closeModal(); });
-  try { blob = await exportVideo(res, p => setModal(null, null, p, () => { ac.abort(); closeModal(); }), ac.signal); } catch (e) { closeModal(); return toast(String(e.message || e), 'err'); }
-  if (ac.signal.aborted) return; $('#mTitle').textContent = 'Your video is ready'; $('#mText').textContent = `${(blob.size / 1048576).toFixed(1)} MB WebM · ${fmtT(projDur())}. WebM uploads straight to YouTube.`; $('#mBar').style.width = '100%';
-  $('#mOk').hidden = false; $('#mCancel').hidden = false; $('#mCancel').textContent = 'Close'; $('#mCancel').onclick = () => { closeModal(); $('#mCancel').textContent = 'Cancel'; }; $('#mOk').onclick = () => saveFile(slug(P.name) + '.webm', blob);
+  const heavy = P.tracks.video.some(c => ['explainer', 'clay', 'city3d', 'lowpoly', 'iso', 'space', 'product', 'abstract', 'data3d'].includes(c.style)); const strong = (navigator.hardwareConcurrency || 4) >= 8 && (navigator.deviceMemory || 8) >= 8;
+  const res = +(($('#exRes') || {}).value || (strong && !heavy ? 1080 : 720)); const ac = new AbortController(); let out = null;
+  const liveVoice = ['browser', 'claude'].includes(P.voice.engine) && !P.tracks.audio.some(a => a.kind === 'vo') && !(P.vo && VOICEBUF.__vo);
+  const note = liveVoice ? 'Note: browser/Claude voices can\'t be recorded into files. Use "Record neural voice" or import a voiceover to include narration. ' : '';
+  setModal('Exporting video…', note + 'Encoding frame by frame on this device.', 0, () => { ac.abort(); closeModal(); });
+  try { out = await exportMP4(res, (p, msg) => setModal(null, msg || null, p, () => { ac.abort(); closeModal(); }), ac.signal); }
+  catch (e) { if (ac.signal.aborted) return; console.warn('WebCodecs export unavailable, recording in real time', e); setModal('Exporting video…', note + 'This browser cannot encode directly, so the video is recorded in real time. Keep this tab visible.', 0, () => { ac.abort(); closeModal(); });
+    try { const blob = await exportVideo(res, p => setModal(null, null, p, () => { ac.abort(); closeModal(); }), ac.signal); out = { blob, ext: 'webm', codec: 'vp9', res }; } catch (e2) { closeModal(); return toast(String(e2.message || e2), 'err'); } }
+  if (ac.signal.aborted || !out) return; const blob = out.blob; $('#mTitle').textContent = 'Your video is ready'; $('#mText').textContent = `${(blob.size / 1048576).toFixed(1)} MB ${out.ext.toUpperCase()} · ${out.res}p · ${fmtT(projDur())}.${P.credits && P.credits.length ? ' Stock credits are in the description file.' : ''}`; $('#mBar').style.width = '100%';
+  $('#mOk').hidden = false; $('#mCancel').hidden = false; $('#mCancel').textContent = 'Close'; $('#mCancel').onclick = () => { closeModal(); $('#mCancel').textContent = 'Cancel'; };
+  $('#mOk').onclick = () => { saveFile(slug(P.name) + '.' + out.ext, blob); if (P.credits && P.credits.length) { const txt = 'Footage credits\n' + P.credits.map(c => `${c.name} (${c.site}${c.license ? ', ' + c.license : ''}): ${c.link || c.url}`).join('\n'); saveFile(slug(P.name) + '-credits.txt', new Blob([txt], { type: 'text/plain' })); } };
 }
 const slug = s => String(s || 'video').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'video';
 function allCaptionSegs() { const out = []; P.tracks.video.forEach(c => { if (!c.words) return; chunkWords(c.words, 7).forEach(ch => out.push({ s: c.start + ch[0].s, e: c.start + ch[ch.length - 1].e, text: ch.map(w => w.w).join(' ') })); }); return out; }

@@ -1717,7 +1717,7 @@ const PLAY = { on: false, t: 0, t0: 0, c0: 0, raf: 0, srcs: [], spoken: new Set(
 function voIntervals() { const out = []; P.tracks.audio.forEach(a => { if (a.kind === 'vo') { const m = MEDIA[a.mediaId]; if (m && m.segs) m.segs.forEach(s => { const st = a.start + s.s - (a.in || 0); if (st + (s.e - s.s) > a.start) out.push([Math.max(a.start, st), st + (s.e - s.s)]); }); else out.push([a.start, a.start + a.dur]); } });
   if (!out.length && P.voice.engine !== 'none') P.tracks.video.forEach(c => { if (c.text && c.kind !== 'media') out.push([c.start, c.start + c.dur]); }); return out; }
 function startAudio(t) {
-  const ctx = audioCtx(); if (!ctx) return; if (ctx.state === 'suspended') ctx.resume(); const now = ctx.currentTime + .05;
+  const ctx = audioCtx(); if (!ctx) return; if (ctx.state === 'suspended' && !(window.OfflineAudioContext && ctx instanceof OfflineAudioContext)) ctx.resume(); const now = ctx.currentTime + .05;
   if (P.music.on && P.music.genre !== 'none') { PLAY.music = new MusicPlayer(P.music.genre, P.music.vol); PLAY.music.start(t); if (P.music.duck) { voIntervals().forEach(([a, b]) => { if (b < t) return; const s = now + Math.max(0, a - t), e = now + Math.max(0, b - t); PLAY.music.out.gain.setTargetAtTime(P.music.vol * .32, s, .12); PLAY.music.out.gain.setTargetAtTime(P.music.vol, e, .3); }); } }
   P.tracks.audio.forEach(a => {
     if (a.kind === 'sfx') return;
@@ -1878,6 +1878,8 @@ async function buildFromScript(o) {
   if (!String(o.script || '').trim()) { toast('Write or paste a script first', 'err'); return false; }
   setModal('Planning scenes…', 'Splitting the script into timed scenes and deciding what every scene must show.', .05);
   const pv = await planVideo(o.script, o.style, o.direction || '', p => setModal(null, `Planning visuals… ${Math.round(p * 100)}%`, .05 + p * .1)); const parts = pv.scenes.map(s => s.text); if (!parts.length) { closeModal(); toast('Write or paste a script first', 'err'); return false; }
+  const quota = await usageLeft(); if (quota && quota.left != null) { if (quota.left < 5) { closeModal(); toast(`You've used today's ${Math.round(quota.limit / 60)} free minutes. Come back tomorrow.`, 'err'); return false; }
+    const total = pv.scenes.length ? pv.scenes[pv.scenes.length - 1].end : 0; if (total > quota.left) { let keep = pv.scenes.findIndex(sh => sh.end > quota.left); keep = Math.max(1, keep); pv.scenes.splice(keep); pv.plan.scenes.splice(keep); parts.splice(keep); toast(`Trimmed to ${fmtT(quota.left)} to fit your free minutes left today.`, 'err'); } }
   const proj = newProject(o.name || punchTitle(parts[0], 5).toLowerCase().replace(/^\w/, m => m.toUpperCase()) || 'New video');
   proj.aspect = o.aspect; proj.palette = o.palette; proj.music.genre = o.music; proj.music.on = o.music !== 'none'; proj.captions.style = o.capStyle; proj.captions.pos = o.capPos; proj.voice.engine = o.voice;
   P = proj; const v = P.tracks.video;
@@ -1914,7 +1916,7 @@ Return ONLY a JSON array, one object per scene, in order.
   const xpS = v.filter(c => c.style === 'explainer'); if (xpS.length) { planExplainer(xpS); xpLoadWorld(); }
   const stockScenes = v.filter(c => c.style === 'stockimg' || c.style === 'stockvid' || (c.style === 'explainer' && c.xk === 'photo')); if (stockScenes.length && /^https?:/.test(location.protocol)) { setModal('Finding footage…', `Searching free stock libraries for ${stockScenes.length} scene${stockScenes.length > 1 ? 's' : ''}.`, .5); try { const n = await fetchStockForProject(stockScenes, p => setModal(null, `Finding footage… ${Math.round(p * 100)}%`, .5 + p * .3)); if (!n) toast('No stock footage found (add free stock keys on the server). Using drawn scenes instead.', 'err'); } catch (_) {} }
   try { await Promise.all([preloadFluent(v.flatMap(c => c.props || []), 5000), preloadKits(v, 12000)]); } catch (_) {}
-  retimeAttached(); HIST.u = []; saveLocal(); closeModal(); return true;
+  retimeAttached(); HIST.u = []; saveLocal(); closeModal(); usageRecord(projDur()); return true;
 }
 async function prepareNeuralVoice() {
   try {
@@ -3512,6 +3514,11 @@ function applyScenePlan(c, s, sh) { if (!s) return; c.queries = s.queries || [];
   if (c.x && c.x.head) c.kw = c.x.head.split(/\s+/).slice(0, 2).join(' ');
   if (c.a && c.a.set && typeof WORLD_ENVS !== 'undefined') { const map = { office: 'office', classroom: 'classroom', kitchen: 'kitchen', cafe: 'kitchen', city: 'street', street: 'street', market: 'street', road: 'street', park: 'park', forest: 'forest', jungle: 'forest', beach: 'beach', underwater: 'beach', desert: 'desert', mountains: 'mountain', snowtown: 'mountain', space: 'space', lab: 'lab', hospital: 'lab', stage: 'stage', talkshow: 'stage', studio: 'stage', podcast: 'stage', home: 'home', bedroom: 'home', suburb: 'home', village: 'park', farm: 'park' }; if (map[c.a.set]) c.set = map[c.a.set]; } }
 
+/* ---------- brief 8.5 / 11: daily minutes, checked on the server by device + IP ---------- */
+function deviceId() { try { let d = localStorage.getItem('cut_dev'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem('cut_dev', d); } return d; } catch (_) { return 'nodev'; } }
+async function usageLeft() { if (!/^https?:/.test(location.protocol)) return null; try { const r = await fetch(`/api/usage?device=${encodeURIComponent(deviceId())}`); if (!r.ok) return null; return await r.json(); } catch (_) { return null; } }
+function usageRecord(seconds) { if (!/^https?:/.test(location.protocol) || !seconds) return; fetch('/api/usage', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ device: deviceId(), seconds: Math.round(seconds), record: true }) }).catch(() => {}); }
+
 /* ============ STOCK FOOTAGE CLIENT (brief section 4 + camera presets of section 5) ============
    search through our server, rank by tags, vision-check the top picks, never repeat a clip, never leave a scene black */
 const STK_WEAK = new Set('people person man woman men women hands hand close closeup view background young happy working'.split(' '));
@@ -3769,6 +3776,44 @@ function renderExplain(ctx, W, H, sc, t, tm, pal) { const T = xpTheme(); if (!sc
   (XP[sc.xk] || XP.icon)(ctx, W, Hc, sc, T, tm); xpEffect(ctx, W, Hc, sc, T, tm); }
 /* "New layout": cycle through the scene's alternatives */
 function xpNextLayout(c) { if (!c.xalts || c.xalts.length < 2) return false; const i = c.xalts.indexOf(c.xk); c.xk = c.xalts[(i + 1) % c.xalts.length]; return true; }
+
+/* ============ IN-BROWSER MP4 EXPORT (brief section 10) ============
+   frame-accurate: every frame is drawn by the same compositor as the preview, encoded with WebCodecs through the
+   open-source mediabunny muxer (avc -> vp9 -> av1), audio mixed offline (voice + music + sfx + clips) to AAC/Opus. */
+const MB_URL = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.5/dist/bundles/mediabunny.min.mjs';
+let _mb = null; async function mediabunny() { if (!_mb) _mb = import(MB_URL); return _mb; }
+/* mix the whole soundtrack offline, fast and exact */
+async function renderAudioOffline(dur, sr = 48000) { const off = new OfflineAudioContext(2, Math.ceil((dur + .2) * sr), sr);
+  const saved = { ctx: AU.ctx, master: AU.master, musicBus: AU.musicBus, voiceBus: AU.voiceBus, sfxBus: AU.sfxBus, nb: AU.nb }; const savedCtxFn = audioCtx; const savedSrcs = PLAY.srcs; const savedMusic = P.music.on;
+  try { const master = off.createDynamicsCompressor(); master.threshold.value = -10; master.ratio.value = 3; master.connect(off.destination);
+    const mk = v => { const g = off.createGain(); g.gain.value = v; g.connect(master); return g; }; AU.ctx = off; AU.master = master; AU.voiceBus = mk(1); AU.sfxBus = mk(.8); AU.musicBus = mk(1); AU.nb = null; audioCtx = () => off; PLAY.srcs = [];
+    P.music.on = false; startAudio(0); P.music.on = savedMusic;
+    // music scheduled for the whole length up front (the live player uses a timer, which an offline context never fires)
+    if (P.music.on && P.music.genre && typeof MusicPlayer !== 'undefined') { const mp = new MusicPlayer(P.music.genre, P.music.vol ?? .35); mp.out = off.createGain(); mp.out.gain.value = mp.vol; mp.out.connect(AU.musicBus); mp.beat = 60 / mp.g.bpm; for (let st = 0, t = 0; t < dur; st++, t = st * mp.beat / 2) mp.sched(st, t);
+      // ducking under the voice
+      if (P.music.duck !== false) { const segs = P.vo && P.vo.segs ? P.vo.segs : P.tracks.video.filter(c => c.text && c.kind !== 'media').map(c => [c.start, c.start + c.dur]); const g = AU.musicBus.gain; g.setValueAtTime(1, 0); segs.forEach(([a, b]) => { g.setTargetAtTime(.35, Math.max(0, a - .1), .08); g.setTargetAtTime(1, b + .1, .25); }); }
+      if (P.music.fadeOut !== false) AU.musicBus.gain.setTargetAtTime(0, Math.max(0, dur - 1.2), .4); }
+    P.tracks.video.forEach(c => { if (c.sfxIn && c.start > 0) playSfx(c.sfxIn, c.start, .45); }); P.tracks.audio.forEach(a => { if (a.kind === 'sfx') playSfx(a.sfx, a.start, a.vol ?? .8); });
+    const buf = await off.startRendering(); return buf;
+  } finally { Object.assign(AU, saved); audioCtx = savedCtxFn; PLAY.srcs = savedSrcs; P.music.on = savedMusic; } }
+/* wait until every video element that the frame needs has finished seeking */
+async function settleMedia(t) { syncMedia(t, false); const els = Object.values(MEDIA).filter(m => m.type === 'video' && m.el && m.el.seeking).map(m => m.el); if (!els.length) return;
+  await Promise.race([Promise.all(els.map(el => new Promise(r => el.addEventListener('seeked', r, { once: true })))), new Promise(r => setTimeout(r, 1500))]); }
+async function exportMP4(res = 720, onProg, signal) {
+  if (!window.VideoEncoder || !window.OfflineAudioContext) throw new Error('nocodecs');
+  const mb = await mediabunny(); try { await Promise.all([preloadFluent(P.tracks.video.flatMap(c => c.props || []), 6000), preloadKits(P.tracks.video, 15000)]); } catch (_) {}
+  const [bw, bh] = ASPECTS[P.aspect]; let r = res; let W, H; const size = rr => { const sc = rr / Math.min(bw, bh); return [Math.round(bw * sc / 2) * 2, Math.round(bh * sc / 2) * 2]; }; [W, H] = size(r);
+  const rate = r >= 2160 ? 30e6 : r >= 1080 ? 8e6 : 4e6; let codec = null; for (const c of ['avc', 'vp9', 'av1']) { if (await mb.canEncodeVideo(c, { width: W, height: H, bitrate: rate })) { codec = c; break; } }
+  if (!codec && r > 1080) { r = 1080; [W, H] = size(r); toast('4K encoding is not available on this device, exporting 1080p', 'err'); for (const c of ['avc', 'vp9', 'av1']) if (await mb.canEncodeVideo(c, { width: W, height: H, bitrate: 8e6 })) { codec = c; break; } }
+  if (!codec) throw new Error('nocodecs'); const acodec = (await mb.canEncodeAudio('aac', { numberOfChannels: 2, sampleRate: 48000, bitrate: 160e3 })) ? 'aac' : 'opus';
+  const dur = projDur(); onProg && onProg(0, 'Mixing sound…'); const audio = await renderAudioOffline(dur);
+  const cv = makeCanvas(W, H), ctx = cv.getContext('2d'); const fmt = codec === 'avc' || acodec === 'aac' ? new mb.Mp4OutputFormat({ fastStart: 'in-memory' }) : new mb.WebMOutputFormat();
+  const out = new mb.Output({ format: fmt, target: new mb.BufferTarget() }); const vs = new mb.CanvasSource(cv, { codec, bitrate: r >= 2160 ? 30e6 : r >= 1080 ? 8e6 : 4e6, keyFrameInterval: 2 }); out.addVideoTrack(vs, { frameRate: 30 });
+  const as = new mb.AudioBufferSource({ codec: acodec, bitrate: 160e3 }); out.addAudioTrack(as); await out.start();
+  const fps = 30, n = Math.ceil(dur * fps); const eng = P.voice.engine; const wasOn = PLAY.on; if (wasOn) pause();
+  try { for (let i = 0; i < n; i++) { if (signal && signal.aborted) { await out.cancel(); throw new Error('cancelled'); } const t = Math.min(i / fps, dur - .001); await settleMedia(t); composeFrame(ctx, W, H, t); await vs.add(i / fps, 1 / fps); if (i % 10 === 0) { onProg && onProg(i / n * .95); await new Promise(r2 => setTimeout(r2, 0)); } }
+    await as.add(audio); await out.finalize(); } finally { P.voice.engine = eng; Object.values(MEDIA).forEach(m => { if (m.type === 'video' && m.el && !m.el.paused) m.el.pause(); }); }
+  onProg && onProg(1); const ext = fmt instanceof mb.Mp4OutputFormat ? 'mp4' : 'webm'; return { blob: new Blob([out.target.buffer], { type: ext === 'mp4' ? 'video/mp4' : 'video/webm' }), ext, codec, res: r }; }
 
 /* ============ UI: router, modal, home, create ============ */
 function setModal(title, text, frac, cancel) { const m = $('#modal'); m.classList.add('on'); if (title != null) $('#mTitle').textContent = title; if (text != null) $('#mText').textContent = text; if (frac != null) $('#mBar').style.width = Math.round(clamp(frac) * 100) + '%'; $('#mOk').hidden = true; $('#mCancel').hidden = !cancel; $('#mCancel').onclick = cancel || null; }
@@ -4058,12 +4103,17 @@ async function recordVO() {
 /* ---------- export ---------- */
 async function doExport() {
   if (!P.tracks.video.length) return toast('Nothing to export yet', 'err'); if (PLAY.on) pause();
-  const res = P.aspect === '16:9' ? 720 : 720; const ac = new AbortController(); let blob = null;
-  const liveVoice = ['browser', 'claude'].includes(P.voice.engine) && !P.tracks.audio.some(a => a.kind === 'vo');
-  setModal('Exporting video…', (liveVoice ? 'Note: browser/Claude voices can\'t be recorded into files — use "Record neural voice" or import a voiceover to include narration. ' : '') + 'Rendering in real time; keep this tab visible.', 0, () => { ac.abort(); closeModal(); });
-  try { blob = await exportVideo(res, p => setModal(null, null, p, () => { ac.abort(); closeModal(); }), ac.signal); } catch (e) { closeModal(); return toast(String(e.message || e), 'err'); }
-  if (ac.signal.aborted) return; $('#mTitle').textContent = 'Your video is ready'; $('#mText').textContent = `${(blob.size / 1048576).toFixed(1)} MB WebM · ${fmtT(projDur())}. WebM uploads straight to YouTube.`; $('#mBar').style.width = '100%';
-  $('#mOk').hidden = false; $('#mCancel').hidden = false; $('#mCancel').textContent = 'Close'; $('#mCancel').onclick = () => { closeModal(); $('#mCancel').textContent = 'Cancel'; }; $('#mOk').onclick = () => saveFile(slug(P.name) + '.webm', blob);
+  const heavy = P.tracks.video.some(c => ['explainer', 'clay', 'city3d', 'lowpoly', 'iso', 'space', 'product', 'abstract', 'data3d'].includes(c.style)); const strong = (navigator.hardwareConcurrency || 4) >= 8 && (navigator.deviceMemory || 8) >= 8;
+  const res = +(($('#exRes') || {}).value || (strong && !heavy ? 1080 : 720)); const ac = new AbortController(); let out = null;
+  const liveVoice = ['browser', 'claude'].includes(P.voice.engine) && !P.tracks.audio.some(a => a.kind === 'vo') && !(P.vo && VOICEBUF.__vo);
+  const note = liveVoice ? 'Note: browser/Claude voices can\'t be recorded into files. Use "Record neural voice" or import a voiceover to include narration. ' : '';
+  setModal('Exporting video…', note + 'Encoding frame by frame on this device.', 0, () => { ac.abort(); closeModal(); });
+  try { out = await exportMP4(res, (p, msg) => setModal(null, msg || null, p, () => { ac.abort(); closeModal(); }), ac.signal); }
+  catch (e) { if (ac.signal.aborted) return; console.warn('WebCodecs export unavailable, recording in real time', e); setModal('Exporting video…', note + 'This browser cannot encode directly, so the video is recorded in real time. Keep this tab visible.', 0, () => { ac.abort(); closeModal(); });
+    try { const blob = await exportVideo(res, p => setModal(null, null, p, () => { ac.abort(); closeModal(); }), ac.signal); out = { blob, ext: 'webm', codec: 'vp9', res }; } catch (e2) { closeModal(); return toast(String(e2.message || e2), 'err'); } }
+  if (ac.signal.aborted || !out) return; const blob = out.blob; $('#mTitle').textContent = 'Your video is ready'; $('#mText').textContent = `${(blob.size / 1048576).toFixed(1)} MB ${out.ext.toUpperCase()} · ${out.res}p · ${fmtT(projDur())}.${P.credits && P.credits.length ? ' Stock credits are in the description file.' : ''}`; $('#mBar').style.width = '100%';
+  $('#mOk').hidden = false; $('#mCancel').hidden = false; $('#mCancel').textContent = 'Close'; $('#mCancel').onclick = () => { closeModal(); $('#mCancel').textContent = 'Cancel'; };
+  $('#mOk').onclick = () => { saveFile(slug(P.name) + '.' + out.ext, blob); if (P.credits && P.credits.length) { const txt = 'Footage credits\n' + P.credits.map(c => `${c.name} (${c.site}${c.license ? ', ' + c.license : ''}): ${c.link || c.url}`).join('\n'); saveFile(slug(P.name) + '-credits.txt', new Blob([txt], { type: 'text/plain' })); } };
 }
 const slug = s => String(s || 'video').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'video';
 function allCaptionSegs() { const out = []; P.tracks.video.forEach(c => { if (!c.words) return; chunkWords(c.words, 7).forEach(ch => out.push({ s: c.start + ch[0].s, e: c.start + ch[ch.length - 1].e, text: ch.map(w => w.w).join(' ') })); }); return out; }

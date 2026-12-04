@@ -42,6 +42,8 @@ async function buildFromScript(o) {
   if (!String(o.script || '').trim()) { toast('Write or paste a script first', 'err'); return false; }
   setModal('Planning scenes…', 'Splitting the script into timed scenes and deciding what every scene must show.', .05);
   const pv = await planVideo(o.script, o.style, o.direction || '', p => setModal(null, `Planning visuals… ${Math.round(p * 100)}%`, .05 + p * .1)); const parts = pv.scenes.map(s => s.text); if (!parts.length) { closeModal(); toast('Write or paste a script first', 'err'); return false; }
+  const quota = await usageLeft(); if (quota && quota.left != null) { if (quota.left < 5) { closeModal(); toast(`You've used today's ${Math.round(quota.limit / 60)} free minutes. Come back tomorrow.`, 'err'); return false; }
+    const total = pv.scenes.length ? pv.scenes[pv.scenes.length - 1].end : 0; if (total > quota.left) { let keep = pv.scenes.findIndex(sh => sh.end > quota.left); keep = Math.max(1, keep); pv.scenes.splice(keep); pv.plan.scenes.splice(keep); parts.splice(keep); toast(`Trimmed to ${fmtT(quota.left)} to fit your free minutes left today.`, 'err'); } }
   const proj = newProject(o.name || punchTitle(parts[0], 5).toLowerCase().replace(/^\w/, m => m.toUpperCase()) || 'New video');
   proj.aspect = o.aspect; proj.palette = o.palette; proj.music.genre = o.music; proj.music.on = o.music !== 'none'; proj.captions.style = o.capStyle; proj.captions.pos = o.capPos; proj.voice.engine = o.voice;
   P = proj; const v = P.tracks.video;
@@ -78,7 +80,7 @@ Return ONLY a JSON array, one object per scene, in order.
   const xpS = v.filter(c => c.style === 'explainer'); if (xpS.length) { planExplainer(xpS); xpLoadWorld(); }
   const stockScenes = v.filter(c => c.style === 'stockimg' || c.style === 'stockvid' || (c.style === 'explainer' && c.xk === 'photo')); if (stockScenes.length && /^https?:/.test(location.protocol)) { setModal('Finding footage…', `Searching free stock libraries for ${stockScenes.length} scene${stockScenes.length > 1 ? 's' : ''}.`, .5); try { const n = await fetchStockForProject(stockScenes, p => setModal(null, `Finding footage… ${Math.round(p * 100)}%`, .5 + p * .3)); if (!n) toast('No stock footage found (add free stock keys on the server). Using drawn scenes instead.', 'err'); } catch (_) {} }
   try { await Promise.all([preloadFluent(v.flatMap(c => c.props || []), 5000), preloadKits(v, 12000)]); } catch (_) {}
-  retimeAttached(); HIST.u = []; saveLocal(); closeModal(); return true;
+  retimeAttached(); HIST.u = []; saveLocal(); closeModal(); usageRecord(projDur()); return true;
 }
 async function prepareNeuralVoice() {
   try {

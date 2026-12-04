@@ -23,3 +23,8 @@ test('endpoint: 429 rests the provider and falls through; all busy -> 429 busy',
 import { cleanConcepts } from '../worker/thumb.js';
 test('thumbnail concepts: unknown layouts default, no MUST WATCH, deduped', () => { const c = cleanConcepts({ concepts: [{ hook: 'MUST WATCH NOW', layout: 'x' }, { hook: '900 Million Shop', hi: 9, layout: 'hologram', palette: 'neon', scene: 99 }, { hook: '900 million shop' }, { hook: 'Why Coffee Won', layout: 'versus' }] }, 5);
   assert.strictEqual(c.length, 2); assert.strictEqual(c[0].layout, 'left'); assert.strictEqual(c[0].hi, 2); assert.strictEqual(c[0].scene, 4); assert.strictEqual(c[1].layout, 'versus'); });
+import { handleUsage } from '../worker/usage.js';
+test('usage: daily seconds per device + IP, refuses past the limit', async () => { const store = new Map(); const env = { FREE_SECONDS_PER_DAY: '100', CACHE: { get: async k => store.get(k) ?? null, put: async (k, v) => store.set(k, v) } };
+  const req = body => new Request('https://x/api/usage', { method: 'POST', headers: { 'cf-connecting-ip': '1.2.3.4' }, body: JSON.stringify(body) });
+  let r = await (await handleUsage(req({ device: 'd1' }), env)).json(); assert.strictEqual(r.left, 100); r = await (await handleUsage(req({ device: 'd1', seconds: 80, record: true }), env)).json(); assert.strictEqual(r.left, 20);
+  r = await (await handleUsage(req({ device: 'other-device' }), env)).json(); assert.strictEqual(r.left, 20, 'same IP shares the limit'); r = await (await handleUsage(req({ device: 'd1', seconds: 30, record: true }), env)).json(); assert.strictEqual(r.left, 0); r = await (await handleUsage(req({ device: 'd1' }), env)).json(); assert.strictEqual(r.ok, false); });

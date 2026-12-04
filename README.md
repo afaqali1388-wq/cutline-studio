@@ -59,3 +59,10 @@ Workers AI is not bound on purpose (on a paid Workers plan it bills past the fre
 Stock styles search free libraries through the Worker (keys never reach the browser) and play the media through `/api/media` so the canvas can export it.
 Keyless libraries work out of the box: Wikimedia Commons, Openverse (photos), NASA (space lines only). Add free keys for the big libraries: `PIXABAY_KEY`, `PEXELS_KEY`, `UNSPLASH_KEY` (credit is stored per scene and the Unsplash download ping is sent automatically), `COVERR_KEY`.
 The vision check uses `GEMINI_API_KEY` (+ `_2`..), then `GROQ_API_KEY`; without them the tag ranking decides.
+
+## Explainer, thumbnails, export and limits
+
+- **Explainer motion graphics** style: every line is analysed on the device (numbers, years, %, places, lists, comparisons, cause and effect, questions...) and drawn as one of ~30 layouts (counter, donut, bars, line, timeline, list, compare, flow, map, route, pictogram, pie, gauge, stats, cycle, funnel, pyramid, venn, presenter, stick figure, photo...). The editor's **New layout** button cycles through the other layouts that fit. Maps use world-atlas (ISC).
+- **Thumbnails**: `POST /api/thumbplan` returns 4 concepts (hook, layout, palette, scene, badge); "Generate again" never repeats a hook. Without AI the device writes hooks from the script. Optional `GEMINI_THUMB_MODEL`.
+- **Export**: MP4 encoded in the browser with WebCodecs + mediabunny (H.264, then VP9/AV1), sound mixed offline; falls back to real-time WebM recording when the browser cannot encode. A credits file is saved with stock footage.
+- **Daily limit**: `/api/usage` counts video seconds per device + IP. Set `FREE_SECONDS_PER_DAY` (default 1800 = 30 min). Scripts longer than what's left are trimmed with a notice. The AI endpoints are rate-limited per IP.
