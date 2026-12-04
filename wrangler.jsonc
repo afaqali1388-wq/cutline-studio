@@ -11,8 +11,8 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  // free KV: 24 h plan cache + daily provider counters
-  "kv_namespaces": [{ "binding": "CACHE", "id": "4afc17a4724d41da8a06c1098cfb4bd7" }],
+  // free KV "cutline-cache" (24 h plan cache + daily provider counters) is looked up or created
+  // by the deploy workflow and added here at deploy time; without it the planner still works, uncached.
   "vars": { "PLAN_HEDGE_MS": "8000" }
   // Workers AI is deliberately NOT bound: on a paid Workers plan it bills past the free amount.
   // To enable it later add  "ai": { "binding": "AI" }  and the secret/var AI_NEURONS_PER_DAY (capped at 9000 in code).

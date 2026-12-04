@@ -29,4 +29,11 @@ jobs:
           if [ -z "$ID" ]; then echo "::error::CLOUDFLARE_ACCOUNT_ID secret does not contain a 32-character Cloudflare Account ID"; exit 1; fi
           export CLOUDFLARE_ACCOUNT_ID="$ID"
           export CLOUDFLARE_API_TOKEN="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]')"
+          # find or create the free KV namespace for the plan cache; deploy without it if the token cannot manage KV
+          KV=$(npx --yes wrangler@4 kv namespace list 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{const a=JSON.parse(s);const n=a.find(x=>x.title==='cutline-cache');process.stdout.write(n?n.id:'')}catch(e){}})" || true)
+          if [ -z "$KV" ]; then KV=$(npx --yes wrangler@4 kv namespace create cutline-cache 2>&1 | grep -oE '[0-9a-f]{32}' | head -n1 || true); fi
+          if [ -n "$KV" ]; then
+            node -e "const fs=require('fs');let s=fs.readFileSync('wrangler.jsonc','utf8');s=s.replace(/\"vars\"/, '\"kv_namespaces\": [{ \"binding\": \"CACHE\", \"id\": \"'+process.argv[1]+'\" }],\n  \"vars\"');fs.writeFileSync('wrangler.jsonc',s)" "$KV"
+            echo "KV cache bound: $KV"
+          else echo "::warning::Could not find or create the KV namespace (token needs Workers KV Storage: Edit). Deploying without the plan cache."; fi
           npx --yes wrangler@4 deploy
