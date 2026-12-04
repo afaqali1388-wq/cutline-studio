@@ -41,7 +41,7 @@ function wizEl() { if ($('#v-make')) return $('#v-make'); const sec = document.c
       <div class="wz-stage"><canvas id="wzPrev" width="640" height="360"></canvas><div class="wz-orb"><i></i><i></i><i></i></div><div class="wz-pct" id="wzPct">0%</div></div>
       <h2 class="wz-h2" id="wzTitle">Reading your script…</h2><p class="mut" id="wzMsg">This takes about a minute. You can watch your scenes appear.</p>
       <div class="wz-meter"><i id="wzBar"></i></div>
-      <ul class="wz-list" id="wzList">${[['read', 'Reading the script'], ['plan', 'Planning every scene'], ['visual', 'Creating the visuals'], ['voice', 'Recording the voiceover'], ['music', 'Adding music and captions'], ['open', 'Opening the editor']].map(([k, n]) => `<li data-k="${k}"><b></b>${n}</li>`).join('')}</ul>
+      <ul class="wz-list" id="wzList">${[['read', 'Reading the script'], ['plan', 'Planning every scene'], ['voice', 'Recording the voiceover'], ['visual', 'Creating the visuals'], ['music', 'Adding music and captions'], ['open', 'Opening the editor']].map(([k, n]) => `<li data-k="${k}"><b></b>${n}</li>`).join('')}</ul>
     </div>
   </div>`;
   const anchor = $('#v-create'); anchor.parentNode.insertBefore(sec, anchor); return sec; }
@@ -59,11 +59,11 @@ function wizDraw(b, t) { const cv = $('canvas', b); const x = cv.getContext('2d'
 function wizAnim(b) { b._anim = true; const t0 = performance.now(); const loop = () => { if (!b._anim || VIEW !== 'make') return; wizDraw(b, ((performance.now() - t0) / 1000) % 4); requestAnimationFrame(loop); }; loop(); }
 function wizSummary() { const c = WIZ_CATS.find(x => x.id === WIZ.cat); const v = $('#wzVoice').value; $('#wzSum').textContent = `${c.name} · ${WIZ.aspect} · ${v.startsWith('neural') ? 'studio voiceover' : v === 'browser' ? 'browser voice' : 'no voice'} · ${$('#wzMusic').value === 'none' ? 'no music' : 'music'}`; }
 /* ---------- generating screen: listens to the pipeline's progress messages ---------- */
-const WIZ_STAGES = ['read', 'plan', 'visual', 'voice', 'music', 'open'];
+const WIZ_STAGES = ['read', 'plan', 'voice', 'visual', 'music', 'open'];
 function wizStage(k, title, msg, frac) { const i = WIZ_STAGES.indexOf(k); if (i >= 0) $$('#wzList li').forEach((li, j) => { li.classList.toggle('done', j < i); li.classList.toggle('on', j === i); }); if (title) $('#wzTitle').textContent = title; if (msg) $('#wzMsg').textContent = msg;
   if (frac != null) { const p = Math.round(clamp(frac) * 100); $('#wzBar').style.width = p + '%'; $('#wzPct').textContent = p + '%'; } }
 function wizHook(title, text, frac) { const t = String(title || '') + ' ' + String(text || ''); let k = null;
-  if (/Planning|Building/i.test(t)) k = 'plan'; else if (/footage|picture|Painting|visual|Drawing/i.test(t)) k = 'visual'; else if (/voice|Recording|Sentence/i.test(t)) k = 'voice'; else if (/music|caption/i.test(t)) k = 'music';
+  if (/studio voice|Recording|Sentence|Downloading/i.test(t)) k = 'voice'; else if (/footage|picture|Painting|Drawing/i.test(t)) k = 'visual'; else if (/Planning|Building/i.test(t)) k = 'plan'; else if (/music|caption/i.test(t)) k = 'music';
   wizStage(k, title, text, frac != null ? Math.min(.97, frac) : null); }
 function wizPreviewLoop() { clearInterval(WIZ.prevTimer); let i = 0, t0 = performance.now(); const cv = $('#wzPrev'); const x = cv.getContext('2d');
   const tick = () => { if (!WIZ.active) return; const v = P.tracks.video; if (!v.length) { const g = x.createLinearGradient(0, 0, cv.width, cv.height); const k = (performance.now() - t0) / 1000; g.addColorStop(0, `hsl(${260 + Math.sin(k) * 20},70%,22%)`); g.addColorStop(1, `hsl(${320 + Math.cos(k) * 20},70%,18%)`); x.fillStyle = g; x.fillRect(0, 0, cv.width, cv.height); requestAnimationFrame(tick); return; }
