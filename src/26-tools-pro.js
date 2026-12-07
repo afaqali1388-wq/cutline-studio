@@ -55,7 +55,7 @@ function toolsPro() {
   const prev = () => { const cv = $('#bkPrev'), x = cv.getContext('2d'); const sc = { id: 'bk', kind: 'scene', style: 'flat', text: 'Welcome back to the channel', icons: ['play', 'star'], props: ['🎬'], seed: 3, dur: 4, words: timeWords('Welcome back to the channel', 4), palette: BRAND.c1 ? 'Brand' : null }; let T = 0; const loop = () => { if (VIEW !== 'tools') return; T = (T + 1 / 30) % 4; try { renderClip(x, 640, 360, sc, T, null); drawBrand(x, 640, 360, T); } catch (e) { } setTimeout(loop, 33); }; loop(); };
   bk(); ['bkOn', 'bkName', 'bkC1', 'bkC2', 'bkC3', 'bkOp', 'bkWm', 'bkIntro'].forEach(id => $('#' + id).addEventListener('input', () => { BRAND.on = $('#bkOn').checked; BRAND.name = $('#bkName').value.trim(); BRAND.c1 = $('#bkC1').value; BRAND.c2 = $('#bkC2').value; BRAND.c3 = $('#bkC3').value; BRAND.op = +$('#bkOp').value; BRAND.wm = $('#bkWm').checked; BRAND.intro = $('#bkIntro').checked; saveBrand(); if (BRAND.on && BRAND.c1 && !$('#palSel').querySelector('option[value=Brand]')) $('#palSel').insertAdjacentHTML('afterbegin', '<option value="Brand">Brand</option>'); }));
   $('#bkLogoBtn').onclick = () => $('#bkLogo').click(); $('#bkLogo').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { BRAND.logo = r.result; BRAND.logoImg = new Image(); BRAND.logoImg.src = r.result; saveBrand(); }; r.readAsDataURL(f); };
-  if (BRAND.logo) { BRAND.logoImg = new Image(); BRAND.logoImg.src = BRAND.logo; } prev();
+  if (BRAND.logo) { BRAND.logoImg = new Image(); BRAND.logoImg.src = BRAND.logo; } if (BRAND.mark) { BRAND.markImg = new Image(); BRAND.markImg.src = BRAND.mark; } prev();
 }
 /* YouTube-style feed preview + squint test for thumbnails */
 function feedPreview() {
