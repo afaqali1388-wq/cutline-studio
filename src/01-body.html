@@ -3,11 +3,19 @@
   <a class="logo" href="#home"><span class="tally"></span><span class="t">Cutline Studio</span></a>
   <nav class="nav" id="nav">
     <a href="#home" data-v="home">Home</a>
-    <a href="#create" data-v="create">Script to video</a><a href="#templates" data-v="templates">Templates</a><a href="#visualizer" data-v="visualizer">Visualizer</a><a href="#logo" data-v="logo">Logo maker</a>
-    <a href="#autoedit" data-v="autoedit">Auto editor</a>
+    <div class="nav-g"><button type="button" aria-haspopup="true">Create <i>▾</i></button><div class="nav-m">
+      <a href="#make" data-v="make"><i>✦</i><b>Script to video</b><small>Paste a script, get a finished video</small></a>
+      <a href="#templates" data-v="templates"><i>❖</i><b>Templates</b><small>89 animated templates and packs</small></a>
+      <a href="#visualizer" data-v="visualizer"><i>♫</i><b>Music visualizer</b><small>Beat-reactive videos from any track</small></a>
+      <a href="#autoedit" data-v="autoedit"><i>✂</i><b>Auto editor</b><small>Cut silences and retakes from talking videos</small></a>
+      <a href="#create" data-v="create"><i>⚙</i><b>Advanced generator</b><small>Every setting for script to video</small></a></div></div>
+    <div class="nav-g"><button type="button" aria-haspopup="true">Brand <i>▾</i></button><div class="nav-m">
+      <a href="#logo" data-v="logo"><i>◆</i><b>Logo maker</b><small>Logos with icons, fonts, PNG and SVG</small></a>
+      <a href="#mockup" data-v="mockup"><i>▣</i><b>3D mockups</b><small>Your design on phones, mugs, posters</small></a>
+      <a href="#brand" data-v="brand"><i>●</i><b>Brand kit</b><small>Logo, colours and fonts, applied everywhere</small></a>
+      <a href="#thumbs" data-v="thumbs"><i>▤</i><b>Thumbnails</b><small>Click-worthy YouTube thumbnails</small></a></div></div>
     <a href="#editor" data-v="editor">Editor</a>
     <a href="#library" data-v="library">Assets</a>
-    <a href="#thumbs" data-v="thumbs">Thumbnails</a>
     <a href="#tools" data-v="tools">Creator tools</a>
   </nav>
   <button class="ai" id="aiBadge" hidden type="button">○ Connect AI</button>
@@ -44,6 +52,16 @@
       <div class="step"><span class="num">01</span><h3>Paste or generate a script</h3><p>Write it yourself, or type a topic and let AI draft a hook-first script.</p><div class="typer"><span id="typer"></span><i class="caret"></i></div></div>
       <div class="step"><span class="num">02</span><h3>AI directs every scene</h3><p>Props, sets, moods, camera cuts and on-screen words are chosen per line, in the style you pick or mixed for retention.</p><canvas id="stepCv" width="640" height="360"></canvas></div>
       <div class="step"><span class="num">03</span><h3>Polish and export</h3><p>Trim on the timeline, fix pacing in one click, design the thumbnail, export video and captions.</p><div class="exp"><div class="exp-file"><b>my-video.webm</b><span>1080p · captions.srt · thumbnail.png</span></div><div class="exp-bar"><i></i></div></div></div>
+    </div>
+  </div>
+  <div class="band rv">
+    <h2 class="h2">The full creative studio, free in your browser</h2>
+    <div class="hs-grid" id="hsGrid">
+      <a class="hs hs-big" href="#templates"><canvas data-hs="tpl" width="760" height="428"></canvas><div><b>89 animated templates</b><p>Logo reveals, promos, slideshows, YouTube kits and multi-scene packs. Edit every word, colour, font and photo.</p></div></a>
+      <a class="hs" href="#visualizer"><canvas data-hs="viz" width="480" height="270"></canvas><div><b>Music visualizer</b><p>12 designs that dance to your track's real beats.</p></div></a>
+      <a class="hs" href="#logo"><canvas data-hs="logo" width="480" height="270"></canvas><div><b>Logo maker</b><p>Icons, 31 typefaces, PNG and SVG.</p></div></a>
+      <a class="hs" href="#mockup"><canvas data-hs="mock" width="480" height="270"></canvas><div><b>3D mockups</b><p>Your design on a phone, laptop, mug or billboard.</p></div></a>
+      <a class="hs" href="#brand"><canvas data-hs="brand" width="480" height="270"></canvas><div><b>Brand kit</b><p>Set your logo and colours once, use them everywhere.</p></div></a>
     </div>
   </div>
   <div class="band rv">

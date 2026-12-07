@@ -91,6 +91,8 @@ function wizInit() { const sec = wizEl(); if (sec.dataset.init) return; sec.data
   $('#wzScript').addEventListener('input', wizStats); $('#wzSamples').innerHTML = UX_SAMPLES.map((x, i) => `<button class="btn sm" data-i="${i}">${esc(x.t)}</button>`).join(''); $('#wzSamples').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('#wzScript').value = UX_SAMPLES[+b.dataset.i].s; wizStats(); };
   $('#wzNext1').onclick = () => wizStep(2); $('#wzBack2').onclick = () => wizStep(1); $('#wzWrite').onclick = wizWrite; $('#wzGen').onclick = wizGenerate;
   $('#wzAsp').onclick = e => { const b = e.target.closest('button'); if (!b) return; WIZ.aspect = b.dataset.v; $$('#wzAsp button').forEach(x => x.classList.toggle('on', x === b)); wizSummary(); }; ['wzVoice', 'wzMusic', 'wzCap'].forEach(id => $('#' + id).onchange = wizSummary);
-  $$('a[href="#create"]').forEach(a => { if (!a.classList.contains('wz-adv')) a.setAttribute('href', '#make'); }); const nav = $('a[data-v="create"]'); if (nav) { nav.setAttribute('href', '#make'); nav.dataset.v = 'make'; }
+  $$('a[href="#create"]').forEach(a => { if (!a.classList.contains('wz-adv') && !a.closest('.nav')) a.setAttribute('href', '#make'); });
   const advNav = document.createElement('a'); }
 onReady(() => { wizInit(); if (location.hash === '#make') route(); });
+/* touch: tap a nav group to open it */
+onReady(() => { $$('.nav-g > button').forEach(b => b.onclick = e => { const g = b.parentElement; const was = g.classList.contains('open'); $$('.nav-g').forEach(x => x.classList.remove('open')); if (!was) g.classList.add('open'); e.stopPropagation(); }); document.addEventListener('click', () => $$('.nav-g').forEach(x => x.classList.remove('open'))); window.addEventListener('hashchange', () => $$('.nav-g').forEach(x => x.classList.remove('open'))); });
