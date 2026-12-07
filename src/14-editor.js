@@ -12,7 +12,7 @@ function edFrame(t) {
 }
 /* ---------- timeline ---------- */
 const X0 = 80;
-function sceneLabel(c) { if (c.style === 'tpl') return 'Template · ' + esc(String((c.tdata && (c.tdata.t1 || c.tdata.t3 || c.tdata.num)) || (TPL_BY_ID[c.tpl] || {}).name || '').slice(0, 40)); return esc(STYLE_BY_ID[c.style]?.name.split(' ')[0] || '') + ' · ' + esc((c.text || '').slice(0, 40)); }
+function sceneLabel(c) { if (c.style === 'viz') return 'Visualizer · ' + esc(String((c.vz && c.vz.title) || '').slice(0, 40)); if (c.style === 'tpl') return 'Template · ' + esc(String((c.tdata && (c.tdata.t1 || c.tdata.t3 || c.tdata.num)) || (TPL_BY_ID[c.tpl] || {}).name || '').slice(0, 40)); return esc(STYLE_BY_ID[c.style]?.name.split(' ')[0] || '') + ' · ' + esc((c.text || '').slice(0, 40)); }
 function renderTimeline() {
   const dur = projDur() + 8, z = ED.zoom, w = X0 + dur * z; const tin = $('#tlIn'); tin.style.width = w + 'px';
   const step = z > 120 ? 1 : z > 50 ? 2 : z > 25 ? 5 : 10; let ruler = ''; for (let s = 0; s <= dur; s += step) ruler += `<i style="left:${X0 + s * z}px"></i><span style="left:${X0 + s * z}px">${fmtTS(s)}</span>`;

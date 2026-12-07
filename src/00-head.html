@@ -346,5 +346,22 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgb
 .ts-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ts-slot{aspect-ratio:1;border-radius:12px;border:1.5px dashed var(--ln2);display:grid;place-items:center;text-align:center;color:var(--mut);font:600 12px Inter;cursor:pointer;overflow:hidden}.ts-slot:hover{border-color:var(--ac);color:var(--ink)}.ts-slot img{width:100%;height:100%;object-fit:cover}.ts-logo img{object-fit:contain;padding:8px}
 .ts-go{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-top:1px solid var(--ln)}
 @media(max-width:980px){.tl-hero{grid-template-columns:1fr}.tl-body{grid-template-columns:1fr}.tl-cats{position:static;flex-direction:row;overflow-x:auto}.tl-cats button{white-space:nowrap}.tl-cats button span{display:none}.ts{padding:8px}.ts-in{grid-template-columns:1fr;overflow:auto}.ts-stage{min-height:260px}.ts-stage canvas{height:auto!important;width:100%!important}}
+/* ===== music visualizer ===== */
+.vz{max-width:1400px;margin:0 auto;padding:10px 4px 60px}
+.vz-head{padding:24px 28px;border-radius:24px;margin-bottom:18px;background:radial-gradient(100% 160% at 100% 0%,rgba(236,72,153,.22),transparent 55%),radial-gradient(80% 140% at 0% 100%,rgba(var(--ac-rgb),.2),transparent 60%),var(--p1);border:1px solid var(--ln)}
+.vz-head h1{font-size:clamp(32px,4.4vw,56px);margin:8px 0;line-height:1}.vz-head h1 em{font-style:normal;background:linear-gradient(90deg,var(--g3),var(--g1));-webkit-background-clip:text;background-clip:text;color:transparent}.vz-head p{color:var(--mut);max-width:62ch;margin:0}
+.vz-main{display:grid;grid-template-columns:1fr 380px;gap:18px}
+.vz-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+.vz-drop{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;border:1.5px dashed var(--ln2);cursor:pointer;transition:.2s;background:rgba(255,255,255,.02)}
+.vz-drop::before{content:"♫";width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;font-size:20px;flex:none}
+.vz-drop b{font-size:15px}.vz-drop span{color:var(--mut);font-size:13px;margin-left:auto}.vz-drop:hover,.vz-drop.over{border-color:var(--ac);background:rgba(var(--ac-rgb),.08)}
+.vz-stage{position:relative;display:grid;place-items:center;border-radius:18px;background:#08080a;border:1px solid var(--ln);min-height:320px;overflow:hidden}
+.vz-stage canvas{max-width:100%;display:block}.vz-stage[data-asp="9:16"] canvas{height:min(70vh,640px);width:auto}.vz-stage[data-asp="1:1"] canvas{height:min(62vh,560px);width:auto}
+.vz-load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(8,8,10,.8);backdrop-filter:blur(6px);font-weight:700}
+.vz-load i{width:42px;height:42px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:var(--ac);animation:wzspin .8s linear infinite}
+.vz-styles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.vz-styles button{padding:5px;border-radius:12px;border:1px solid var(--ln);background:var(--p1);cursor:pointer;color:var(--mut);font:600 12px Inter;transition:.15s}
+.vz-styles canvas{width:100%;border-radius:8px;display:block;margin-bottom:4px}.vz-styles button:hover{color:var(--ink);transform:translateY(-2px)}.vz-styles button.on{border-color:var(--ac);color:var(--ink);box-shadow:0 0 0 2px rgba(var(--ac-rgb),.3)}
+.vz-right{max-height:calc(100vh - 110px);position:sticky;top:76px}
+@media(max-width:980px){.vz-main{grid-template-columns:1fr}.vz-styles{grid-template-columns:repeat(3,1fr)}.vz-right{position:static;max-height:none}}
 </style>
 </head>
