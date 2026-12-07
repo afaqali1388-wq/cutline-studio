@@ -60,7 +60,7 @@ label.f{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:1
 @keyframes blink{50%{opacity:.35}}
 .h1{font:800 clamp(38px,5.4vw,74px)/1.02 Syne,sans-serif;letter-spacing:-.025em;margin:18px 0 0}
 .rot{display:block;height:1.12em;line-height:1.12;background:linear-gradient(90deg,var(--g1),var(--g2) 55%,var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;white-space:nowrap}
-.rot.r-out{transform:translateY(-40%) rotateX(60deg);opacity:0}.rot.r-pre{transform:translateY(40%) rotateX(-60deg);opacity:0;transition:none}
+.rot.r-out{transform:translateY(-30%);opacity:0}.rot.r-pre{transform:translateY(30%);opacity:0;transition:none}
 .lead{font-size:18.5px;color:var(--mut);max-width:54ch;margin:20px 0 26px}
 .btn.big{min-height:52px;padding:0 22px;font-size:15.5px;border-radius:12px}
 .btn.pri{box-shadow:0 10px 30px -8px rgba(var(--ac-rgb),.65)}.btn.ghost{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.16)}
@@ -465,6 +465,8 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgb
 .lic-row b{display:block;font-size:15px}.lic-row span{font-size:13px;color:var(--mut)}.lic-row p{margin:0;font-size:13.5px;color:var(--mut)}.lic-row i{font-style:normal;font:700 12px Inter;padding:5px 10px;border-radius:999px;background:rgba(59,130,246,.12);color:#2563eb;white-space:nowrap}.lic-row i.orig{background:rgba(16,185,129,.14);color:#059669}
 .foot a{color:inherit}
 @media(max-width:800px){.lic-row{grid-template-columns:1fr}}
+.rot{background:none!important;-webkit-text-fill-color:currentColor!important;color:#7C5CFF!important}:root[data-theme=light] .rot{color:#6D4AFF!important}
+.rot{display:inline-block!important;width:100%;vertical-align:top;transition:none!important}
 </style>
 </head>
 <body>
@@ -2868,7 +2870,7 @@ function homeInit() {
   // rotating word
   const words = ['stickman cartoon', '3D animated', 'whiteboard', 'kinetic type', 'explainer', 'faceless Short']; let wi = 0; const rw = $('#rotWord');
   const fitRot = () => { rw.style.fontSize = ''; rw.style.height = ''; rw.style.lineHeight = ''; const max = rw.closest('h1').clientWidth; const w = rw.scrollWidth; if (w > max && max > 0) { const k = max / w * .98; rw.style.fontSize = k + 'em'; rw.style.height = rw.style.lineHeight = (1.12 / k) + 'em'; } }; fitRot(); addEventListener('resize', fitRot);
-  setInterval(() => { if (VIEW !== 'home') return; rw.classList.add('r-out'); setTimeout(() => { wi = (wi + 1) % words.length; rw.textContent = words[wi]; fitRot(); rw.classList.remove('r-out'); rw.classList.add('r-pre'); requestAnimationFrame(() => requestAnimationFrame(() => rw.classList.remove('r-pre'))); }, 420); }, 2600);
+  setInterval(() => { if (VIEW !== 'home') return; const ez = 'cubic-bezier(.2,.8,.2,1)'; const out = rw.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-25%)' }], { duration: 300, easing: ez, fill: 'forwards' }); out.onfinish = () => { wi = (wi + 1) % words.length; rw.textContent = words[wi]; fitRot(); out.cancel(); rw.animate([{ opacity: 0, transform: 'translateY(25%)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: ez }); }; }, 2600);
   // marquee (two copies for a seamless loop)
   const tiles = STYLE_LIST.map(s => `<a class="mq" href="#create" data-s="${s.id}"><canvas width="384" height="216"></canvas><span>${esc(s.name)}</span></a>`).join(''); $('#marq').innerHTML = tiles + tiles;
   const mqs = $$('#marq .mq'); let k = 0; const next = () => { if (k >= mqs.length) return; const el = mqs[k++]; styleThumb(el.dataset.s, c => { el.querySelector('canvas').getContext('2d').drawImage(c, 0, 0); setTimeout(next, 25); }); }; next();
