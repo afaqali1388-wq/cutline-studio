@@ -9,7 +9,7 @@ function tplToProject(tpl, look, datas, aspect, music) { const P2 = newProject(t
   P2.tracks.video = tpl.scenes.map((s, i) => { const c = { id: uid(), kind: 'scene', style: 'tpl', tpl: tpl.id, si: i, tlook: lk, tdata: { ...s.f, ...(datas[i] || {}) }, text: '', start: t, dur: (datas[i] && datas[i].__dur) || s.dur, transition: i ? 'fade' : 'cut', trDur: .35, seed: i }; t += c.dur; return c; }); return P2; }
 /* ---- library view ---- */
 function tplViewEl() { if ($('#v-templates')) return $('#v-templates'); const sec = document.createElement('section'); sec.className = 'view'; sec.id = 'v-templates';
-  sec.innerHTML = `<div class="tl">
+  sec.innerHTML = `<div class="tlib">
     <header class="tl-hero"><div><span class="tl-eyebrow">${TPL_LIST.length} templates · ${Object.keys(TPL_PAL).length} palettes · ${Object.keys(TPL_FONTS).length} type pairs</span><h1>Templates that <em>move</em>.</h1><p>Every template is built in code: change any text, colour, font, photo or logo, then export or keep editing on the timeline.</p></div>
       <div class="tl-search"><input id="tlQ" type="search" placeholder="Search templates: logo, sale, wedding, stats…"><div class="seg" id="tlAsp"><button data-v="16:9" class="on">16:9</button><button data-v="9:16">9:16</button><button data-v="1:1">1:1</button></div></div></header>
     <div class="tl-body"><nav class="tl-cats" id="tlCats"></nav><div><div class="tl-meta"><b id="tlCount"></b><span class="mut small">Hover a card to play it</span></div><div class="tl-grid" id="tlGrid"></div></div></div></div>

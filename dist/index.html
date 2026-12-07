@@ -6,7 +6,7 @@
 <title>Cutline Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&family=Anton&family=Archivo+Black&family=Bangers&family=Bebas+Neue&family=Caveat:wght@600&family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=Oswald:wght@500;700&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,700;1,600;1,700&family=Poppins:wght@500;600;700;800;900&family=Rubik+Mono+One&family=Space+Grotesk:wght@500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('cut_theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script><style>
 /* VOICE: a working studio — confident, precise, built for people shipping weekly.
    IDEA: an editing suite's cutting room: timecode, tally light, a strip of film frames.
    PICTURE: the live engine itself — a real preview canvas rendering every style on the home screen.
@@ -303,7 +303,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgb
 .wz-list li.done{color:var(--ink)}.wz-list li.done b{background:var(--ok);border-color:var(--ok);display:grid;place-items:center}.wz-list li.done b::after{content:"✓";font-size:11px;color:#06261a;font-weight:900}
 @media(max-width:820px){.wz-opts{grid-template-columns:1fr 1fr}.wz-steps li{padding:6px 10px;font-size:12px}.wz-go{justify-content:space-between}.wz-go .btn{min-width:0}}
 /* ===== template library ===== */
-.tl{max-width:1400px;margin:0 auto;padding:10px 4px 60px}
+.tlib{max-width:1400px;margin:0 auto;padding:10px 4px 60px}
 .tl-hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:end;padding:26px 28px;border-radius:24px;margin-bottom:22px;background:radial-gradient(120% 140% at 0% 0%,rgba(var(--ac-rgb),.22),transparent 55%),radial-gradient(90% 120% at 100% 100%,rgba(236,72,153,.16),transparent 60%),var(--p1);border:1px solid var(--ln)}
 .tl-eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
 .tl-hero h1{font-size:clamp(34px,4.6vw,60px);margin:8px 0 8px;line-height:1}.tl-hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--g1),var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -413,6 +413,58 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgb
 .hs-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;grid-template-rows:auto auto;gap:14px}.hs{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;border:1px solid var(--ln);background:var(--p1);text-decoration:none;color:var(--ink);transition:transform .25s cubic-bezier(.2,.9,.3,1.2),box-shadow .25s,border-color .2s}
 .hs:hover{transform:translateY(-4px);border-color:rgba(var(--ac-rgb),.5);box-shadow:0 30px 60px -30px rgba(var(--ac-rgb),.6)}.hs canvas{width:100%;height:auto;display:block;background:#0d0d10}.hs div{padding:14px 16px}.hs b{font-size:17px}.hs p{margin:4px 0 0;color:var(--mut);font-size:14px}.hs-big{grid-row:span 2}.hs-big b{font-size:22px}
 @media(max-width:900px){.hs-grid{grid-template-columns:1fr 1fr}.hs-big{grid-column:span 2;grid-row:auto}}
+
+/* ===================== LIGHT THEME (default): white surfaces + colour accents ===================== */
+:root[data-theme=light]{color-scheme:light;--bg:#F6F7FB;--p1:#FFFFFF;--p2:#F2F3F8;--p3:#E8EAF2;--ln:rgba(17,24,39,.08);--ln2:rgba(17,24,39,.15);--ink:#0F172A;--mut:#5B6477;--ac:#6D4AFF;--ac-rgb:109,74,255;--ac2:#14B8A6;--ok:#10B981;--bl:#3B82F6;--g1:#6D4AFF;--g2:#C026D3;--g3:#FF5C8A}
+:root[data-theme=light] body{background:radial-gradient(900px 600px at 8% -10%,rgba(109,74,255,.10),transparent 60%),radial-gradient(800px 600px at 100% 0%,rgba(255,92,138,.09),transparent 60%),radial-gradient(900px 700px at 50% 120%,rgba(20,184,166,.08),transparent 60%),#F6F7FB;background-attachment:fixed}
+:root[data-theme=light] .rail{background:rgba(255,255,255,.82);border-bottom:1px solid var(--ln);box-shadow:0 1px 0 rgba(17,24,39,.03)}
+:root[data-theme=light] .nav a:hover,:root[data-theme=light] .nav-g:hover>button,:root[data-theme=light] .nav-g:focus-within>button{background:var(--p2)}
+:root[data-theme=light] .nav a.on,:root[data-theme=light] .nav-g:has(a.on)>button{background:rgba(109,74,255,.09);color:#4C2FE0;box-shadow:inset 0 0 0 1px rgba(109,74,255,.18)}
+:root[data-theme=light] .nav-m{background:#fff;border-color:var(--ln);box-shadow:0 30px 70px -24px rgba(30,27,75,.28),0 2px 6px rgba(17,24,39,.05)}
+:root[data-theme=light] .nav-m a:hover{background:var(--p2)}:root[data-theme=light] .nav-m a i{background:linear-gradient(135deg,rgba(109,74,255,.14),rgba(255,92,138,.14));color:#4C2FE0}:root[data-theme=light] .nav-m a.on{background:rgba(109,74,255,.08)}
+:root[data-theme=light] .card{background:#fff;box-shadow:0 1px 2px rgba(17,24,39,.04),0 14px 34px -22px rgba(30,27,75,.22)}
+:root[data-theme=light] .btn{background:#fff;border-color:var(--ln2);color:var(--ink);box-shadow:0 1px 2px rgba(17,24,39,.05)}:root[data-theme=light] .btn:hover{background:var(--p2)}
+:root[data-theme=light] .btn.pri{background:linear-gradient(135deg,#6D4AFF,#C026D3 55%,#FF5C8A);color:#fff;border:0;box-shadow:0 10px 26px -10px rgba(109,74,255,.65)}:root[data-theme=light] .btn.pri:hover{filter:brightness(1.06)}:root[data-theme=light] .btn.pri:disabled,:root[data-theme=light] .btn:disabled{opacity:.45;filter:grayscale(.3)}
+:root[data-theme=light] .btn.ghost{background:rgba(255,255,255,.7);border-color:var(--ln2)}
+:root[data-theme=light] input[type=text],:root[data-theme=light] input[type=number],:root[data-theme=light] input[type=search],:root[data-theme=light] input:not([type]),:root[data-theme=light] select,:root[data-theme=light] textarea{background:#fff;border-color:var(--ln2);color:var(--ink)}
+:root[data-theme=light] input:focus,:root[data-theme=light] select:focus,:root[data-theme=light] textarea:focus{border-color:rgba(109,74,255,.6);box-shadow:0 0 0 4px rgba(109,74,255,.12);outline:0}
+:root[data-theme=light] .seg{background:var(--p2);border-color:var(--ln)}:root[data-theme=light] .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(17,24,39,.12)}
+:root[data-theme=light] ::selection{background:rgba(109,74,255,.25);color:#0F172A}:root[data-theme=light] ::-webkit-scrollbar-thumb{background:rgba(17,24,39,.18)}
+:root[data-theme=light] .modal{background:rgba(15,23,42,.38);backdrop-filter:blur(6px)}
+:root[data-theme=light] .eyebrow{border-color:rgba(17,24,39,.12);background:#fff}:root[data-theme=light] .hx::after{background-image:linear-gradient(rgba(17,24,39,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(17,24,39,.05) 1px,transparent 1px)}
+:root[data-theme=light] .flt{background:rgba(255,255,255,.9);color:var(--ink);border:1px solid var(--ln);box-shadow:0 12px 30px -14px rgba(30,27,75,.35)}
+:root[data-theme=light] .chips button{border-color:var(--ln2);background:#fff}:root[data-theme=light] .chips button:hover{border-color:rgba(109,74,255,.5)}
+:root[data-theme=light] .step .num{-webkit-text-stroke:1.5px rgba(109,74,255,.35)}
+:root[data-theme=light] .typer,:root[data-theme=light] .exp,:root[data-theme=light] .mini-wave{background-color:var(--p2);color:var(--ink)}
+:root[data-theme=light] .stage{background:#E9EBF3}:root[data-theme=light] #edCanvas{box-shadow:0 18px 40px -16px rgba(30,27,75,.35)}
+:root[data-theme=light] .clip{color:#fff}:root[data-theme=light] .clip.v{background:linear-gradient(180deg,#7C6BFF,#5B48E6)}:root[data-theme=light] .clip.v.media{background:linear-gradient(180deg,#22B39A,#15907C)}:root[data-theme=light] .clip.a{background:linear-gradient(180deg,#3BA0F5,#2380D6)}:root[data-theme=light] .clip.sel{border-color:#0F172A}
+:root[data-theme=light] .ait canvas{background:var(--p3)}
+:root[data-theme=light] .uxw-card{box-shadow:0 30px 80px -30px rgba(30,27,75,.4)}
+:root[data-theme=light] #styleGrid button:hover,:root[data-theme=light] #styleGrid .st:hover,:root[data-theme=light] .wz-cat:hover,:root[data-theme=light] .lg-card:hover{box-shadow:0 22px 44px -22px rgba(30,27,75,.4)}
+:root[data-theme=light] .wz-steps li i,:root[data-theme=light] .tl-cats button i,:root[data-theme=light] .ts-scenes button i{background:var(--p2)}
+:root[data-theme=light] .wz-go{background:rgba(255,255,255,.88);border-color:var(--ln);box-shadow:0 20px 40px -20px rgba(30,27,75,.3)}
+:root[data-theme=light] .wz-meter{background:var(--p3)}:root[data-theme=light] .wz-box{box-shadow:0 30px 70px -40px rgba(109,74,255,.45)}:root[data-theme=light] .wz-cat{box-shadow:0 1px 2px rgba(17,24,39,.04)}
+:root[data-theme=light] .tl-search input,:root[data-theme=light] .lg-form input,:root[data-theme=light] .lg-form select,:root[data-theme=light] .wz-topic input,:root[data-theme=light] .dirtext{background:#fff;color:var(--ink)}
+:root[data-theme=light] .tl-cats button:hover{background:var(--p2)}:root[data-theme=light] .tl-cats button.on{background:rgba(109,74,255,.1);color:#3B22C9}
+:root[data-theme=light] .tl-th,:root[data-theme=light] .lg-card,:root[data-theme=light] .hs,:root[data-theme=light] .vz-styles button,:root[data-theme=light] .mk-items button,:root[data-theme=light] .ts-right,:root[data-theme=light] .bk-form section,:root[data-theme=light] .bk-prev,:root[data-theme=light] .vz-drop{box-shadow:0 1px 2px rgba(17,24,39,.04),0 10px 26px -20px rgba(30,27,75,.25)}
+:root[data-theme=light] .ts{background:rgba(244,245,250,.94)}:root[data-theme=light] .ts-stage{background:repeating-conic-gradient(#ECEEF4 0 25%,#F7F8FB 0 50%) 0 0/24px 24px}:root[data-theme=light] .ts-stage canvas{box-shadow:0 30px 70px -30px rgba(30,27,75,.45)}
+:root[data-theme=light] .ts-pals i{border-color:rgba(17,24,39,.12)}:root[data-theme=light] .ts-pals button,:root[data-theme=light] .lg-fonts button,:root[data-theme=light] .lg-icons button{background:#fff}:root[data-theme=light] .lg-icons button:hover{background:var(--p2)}
+:root[data-theme=light] .vz-stage{background:#E9EBF3}:root[data-theme=light] .vz-load{background:rgba(255,255,255,.86);color:var(--ink)}:root[data-theme=light] .vz-load i{border-color:rgba(17,24,39,.12);border-top-color:var(--ac)}
+:root[data-theme=light] .lg-stage,:root[data-theme=light] .mk-stage.clear,:root[data-theme=light] .bk-slot img{background:repeating-conic-gradient(#ECEEF4 0 25%,#F8F9FC 0 50%) 0 0/22px 22px}
+:root[data-theme=light] .lg-uses canvas{background:var(--p2)}:root[data-theme=light] .hs canvas{background:var(--p3)}
+:root[data-theme=light] .mk-stage{background:#ECEEF4}:root[data-theme=light] .mk-sw button.on{border-color:#0F172A}
+:root[data-theme=light] .tl-hero,:root[data-theme=light] .vz-head,:root[data-theme=light] .lg-head{box-shadow:0 1px 2px rgba(17,24,39,.04),0 24px 60px -40px rgba(30,27,75,.35)}
+:root[data-theme=light] .tl-hero{background:radial-gradient(120% 160% at 0% 0%,rgba(109,74,255,.16),transparent 55%),radial-gradient(90% 140% at 100% 100%,rgba(255,92,138,.14),transparent 60%),#fff}
+:root[data-theme=light] .vz-head{background:radial-gradient(100% 160% at 100% 0%,rgba(255,92,138,.16),transparent 55%),radial-gradient(80% 140% at 0% 100%,rgba(109,74,255,.14),transparent 60%),#fff}
+:root[data-theme=light] .lg-head{background:radial-gradient(120% 140% at 0% 0%,rgba(20,184,166,.16),transparent 55%),radial-gradient(90% 120% at 100% 100%,rgba(109,74,255,.14),transparent 60%),#fff}
+:root[data-theme=light] .mk-head{background:radial-gradient(100% 160% at 100% 0%,rgba(59,130,246,.16),transparent 55%),radial-gradient(80% 140% at 0% 100%,rgba(20,184,166,.12),transparent 60%),#fff}
+:root[data-theme=light] .bk-head{background:radial-gradient(100% 160% at 100% 0%,rgba(250,204,21,.18),transparent 55%),radial-gradient(80% 140% at 0% 100%,rgba(255,92,138,.12),transparent 60%),#fff}
+:root[data-theme=light] .toast{background:#0F172A;color:#fff;box-shadow:0 18px 40px -16px rgba(15,23,42,.5)}
+.themebtn{width:38px;height:38px;border-radius:11px;border:1px solid var(--ln2);background:var(--p1);color:var(--ink);cursor:pointer;font-size:16px;display:grid;place-items:center;margin-right:8px;flex:none}.themebtn:hover{background:var(--p2)}
+.lic-grid{display:flex;flex-direction:column;gap:8px}.lic-row{display:grid;grid-template-columns:1.4fr auto 1.2fr;gap:16px;align-items:center;padding:14px 18px;border-radius:14px;background:var(--p1);border:1px solid var(--ln)}
+.lic-row b{display:block;font-size:15px}.lic-row span{font-size:13px;color:var(--mut)}.lic-row p{margin:0;font-size:13.5px;color:var(--mut)}.lic-row i{font-style:normal;font:700 12px Inter;padding:5px 10px;border-radius:999px;background:rgba(59,130,246,.12);color:#2563eb;white-space:nowrap}.lic-row i.orig{background:rgba(16,185,129,.14);color:#059669}
+.foot a{color:inherit}
+@media(max-width:800px){.lic-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -435,7 +487,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgb
     <a href="#library" data-v="library">Assets</a>
     <a href="#tools" data-v="tools">Creator tools</a>
   </nav>
-  <button class="ai" id="aiBadge" hidden type="button">○ Connect AI</button>
+  <button class="themebtn" id="themeBtn" type="button" title="Switch light / dark">☾</button><button class="ai" id="aiBadge" hidden type="button">○ Connect AI</button>
 </header>
 
 <!-- ================= HOME ================= -->
@@ -509,10 +561,10 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgb
     <details><summary>Do my files get uploaded anywhere?</summary><p>No. Rendering, cutting and exporting all happen in your browser, so your footage never leaves your device.</p></details>
     <details><summary>Which voice ends up in the exported video?</summary><p>The Studio neural voice (free, open-source Kokoro) and any voiceover you record or import are mixed into the export. Browser voices are for previewing.</p></details>
     <details><summary>How does the AI scene direction work?</summary><p>Inside Claude it uses Claude. On this site, connect a free Google Gemini key from the AI button at the top; it stays in your browser. Without one, a built-in director picks props and styles from your words.</p></details>
-    <details><summary>Can I monetize videos made here?</summary><p>Everything is generated for you, with no stock licences to track. Add your own voice, opinions and research: YouTube rewards original, non-repetitive content.</p></details>
+    <details><summary>Can I monetize videos made here?</summary><p>Yes. Templates, animations, logos, mockups, music beds and sound effects are all made in code by Cutline, so there is nothing to license. Stock clips come from Unsplash, Pixabay and Coverr under their free licences, and every export includes a credits file. Add your own voice, opinions and research: YouTube rewards original, non-repetitive content.</p></details>
   </div>
   <div class="final rv"><h2 class="h2">Your next video is one script away.</h2><a class="btn pri big" href="#create">Open the studio</a></div>
-  <div class="foot">Cutline Studio · renders on your device · WebM video, PNG thumbnails, SRT/VTT captions</div>
+  <div class="foot">Cutline Studio · renders on your device · MP4 video, PNG &amp; SVG, SRT/VTT captions · <a href="#licenses">Licences &amp; credits</a></div>
 </section>
 
 <!-- ================= CREATE ================= -->
@@ -2763,7 +2815,7 @@ function smartProps(text, n = 2) {
 }
 function searchEmoji(q, limit = 120) { q = String(q || '').toLowerCase().trim(); if (!q) return EIDX.list.slice(0, limit); const ws = q.split(/\s+/); const sc = []; EIDX.list.forEach(x => { let s = 0; ws.forEach(w => { if (x.label === q) s += 20; if (x.label.split(' ').includes(w)) s += 5; else if (x.label.includes(w)) s += 2; if (x.tags.split(' ').includes(w)) s += 1.5; }); if (s > 0) sc.push([x, s]); }); return sc.sort((a, b) => b[1] - a[1]).slice(0, limit).map(a => a[0]); }
 /* ---- Iconify (online, open-source icon sets) ---- */
-const ICONIFY = { online: null, imgs: new Map(), sets: 'fluent-emoji,fluent-emoji-flat,noto,openmoji,flat-color-icons,streamline-emojis,twemoji' };
+const ICONIFY = { online: null, imgs: new Map(), sets: 'fluent-emoji,fluent-emoji-flat,noto,flat-color-icons' };
 async function iconifyOnline() { if (ICONIFY.online !== null) return ICONIFY.online; try { const c = new AbortController(); setTimeout(() => c.abort(), 3500); const r = await fetch('https://api.iconify.design/collections?prefixes=fluent-emoji', { signal: c.signal }); ICONIFY.online = r.ok; } catch (e) { ICONIFY.online = false; } return ICONIFY.online; }
 async function iconifySearch(q, limit = 96) { if (!(await iconifyOnline())) return []; try { const r = await fetch(`https://api.iconify.design/search?query=${encodeURIComponent(q)}&limit=${limit}&prefixes=${ICONIFY.sets}`); const j = await r.json(); return j.icons || []; } catch (e) { return []; } }
 function iconImg(id) { if (ICONIFY.imgs.has(id)) return ICONIFY.imgs.get(id); const [p, n] = id.split(':'); const im = new Image(); im.crossOrigin = 'anonymous'; im.src = `https://api.iconify.design/${p}/${n}.svg?height=256`; ICONIFY.imgs.set(id, im); return im; }
@@ -3495,8 +3547,8 @@ function handFromImage(im) { const S = 900, k = S / Math.max(im.width, im.height
   x.putImageData(d, 0, 0); HAND.img = c; HAND.w = w; HAND.h = h; HAND.tip = tip || [0, 0]; HAND.scale = 1; HAND.def = false; return HAND; }
 function loadHandFrom(url, save) { return new Promise(res => { const im = new Image(); im.onload = () => { handFromImage(im); if (save) { try { localStorage.setItem('cut_hand', HAND.img.toDataURL('image/png')); localStorage.setItem('cut_hand_tip', JSON.stringify([HAND.tip, HAND.w])); } catch (_) {} } res(true); }; im.onerror = () => res(false); im.src = url; }); }
 const HAND_DEFAULT = { src: 'kits/hand.png?v=3', tip: [4, 168], w: 775, h: 586, arm: 757, dir: [0.7550, 0.6557], scale: 1 };
-function loadDefaultHand() { if (HAND.img) return; const im = new Image(); im.onload = () => { if (HAND.img) return; HAND.img = im; HAND.w = im.width; HAND.h = im.height; HAND.tip = HAND_DEFAULT.tip.map(v => v * im.width / HAND_DEFAULT.w); HAND.scale = HAND_DEFAULT.scale; HAND.arm = HAND_DEFAULT.arm * im.width / HAND_DEFAULT.w; HAND.dir = HAND_DEFAULT.dir; HAND.def = true; }; im.src = HAND_DEFAULT.src; }
-(function () { try { const u = localStorage.getItem('cut_hand'); if (u) { const im = new Image(); im.onload = () => { HAND.img = im; HAND.w = im.width; HAND.h = im.height; try { HAND.tip = JSON.parse(localStorage.getItem('cut_hand_tip'))[0]; } catch (_) {} }; im.src = u; } else loadDefaultHand(); } catch (_) { loadDefaultHand(); } })();
+function loadDefaultHand() { return; /* the bundled photo hand was removed (unknown licence); the code-drawn hand is the default */ if (HAND.img) return; const im = new Image(); im.onload = () => { if (HAND.img) return; HAND.img = im; HAND.w = im.width; HAND.h = im.height; HAND.tip = HAND_DEFAULT.tip.map(v => v * im.width / HAND_DEFAULT.w); HAND.scale = HAND_DEFAULT.scale; HAND.arm = HAND_DEFAULT.arm * im.width / HAND_DEFAULT.w; HAND.dir = HAND_DEFAULT.dir; HAND.def = true; }; im.src = HAND_DEFAULT.src; }
+(function () { try { const u = localStorage.getItem('cut_hand'); if (u) { const im = new Image(); im.onload = () => { HAND.img = im; HAND.w = im.width; HAND.h = im.height; try { HAND.tip = JSON.parse(localStorage.getItem('cut_hand_tip'))[0]; } catch (_) {} }; im.src = u; } } catch (_) { } })();
 /* draw the hand so its pen tip sits exactly on (x,y); s = on-screen hand height */
 function photoHand(ctx, x, y, s, tm) { if (!HAND.img) return false; const T = ctx.getTransform(), cw = ctx.canvas.width, ch = ctx.canvas.height;
   const sx = T.a * x + T.c * y + T.e, sy = T.b * x + T.d * y + T.f, zs = Math.hypot(T.a, T.b) || 1; // tip in screen space
@@ -3509,10 +3561,10 @@ function photoHand(ctx, x, y, s, tm) { if (!HAND.img) return false; const T = ct
 
 /* uploader UI: a compact card in the Create page, shown with the whiteboard style */
 function handUI() { if ($('#handUI')) return; const grid = $('#styleGrid'); if (!grid) return; const box = document.createElement('div'); box.id = 'handUI'; box.className = 'handui';
-  box.innerHTML = `<div><b>Whiteboard hand</b><span class="mut small">A real photo hand is built in. To use your own instead, upload a photo of your hand holding a marker on white paper, or a stock photo you have the rights to. The white background is removed and the marker tip is found automatically.</span></div><div class="row"><img id="handPrev" alt=""><label class="btn sm">Upload hand photo<input type="file" accept="image/*" id="handFile" hidden></label><button class="btn sm" id="handReset">Use built-in hand</button></div>`;
+  box.innerHTML = `<div><b>Whiteboard hand</b><span class="mut small">An original hand, drawn entirely in code and free of any copyright, is built in. To use a photo instead, upload a picture of your own hand holding a marker on white paper. The white background is removed and the marker tip is found automatically.</span></div><div class="row"><img id="handPrev" alt=""><label class="btn sm">Upload hand photo<input type="file" accept="image/*" id="handFile" hidden></label><button class="btn sm" id="handReset">Use built-in hand</button></div>`;
   grid.parentNode.insertBefore(box, grid.nextSibling); const prev = () => { const p = $('#handPrev'); if (HAND.img) { p.src = HAND.img.toDataURL ? HAND.img.toDataURL() : HAND.img.src; p.style.display = 'block'; } else p.style.display = 'none'; }; setTimeout(prev, 300);
   $('#handFile').onchange = e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { await loadHandFrom(r.result, true); prev(); toast('Hand photo ready. Whiteboard scenes now use it.', 'ok'); try { invalidateAll && invalidateAll(); } catch (_) {} }; r.readAsDataURL(f); };
-  $('#handReset').onclick = () => { HAND.img = null; try { localStorage.removeItem('cut_hand'); } catch (_) {} loadDefaultHand(); setTimeout(prev, 400); toast('Back to the built-in photo hand.'); }; }
+  $('#handReset').onclick = () => { HAND.img = null; try { localStorage.removeItem('cut_hand'); } catch (_) {} setTimeout(prev, 400); toast('Back to the built-in photo hand.'); }; }
 window.addEventListener('load', () => setTimeout(handUI, 400));
 
 /* ============ SCENE SPLITTER (brief section 2) ============
@@ -4713,6 +4765,7 @@ function wizInit() { const sec = wizEl(); if (sec.dataset.init) return; sec.data
 onReady(() => { wizInit(); if (location.hash === '#make') route(); });
 /* touch: tap a nav group to open it */
 onReady(() => { $$('.nav-g > button').forEach(b => b.onclick = e => { const g = b.parentElement; const was = g.classList.contains('open'); $$('.nav-g').forEach(x => x.classList.remove('open')); if (!was) g.classList.add('open'); e.stopPropagation(); }); document.addEventListener('click', () => $$('.nav-g').forEach(x => x.classList.remove('open'))); window.addEventListener('hashchange', () => $$('.nav-g').forEach(x => x.classList.remove('open'))); });
+onReady(() => { const b = $('#themeBtn'); if (!b) return; const sync = () => { const l = document.documentElement.dataset.theme !== 'dark'; b.textContent = l ? '☾' : '☀'; b.title = l ? 'Switch to dark' : 'Switch to light'; }; sync(); b.onclick = () => { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('cut_theme', n); } catch (_) {} sync(); }; });
 
 /* ============ TEMPLATE ENGINE: recipes (layout + motion + background + palette + fonts + slots) rendered live on canvas ============ */
 const TPL_PAL = {
@@ -5086,7 +5139,7 @@ function tplToProject(tpl, look, datas, aspect, music) { const P2 = newProject(t
   P2.tracks.video = tpl.scenes.map((s, i) => { const c = { id: uid(), kind: 'scene', style: 'tpl', tpl: tpl.id, si: i, tlook: lk, tdata: { ...s.f, ...(datas[i] || {}) }, text: '', start: t, dur: (datas[i] && datas[i].__dur) || s.dur, transition: i ? 'fade' : 'cut', trDur: .35, seed: i }; t += c.dur; return c; }); return P2; }
 /* ---- library view ---- */
 function tplViewEl() { if ($('#v-templates')) return $('#v-templates'); const sec = document.createElement('section'); sec.className = 'view'; sec.id = 'v-templates';
-  sec.innerHTML = `<div class="tl">
+  sec.innerHTML = `<div class="tlib">
     <header class="tl-hero"><div><span class="tl-eyebrow">${TPL_LIST.length} templates · ${Object.keys(TPL_PAL).length} palettes · ${Object.keys(TPL_FONTS).length} type pairs</span><h1>Templates that <em>move</em>.</h1><p>Every template is built in code: change any text, colour, font, photo or logo, then export or keep editing on the timeline.</p></div>
       <div class="tl-search"><input id="tlQ" type="search" placeholder="Search templates: logo, sale, wedding, stats…"><div class="seg" id="tlAsp"><button data-v="16:9" class="on">16:9</button><button data-v="9:16">9:16</button><button data-v="1:1">1:1</button></div></div></header>
     <div class="tl-body"><nav class="tl-cats" id="tlCats"></nav><div><div class="tl-meta"><b id="tlCount"></b><span class="mut small">Hover a card to play it</span></div><div class="tl-grid" id="tlGrid"></div></div></div></div>
@@ -5555,6 +5608,33 @@ function hsLoop() { const cvs = $$('#hsGrid canvas'); if (!cvs.length) return; c
       else if (k === 'brand') { const tp = TPL_BY_ID['subscribe-glow']; const pal = ['Orchid', 'Ember', 'Lagoon', 'Volt'][Math.floor(t / 2) % 4]; if (tp) tplRenderScene(x, W, H, 2.2 + (t % 2) * .5, tp.scenes[0], { pal, font: 'syne', bg: 'mesh', img: [], logo: null }, null); x.fillStyle = 'rgba(0,0,0,.35)'; roundRect(x, 14, H - 44, 150, 30, 15); x.fill(); x.fillStyle = '#fff'; x.font = '700 13px Inter'; x.textBaseline = 'middle'; x.fillText('Palette · ' + pal, 26, H - 29); }
     } catch (_) {} }); requestAnimationFrame(tick); }; tick(); }
 onReady(() => { if (VIEW === 'home' || !location.hash || location.hash === '#home') hsLoop(); window.addEventListener('hashchange', () => { if (location.hash === '#home' || !location.hash) setTimeout(hsLoop, 30); }); });
+
+/* ============ LICENCES & CREDITS PAGE ============ */
+const LIC_ROWS = [
+  ['Templates, motion designs, backgrounds', 'Made in code by Cutline Studio', 'Original', 'Free to use in your videos, including commercial and monetised ones.'],
+  ['Music visualizer designs', 'Made in code by Cutline Studio', 'Original', 'Free to use.'],
+  ['Logo layouts and generated logos', 'Made in code by Cutline Studio', 'Original', 'The logo you design is yours.'],
+  ['3D mockup products', 'Modelled in code (three.js) by Cutline Studio', 'Original', 'Free to use.'],
+  ['Background music beds and sound effects', 'Synthesised in your browser by Cutline Studio', 'Original', 'Free to use; no Content ID claims.'],
+  ['Whiteboard hand', 'Drawn in code by Cutline Studio (or your own uploaded photo)', 'Original', 'Free to use.'],
+  ['Logo icons', 'Tabler Icons by Paweł Kuna', 'MIT', 'Free for commercial use.'],
+  ['3D emoji illustrations', 'Microsoft Fluent Emoji', 'MIT', 'Free for commercial use.'],
+  ['Icon search results', 'Fluent Emoji, Noto Emoji (Google), Flat Color Icons via Iconify', 'MIT / Apache 2.0', 'Free for commercial use.'],
+  ['3D characters and props', 'KayKit by Kay Lousberg; RobotExpressive by Quaternius', 'CC0 (public domain)', 'Free for any use.'],
+  ['Fonts', 'Google Fonts (Syne, Inter, Montserrat, Poppins, Playfair, Anton and more)', 'SIL Open Font Licence', 'Free for commercial use.'],
+  ['Studio voiceover', 'Kokoro-82M voice model', 'Apache 2.0', 'Free for commercial use.'],
+  ['World map data', 'Natural Earth via world-atlas', 'Public domain', 'Free for any use.'],
+  ['Stock photos', 'Unsplash', 'Unsplash Licence', 'Free to use; credit appreciated (Cutline adds it to the credits file).'],
+  ['Stock photos and clips', 'Pixabay', 'Pixabay Content Licence', 'Free to use, including commercial.'],
+  ['Stock video clips', 'Coverr', 'Coverr Licence', 'Free to use, including commercial.'],
+  ['AI pictures (Cinematic style)', 'Generated on request from your text', 'No copyright claimed by the provider', 'Free to use; avoid prompts naming brands, artists or real people.'],
+];
+function licViewEl() { if ($('#v-licenses')) return; const sec = document.createElement('section'); sec.className = 'view'; sec.id = 'v-licenses';
+  sec.innerHTML = `<div class="mk lic"><header class="vz-head bk-head"><div><span class="tl-eyebrow">Licences &amp; credits</span><h1>Safe to publish, <em>safe to monetise</em>.</h1><p>Every asset in Cutline is either made by us in code or comes from a source with a licence that allows commercial use. Here is the full list.</p></div></header>
+    <div class="lic-grid">${LIC_ROWS.map(([what, src, lic, use]) => `<div class="lic-row"><div><b>${esc(what)}</b><span>${esc(src)}</span></div><i class="${lic === 'Original' ? 'orig' : ''}">${esc(lic)}</i><p>${esc(use)}</p></div>`).join('')}</div>
+    <p class="mut small" style="margin-top:16px">Your own uploads (photos, clips, music, logos) stay yours, and you are responsible for having the rights to them. When stock footage is used, the exported video comes with a credits .txt file listing each source.</p></div>`;
+  const anchor = $('#v-create'); anchor.parentNode.insertBefore(sec, anchor); }
+onReady(() => { licViewEl(); if (location.hash === '#licenses') route(); });
 
 }
 </script></body></html>

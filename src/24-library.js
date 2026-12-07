@@ -16,7 +16,7 @@ function smartProps(text, n = 2) {
 }
 function searchEmoji(q, limit = 120) { q = String(q || '').toLowerCase().trim(); if (!q) return EIDX.list.slice(0, limit); const ws = q.split(/\s+/); const sc = []; EIDX.list.forEach(x => { let s = 0; ws.forEach(w => { if (x.label === q) s += 20; if (x.label.split(' ').includes(w)) s += 5; else if (x.label.includes(w)) s += 2; if (x.tags.split(' ').includes(w)) s += 1.5; }); if (s > 0) sc.push([x, s]); }); return sc.sort((a, b) => b[1] - a[1]).slice(0, limit).map(a => a[0]); }
 /* ---- Iconify (online, open-source icon sets) ---- */
-const ICONIFY = { online: null, imgs: new Map(), sets: 'fluent-emoji,fluent-emoji-flat,noto,openmoji,flat-color-icons,streamline-emojis,twemoji' };
+const ICONIFY = { online: null, imgs: new Map(), sets: 'fluent-emoji,fluent-emoji-flat,noto,flat-color-icons' };
 async function iconifyOnline() { if (ICONIFY.online !== null) return ICONIFY.online; try { const c = new AbortController(); setTimeout(() => c.abort(), 3500); const r = await fetch('https://api.iconify.design/collections?prefixes=fluent-emoji', { signal: c.signal }); ICONIFY.online = r.ok; } catch (e) { ICONIFY.online = false; } return ICONIFY.online; }
 async function iconifySearch(q, limit = 96) { if (!(await iconifyOnline())) return []; try { const r = await fetch(`https://api.iconify.design/search?query=${encodeURIComponent(q)}&limit=${limit}&prefixes=${ICONIFY.sets}`); const j = await r.json(); return j.icons || []; } catch (e) { return []; } }
 function iconImg(id) { if (ICONIFY.imgs.has(id)) return ICONIFY.imgs.get(id); const [p, n] = id.split(':'); const im = new Image(); im.crossOrigin = 'anonymous'; im.src = `https://api.iconify.design/${p}/${n}.svg?height=256`; ICONIFY.imgs.set(id, im); return im; }
