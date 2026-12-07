@@ -302,6 +302,50 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgb
 .wz-list li.on{color:var(--ink)}.wz-list li.on b{border-color:var(--ac);border-top-color:transparent;animation:wzspin .9s linear infinite}
 .wz-list li.done{color:var(--ink)}.wz-list li.done b{background:var(--ok);border-color:var(--ok);display:grid;place-items:center}.wz-list li.done b::after{content:"✓";font-size:11px;color:#06261a;font-weight:900}
 @media(max-width:820px){.wz-opts{grid-template-columns:1fr 1fr}.wz-steps li{padding:6px 10px;font-size:12px}.wz-go{justify-content:space-between}.wz-go .btn{min-width:0}}
+/* ===== template library ===== */
+.tl{max-width:1400px;margin:0 auto;padding:10px 4px 60px}
+.tl-hero{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:end;padding:26px 28px;border-radius:24px;margin-bottom:22px;background:radial-gradient(120% 140% at 0% 0%,rgba(var(--ac-rgb),.22),transparent 55%),radial-gradient(90% 120% at 100% 100%,rgba(236,72,153,.16),transparent 60%),var(--p1);border:1px solid var(--ln)}
+.tl-eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.tl-hero h1{font-size:clamp(34px,4.6vw,60px);margin:8px 0 8px;line-height:1}.tl-hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--g1),var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tl-hero p{color:var(--mut);max-width:56ch;margin:0}
+.tl-search{display:flex;flex-direction:column;gap:10px}.tl-search input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--ln2);background:rgba(0,0,0,.25);color:var(--ink);font:500 15px Inter,sans-serif}
+.tl-body{display:grid;grid-template-columns:230px 1fr;gap:22px}
+.tl-cats{display:flex;flex-direction:column;gap:2px;position:sticky;top:76px;align-self:start}
+.tl-cats button{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:11px;border:0;background:none;color:var(--mut);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left;transition:.15s}
+.tl-cats button i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:rgba(255,255,255,.05);font-size:12px;color:var(--ink)}
+.tl-cats button span{margin-left:auto;font-size:12px;opacity:.7}.tl-cats button:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+.tl-cats button.on{background:rgba(var(--ac-rgb),.14);color:var(--ink)}.tl-cats button.on i{background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff}
+.tl-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}.tl-grid[data-asp="9:16"]{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.tl-grid[data-asp="1:1"]{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.tl-card{background:none;border:0;padding:0;text-align:left;color:var(--ink);cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:3px}
+.tl-th{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--ln);transition:transform .25s cubic-bezier(.2,.9,.3,1.2),box-shadow .25s,border-color .2s;background:#0c0c0f}
+.tl-th canvas{display:block;width:100%;height:auto}
+.tl-card:hover .tl-th{transform:translateY(-4px);border-color:rgba(var(--ac-rgb),.6);box-shadow:0 22px 50px -24px rgba(var(--ac-rgb),.7)}
+.tl-card b{font-size:15px;margin-top:6px}.tl-card small{color:var(--mut);font-size:12.5px}
+.tl-badge,.tl-dur{position:absolute;top:8px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);color:#fff}.tl-badge{left:8px}.tl-dur{right:8px}
+/* studio */
+.ts{position:fixed;inset:0;z-index:80;background:rgba(6,6,9,.82);backdrop-filter:blur(18px);display:flex;padding:18px}
+.ts-in{flex:1;display:grid;grid-template-columns:1fr 380px;gap:18px;min-height:0}
+.ts-left{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.ts-top{display:flex;align-items:center;gap:12px}.ts-top b{font-size:18px}.ts-top .grow{flex:1}
+.ts-stage{flex:1;min-height:0;display:grid;place-items:center;border-radius:18px;background:repeating-conic-gradient(#121216 0 25%,#0d0d10 0 50%) 0 0/24px 24px;border:1px solid var(--ln)}
+.ts-stage canvas{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 30px 80px -30px rgba(0,0,0,.9)}
+.ts-stage[data-asp="16:9"] canvas{width:min(100%,calc((100vh - 240px)*16/9))}.ts-stage[data-asp="9:16"] canvas{height:calc(100vh - 240px)}.ts-stage[data-asp="1:1"] canvas{height:min(calc(100vh - 240px),100%)}
+.ts-ctl{display:flex;align-items:center;gap:12px}.ts-ctl input{flex:1;accent-color:var(--ac)}
+.ts-scenes{display:flex;gap:8px;overflow-x:auto}.ts-scenes button{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border:1px solid var(--ln);background:var(--p1);color:var(--mut);font:600 13px Inter;cursor:pointer;white-space:nowrap}
+.ts-scenes button i{font-style:normal;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.07);font-size:11px}.ts-scenes button small{opacity:.6}
+.ts-scenes button.on{border-color:rgba(var(--ac-rgb),.7);color:var(--ink)}.ts-scenes button.now i{background:var(--ac);color:#fff}
+.ts-right{display:flex;flex-direction:column;background:var(--p1);border:1px solid var(--ln);border-radius:18px;min-height:0;overflow:hidden}
+.ts-tabs{display:grid;grid-template-columns:repeat(4,1fr);padding:6px;gap:4px;border-bottom:1px solid var(--ln)}
+.ts-tabs button{padding:9px 6px;border-radius:10px;border:0;background:none;color:var(--mut);font:700 13px Inter;cursor:pointer}.ts-tabs button.on{background:rgba(var(--ac-rgb),.16);color:var(--ink)}
+.ts-panel{flex:1;overflow:auto;padding:14px 16px}.ts-panel input[type=text],.ts-panel textarea,.ts-panel select{width:100%}.ts-panel .f{margin-top:12px}.ts-sc{margin:0 0 4px;font-weight:700;color:var(--ac)}
+.ts-pals{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ts-pals button{display:flex;flex-wrap:wrap;gap:3px;padding:7px;border-radius:10px;border:1px solid var(--ln);background:rgba(255,255,255,.02);cursor:pointer}
+.ts-pals i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.15)}.ts-pals span{width:100%;font:600 11px Inter;color:var(--mut);text-align:left}.ts-pals button.on{border-color:var(--ac);box-shadow:0 0 0 2px rgba(var(--ac-rgb),.3)}
+.ts-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.ts-cols label{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 11px Inter;color:var(--mut)}.ts-cols input{width:44px;height:30px;border:0;background:none;padding:0;cursor:pointer}
+.ts-bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ts-bgs button{padding:4px;border-radius:10px;border:1px solid var(--ln);background:none;cursor:pointer;color:var(--mut);font:600 10.5px Inter}.ts-bgs canvas{width:100%;border-radius:6px;display:block;margin-bottom:3px}.ts-bgs button.on{border-color:var(--ac);color:var(--ink)}
+.ts-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ts-slot{aspect-ratio:1;border-radius:12px;border:1.5px dashed var(--ln2);display:grid;place-items:center;text-align:center;color:var(--mut);font:600 12px Inter;cursor:pointer;overflow:hidden}.ts-slot:hover{border-color:var(--ac);color:var(--ink)}.ts-slot img{width:100%;height:100%;object-fit:cover}.ts-logo img{object-fit:contain;padding:8px}
+.ts-go{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;border-top:1px solid var(--ln)}
+@media(max-width:980px){.tl-hero{grid-template-columns:1fr}.tl-body{grid-template-columns:1fr}.tl-cats{position:static;flex-direction:row;overflow-x:auto}.tl-cats button{white-space:nowrap}.tl-cats button span{display:none}.ts{padding:8px}.ts-in{grid-template-columns:1fr;overflow:auto}.ts-stage{min-height:260px}.ts-stage canvas{height:auto!important;width:100%!important}}
 </style>
 </head>
 <body>
@@ -309,7 +353,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:rgb
   <a class="logo" href="#home"><span class="tally"></span><span class="t">Cutline Studio</span></a>
   <nav class="nav" id="nav">
     <a href="#home" data-v="home">Home</a>
-    <a href="#create" data-v="create">Script to video</a>
+    <a href="#create" data-v="create">Script to video</a><a href="#templates" data-v="templates">Templates</a>
     <a href="#autoedit" data-v="autoedit">Auto editor</a>
     <a href="#editor" data-v="editor">Editor</a>
     <a href="#library" data-v="library">Assets</a>
@@ -3880,7 +3924,7 @@ function setModal(title, text, frac, cancel) { const m = $('#modal'); m.classLis
 function closeModal() { $('#modal').classList.remove('on'); }
 let VIEW = 'home';
 function route() {
-  let v = (location.hash || '#home').slice(1); if (!$('#v-' + v)) v = 'home'; if (VIEW === 'editor' && v !== 'editor' && PLAY.on) pause(); VIEW = v;
+  let v = (location.hash || '#home').slice(1).split('/')[0]; if (!$('#v-' + v)) v = 'home'; if (VIEW === 'editor' && v !== 'editor' && PLAY.on) pause(); VIEW = v;
   $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   if (v === 'editor') { PLAY.onFrame = edFrame; refreshEditor(); } else if (v === 'create') { PLAY.onFrame = cvFrame; cvFrame(PLAY.t); } else PLAY.onFrame = null;
   if (v === 'library') { renderLibrary(); renderProps(); } if (v === 'thumbs') thInit(); if (v === 'tools') toolsInit();
@@ -3986,10 +4030,11 @@ function edFrame(t) {
 }
 /* ---------- timeline ---------- */
 const X0 = 80;
+function sceneLabel(c) { if (c.style === 'tpl') return 'Template · ' + esc(String((c.tdata && (c.tdata.t1 || c.tdata.t3 || c.tdata.num)) || (TPL_BY_ID[c.tpl] || {}).name || '').slice(0, 40)); return esc(STYLE_BY_ID[c.style]?.name.split(' ')[0] || '') + ' · ' + esc((c.text || '').slice(0, 40)); }
 function renderTimeline() {
   const dur = projDur() + 8, z = ED.zoom, w = X0 + dur * z; const tin = $('#tlIn'); tin.style.width = w + 'px';
   const step = z > 120 ? 1 : z > 50 ? 2 : z > 25 ? 5 : 10; let ruler = ''; for (let s = 0; s <= dur; s += step) ruler += `<i style="left:${X0 + s * z}px"></i><span style="left:${X0 + s * z}px">${fmtTS(s)}</span>`;
-  const label = (k, c) => k === 'video' ? (c.kind === 'media' ? '▶ ' + esc((MEDIA[c.mediaId] || {}).name || 'clip') : esc(STYLE_BY_ID[c.style]?.name.split(' ')[0] || '') + ' · ' + esc((c.text || '').slice(0, 40))) : k === 'titles' ? 'T · ' + esc(c.text) : k === 'overlays' ? esc(ASSET_BY_ID[c.assetId]?.name || c.assetId) : (c.kind === 'sfx' ? 'SFX · ' + esc(SFX[c.sfx]) : (c.kind === 'vo' ? 'Voice · ' : 'Music · ') + esc((MEDIA[c.mediaId] || {}).name || ''));
+  const label = (k, c) => k === 'video' ? (c.kind === 'media' ? '▶ ' + esc((MEDIA[c.mediaId] || {}).name || 'clip') : sceneLabel(c)) : k === 'titles' ? 'T · ' + esc(c.text) : k === 'overlays' ? esc(ASSET_BY_ID[c.assetId]?.name || c.assetId) : (c.kind === 'sfx' ? 'SFX · ' + esc(SFX[c.sfx]) : (c.kind === 'vo' ? 'Voice · ' : 'Music · ') + esc((MEDIA[c.mediaId] || {}).name || ''));
   tin.innerHTML = `<div class="ruler" id="tlRuler">${ruler}</div>` + TRACKS.map(([k, n]) => `<div class="track" data-k="${k}"><span class="lab">${n}</span>${P.tracks[k].map(c => `<div class="clip ${k[0]} ${c.kind === 'media' ? 'media' : ''} ${c.kind === 'sfx' ? 'sfx' : ''} ${SEL === c.id ? 'sel' : ''}" data-id="${c.id}" style="left:${X0 + c.start * z}px;width:${Math.max(6, c.dur * z)}px">${k === 'audio' && c.mediaId ? '<canvas class="wf"></canvas>' : ''}<span style="position:relative">${label(k, c)}</span><div class="h l"></div><div class="h r"></div></div>`).join('')}</div>`).join('') + `<div class="ph" id="tlPh"></div>`;
   $$('.clip.a canvas.wf', tin).forEach(cv => { const c = findClip(cv.parentNode.dataset.id)[1], m = MEDIA[c.mediaId]; if (!m || !m.peaks) return; cv.width = cv.parentNode.clientWidth; cv.height = 34; const x = cv.getContext('2d'); x.fillStyle = '#fff'; const n = m.peaks.length, md = m.dur; for (let px = 0; px < cv.width; px++) { const tt = (c.in || 0) + px / cv.width * c.dur; const v = m.peaks[Math.floor(tt / md * n)] || 0; x.fillRect(px, 17 - v * 15, 1, v * 30); } });
   $('#tlInfo').textContent = `${P.tracks.video.length} scenes · ${fmtT(projDur())}`;
@@ -4485,6 +4530,7 @@ function onPlatformReady() { if ($('#voiceEng')) voiceOptions(); }
   route(); if (document.fonts) document.fonts.ready.then(() => { if (VIEW === 'editor') edFrame(PLAY.t); if (VIEW === 'create') cvFrame(PLAY.t); });
 })();
 
+function onReady(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else setTimeout(fn, 0); }
 /* ============ GUIDED SCRIPT-TO-VIDEO: paste -> pick a category -> watch it being made -> editor ============ */
 const WIZ_CATS = [
   { id: 'stockvid', name: 'Stock video', tag: 'Real footage', desc: 'Matching clips for every line from free libraries', music: 'cinematic', cap: 'beast', sample: 'A busy city wakes up at sunrise.' },
@@ -4579,7 +4625,458 @@ function wizInit() { const sec = wizEl(); if (sec.dataset.init) return; sec.data
   $('#wzAsp').onclick = e => { const b = e.target.closest('button'); if (!b) return; WIZ.aspect = b.dataset.v; $$('#wzAsp button').forEach(x => x.classList.toggle('on', x === b)); wizSummary(); }; ['wzVoice', 'wzMusic', 'wzCap'].forEach(id => $('#' + id).onchange = wizSummary);
   $$('a[href="#create"]').forEach(a => { if (!a.classList.contains('wz-adv')) a.setAttribute('href', '#make'); }); const nav = $('a[data-v="create"]'); if (nav) { nav.setAttribute('href', '#make'); nav.dataset.v = 'make'; }
   const advNav = document.createElement('a'); }
-window.addEventListener('load', () => { wizInit(); if (location.hash === '#make') route(); });
+onReady(() => { wizInit(); if (location.hash === '#make') route(); });
+
+/* ============ TEMPLATE ENGINE: recipes (layout + motion + background + palette + fonts + slots) rendered live on canvas ============ */
+const TPL_PAL = {
+  Ember: { bg: '#120d0b', bg2: '#33170c', ink: '#fff6ec', ac: '#ff6a3d', ac2: '#ffc94a' },
+  Lagoon: { bg: '#05161b', bg2: '#0b3a44', ink: '#eafffb', ac: '#2ee6c5', ac2: '#3d8bff' },
+  Orchid: { bg: '#130a1e', bg2: '#341a52', ink: '#fbf2ff', ac: '#c46bff', ac2: '#ff5fa2' },
+  Paper: { bg: '#f4efe6', bg2: '#e6dccb', ink: '#1d1a16', ac: '#e0452b', ac2: '#1f6feb' },
+  Mono: { bg: '#0b0b0c', bg2: '#1f1f24', ink: '#f4f4f5', ac: '#ffffff', ac2: '#8b8b95' },
+  Citrus: { bg: '#fffaeb', bg2: '#ffe7a3', ink: '#1b1b1b', ac: '#ff7a00', ac2: '#00a86b' },
+  Midnight: { bg: '#060914', bg2: '#141d3d', ink: '#e8ecff', ac: '#5b8cff', ac2: '#a78bfa' },
+  Forest: { bg: '#0a1410', bg2: '#173326', ink: '#effff4', ac: '#5ee08a', ac2: '#d9f99d' },
+  Blush: { bg: '#fff1f2', bg2: '#ffd3da', ink: '#2b0f16', ac: '#ff4d6d', ac2: '#7c3aed' },
+  Volt: { bg: '#090909', bg2: '#17171a', ink: '#fafafa', ac: '#d4ff3a', ac2: '#00e1ff' },
+  Sand: { bg: '#efe4d2', bg2: '#d9c4a3', ink: '#2a2118', ac: '#b8572f', ac2: '#3f6f5a' },
+  Arctic: { bg: '#eef6fb', bg2: '#cfe3f1', ink: '#0d2233', ac: '#0e7ac4', ac2: '#14b8a6' },
+};
+const TPL_FONTS = { syne: ['Syne', 'Inter'], anton: ['Anton', 'Inter'], serif: ['Playfair Display', 'Manrope'], bebas: ['Bebas Neue', 'Space Grotesk'], mont: ['Montserrat', 'Inter'], archivo: ['Archivo Black', 'Manrope'], poppins: ['Poppins', 'Poppins'], mono: ['Rubik Mono One', 'Space Grotesk'], oswald: ['Oswald', 'Inter'], marker: ['Permanent Marker', 'Manrope'], comic: ['Bangers', 'Poppins'], tight: ['Inter Tight', 'Inter'] };
+const TPL_FONT_NAMES = { syne: 'Syne · modern', anton: 'Anton · bold condensed', serif: 'Playfair · elegant serif', bebas: 'Bebas · display caps', mont: 'Montserrat · clean', archivo: 'Archivo · heavy', poppins: 'Poppins · friendly', mono: 'Rubik Mono · techy', oswald: 'Oswald · news', marker: 'Marker · handmade', comic: 'Bangers · comic', tight: 'Inter Tight · minimal' };
+const TPL_BG_NAMES = { mesh: 'Flowing gradient', grid: 'Perspective grid', rays: 'Sun rays', dots: 'Dot matrix', aurora: 'Aurora bands', stripes: 'Moving stripes', solid: 'Solid + grain', bokeh: 'Soft bokeh', paper: 'Paper texture', spot: 'Spotlight', waves: 'Line waves', confetti: 'Confetti' };
+/* ---------- kit ---------- */
+const TK = {
+  ap: (lt, t0, d = .6) => clamp((lt - t0) / d),
+  out: (lt, D, d = .5) => clamp((D - lt) / d),
+  S: (W, H) => Math.min(W, H),
+  rgba(hex, a) { const h = hex.replace('#', ''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; },
+  font(d, which = 'h') { return (TPL_FONTS[d.font] || TPL_FONTS.syne)[which === 'h' ? 0 : 1]; },
+  /* fitted, wrapped text; returns the box used */
+  text(x, s, o) { s = String(s ?? ''); if (!s) return { h: 0, size: 0 }; const fam = o.fam, wt = o.wt || 800; const maxW = o.w, maxH = o.h || o.w; const lh = o.lh || 1.08;
+    const r = fitFont(x, s, fam, wt, maxW, maxH, o.size || 200, lh); const size = r.size; x.save(); x.font = `${wt} ${size}px "${fam}"`; x.fillStyle = o.color || '#fff'; x.textAlign = o.align || 'center'; x.textBaseline = 'middle'; if (o.alpha != null) x.globalAlpha *= o.alpha; if (o.shadow) { x.shadowColor = o.shadow; x.shadowBlur = size * .25; }
+    if ('letterSpacing' in x && o.track) x.letterSpacing = (o.track * size) + 'px'; const n = r.lines.length; const y0 = o.y - (n - 1) * size * lh / 2;
+    r.lines.forEach((ln, i) => { const yy = y0 + i * size * lh; if (o.stroke) { x.lineWidth = o.stroke * size; x.strokeStyle = o.strokeColor || '#000'; x.lineJoin = 'round'; x.strokeText(ln, o.x, yy); } if (!o.outlineOnly) x.fillText(ln, o.x, yy); }); x.restore(); return { h: n * size * lh, size, lines: r.lines }; },
+  /* cover-fit an image into a box with optional zoom/pan/radius */
+  img(x, im, bx, by, bw, bh, o = {}) { if (!im) return; const iw = im.naturalWidth || im.videoWidth || im.width, ih = im.naturalHeight || im.videoHeight || im.height; if (!iw) return; const z = o.z || 1; const s = Math.max(bw / iw, bh / ih) * z;
+    x.save(); if (o.r) { roundRect(x, bx, by, bw, bh, o.r); x.clip(); } else { x.beginPath(); x.rect(bx, by, bw, bh); x.clip(); } const dw = iw * s, dh = ih * s; x.drawImage(im, bx + (bw - dw) / 2 + (o.px || 0) * bw, by + (bh - dh) / 2 + (o.py || 0) * bh, dw, dh); x.restore(); },
+  logo(x, im, cx, cy, size, alpha = 1) { if (!im) return; const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; if (!iw) return; const s = size / Math.max(iw, ih); x.save(); x.globalAlpha *= alpha; x.drawImage(im, cx - iw * s / 2, cy - ih * s / 2, iw * s, ih * s); x.restore(); },
+  pill(x, cx, cy, w, h, fill) { x.fillStyle = fill; roundRect(x, cx - w / 2, cy - h / 2, w, h, h / 2); x.fill(); },
+  star(x, cx, cy, r1, r2, n, rot = 0) { x.beginPath(); for (let i = 0; i < n * 2; i++) { const r = i % 2 ? r2 : r1, a = rot + i * Math.PI / n; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath(); },
+  grain(x, W, H, a = .05, seed = 1) { const R = rng(seed + Math.floor(performance.now() / 80)); x.save(); x.globalAlpha = a; for (let i = 0; i < 260; i++) { x.fillStyle = R() > .5 ? '#fff' : '#000'; x.fillRect(R() * W, R() * H, 2, 2); } x.restore(); },
+};
+/* ---------- backgrounds ---------- */
+const TPL_BG = {
+  solid(x, W, H, t, p) { x.fillStyle = p.bg; x.fillRect(0, 0, W, H); const g = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) / 1.6); g.addColorStop(0, TK.rgba(p.bg2, .55)); g.addColorStop(1, TK.rgba(p.bg, 0)); x.fillStyle = g; x.fillRect(0, 0, W, H); TK.grain(x, W, H, .035); },
+  mesh(x, W, H, t, p) { x.fillStyle = p.bg; x.fillRect(0, 0, W, H); const S = Math.max(W, H); [[p.ac, .22, .3, .45], [p.ac2, .78, .7, .5], [p.bg2, .5, .2, .7]].forEach(([c, fx, fy, r], i) => { const cx = W * (fx + .12 * Math.sin(t * .5 + i * 2)), cy = H * (fy + .12 * Math.cos(t * .4 + i)); const g = x.createRadialGradient(cx, cy, 0, cx, cy, S * r); g.addColorStop(0, TK.rgba(c, .55)); g.addColorStop(1, TK.rgba(c, 0)); x.fillStyle = g; x.fillRect(0, 0, W, H); }); },
+  grid(x, W, H, t, p) { x.fillStyle = p.bg; x.fillRect(0, 0, W, H); const hz = H * .55; const g = x.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, p.bg); g.addColorStop(1, TK.rgba(p.ac, .25)); x.fillStyle = g; x.fillRect(0, 0, W, hz);
+    x.strokeStyle = TK.rgba(p.ac, .45); x.lineWidth = Math.max(1, W / 900); for (let i = -14; i <= 14; i++) { x.beginPath(); x.moveTo(W / 2 + i * W * .02, hz); x.lineTo(W / 2 + i * W * .16, H); x.stroke(); } for (let k = 0; k < 14; k++) { const f = ((k + (t * .9) % 1) / 14); const y = hz + (H - hz) * f * f; x.globalAlpha = f; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); } x.globalAlpha = 1; },
+  rays(x, W, H, t, p) { x.fillStyle = p.bg; x.fillRect(0, 0, W, H); x.save(); x.translate(W / 2, H / 2); x.rotate(t * .12); const R = Math.hypot(W, H); x.fillStyle = TK.rgba(p.bg2, .9); for (let i = 0; i < 18; i++) { x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * TAU / 18, i * TAU / 18 + TAU / 36); x.fill(); } x.restore(); const g = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, R / 2); g.addColorStop(0, TK.rgba(p.ac, .25)); g.addColorStop(1, TK.rgba(p.bg, .6)); x.fillStyle = g; x.fillRect(0, 0, W, H); },
+  dots(x, W, H, t, p) { x.fillStyle = p.bg; x.fillRect(0, 0, W, H); const s = TK.S(W, H) / 22; for (let yy = s / 2; yy < H; yy += s) for (let xx = s / 2; xx < W; xx += s) { const d = Math.hypot(xx - W / 2, yy - H / 2) / Math.hypot(W, H); const r = s * .16 * (1 + .6 * Math.sin(t * 2 - d * 14)); x.fillStyle = TK.rgba(p.ac, .18 + .2 * Math.sin(t * 2 - d * 14)); x.beginPath(); x.arc(xx, yy, Math.max(.5, r), 0, TAU); x.fill(); } },
+  aurora(x, W, H, t, p) { x.fillStyle = p.bg; x.fillRect(0, 0, W, H); [p.ac, p.ac2, p.bg2].forEach((c, i) => { x.beginPath(); x.moveTo(0, H); for (let k = 0; k <= 40; k++) { const xx = W * k / 40; x.lineTo(xx, H * (.45 + i * .1) + Math.sin(k * .35 + t * (.6 + i * .2) + i) * H * .08); } x.lineTo(W, H); x.closePath(); const g = x.createLinearGradient(0, H * .3, 0, H); g.addColorStop(0, TK.rgba(c, .5)); g.addColorStop(1, TK.rgba(c, 0)); x.fillStyle = g; x.fill(); }); },
+  stripes(x, W, H, t, p) { x.fillStyle = p.bg; x.fillRect(0, 0, W, H); const s = TK.S(W, H) / 9; x.save(); x.strokeStyle = TK.rgba(p.bg2, 1); x.lineWidth = s * .35; const off = (t * s * .6) % s; for (let k = -H; k < W + H; k += s) { x.beginPath(); x.moveTo(k + off, 0); x.lineTo(k + off - H, H); x.stroke(); } x.restore(); },
+  bokeh(x, W, H, t, p) { TPL_BG.solid(x, W, H, t, p); const R = rng(7); for (let i = 0; i < 26; i++) { const r = TK.S(W, H) * (.03 + R() * .09); const cx = (R() * W + t * 14 * (R() - .5) * 4 + W) % W, cy = (R() * H - t * 10 * (.5 + R()) + H * 2) % H; const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); const c = R() > .5 ? p.ac : p.ac2; g.addColorStop(0, TK.rgba(c, .32)); g.addColorStop(1, TK.rgba(c, 0)); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.fill(); } },
+  paper(x, W, H, t, p) { x.fillStyle = p.bg; x.fillRect(0, 0, W, H); const R = rng(3); x.fillStyle = TK.rgba(p.ink, .05); for (let i = 0; i < 900; i++) x.fillRect(R() * W, R() * H, 1.5, 1.5); x.strokeStyle = TK.rgba(p.ink, .06); x.lineWidth = 1; for (let i = 0; i < 30; i++) { const y = R() * H; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y + (R() - .5) * 8); x.stroke(); } },
+  spot(x, W, H, t, p) { x.fillStyle = p.bg; x.fillRect(0, 0, W, H); const cx = W * (.5 + .18 * Math.sin(t * .6)), g = x.createRadialGradient(cx, H * .45, 0, cx, H * .45, TK.S(W, H) * .75); g.addColorStop(0, TK.rgba(p.bg2, 1)); g.addColorStop(.5, TK.rgba(p.bg2, .35)); g.addColorStop(1, TK.rgba(p.bg, 0)); x.fillStyle = g; x.fillRect(0, 0, W, H); TK.grain(x, W, H, .03); },
+  waves(x, W, H, t, p) { x.fillStyle = p.bg; x.fillRect(0, 0, W, H); x.lineWidth = Math.max(1, TK.S(W, H) / 400); for (let i = 0; i < 22; i++) { x.strokeStyle = TK.rgba(i % 2 ? p.ac : p.ac2, .08 + i / 22 * .18); x.beginPath(); for (let k = 0; k <= 60; k++) { const xx = W * k / 60; x.lineTo(xx, H * .2 + i * H * .03 + Math.sin(k * .2 + t + i * .3) * H * .04); } x.stroke(); } },
+  confetti(x, W, H, t, p) { TPL_BG.solid(x, W, H, t, p); const R = rng(11); const cols = [p.ac, p.ac2, p.ink]; for (let i = 0; i < 70; i++) { const cx = R() * W, sp = .3 + R(); const cy = ((R() * H + t * H * .12 * sp) % (H * 1.1)) - H * .05; x.save(); x.translate(cx, cy); x.rotate(t * (R() - .5) * 4 + R() * 6); x.fillStyle = TK.rgba(cols[i % 3], .75); const s = TK.S(W, H) * .012; x.fillRect(-s, -s * .4, s * 2, s * .8); x.restore(); } },
+};
+/* brand kit (stored by Creator tools / Brand kit page) */
+function brandInfo() { const B = typeof BRAND !== 'undefined' ? BRAND : {}; const logoEl = B.logoImg && (B.logoImg.naturalWidth || 0) > 0 ? B.logoImg : null; return { name: B.name || '', colors: [B.c1, B.c2, B.c3, B.c4].filter(Boolean), font: B.font || '', logoEl, has: !!(B.c1 || B.name || logoEl) }; }
+/* ---------- default media (placeholder photo / logo) ---------- */
+const TPL_CACHE = { ph: {}, logo: null, pts: new WeakMap() };
+function tplPlaceholder(i, kind) { const key = (kind || ['ocean', 'city', 'mountains', 'forest', 'desert', 'neon'][i % 6]) + i; if (TPL_CACHE.ph[key]) return TPL_CACHE.ph[key]; const c = makeCanvas(960, 640); const x = c.getContext('2d');
+  try { renderStock(x, 960, 640, key.replace(/\d+$/, ''), i * 7 + 3, { z: 1, x: 0, y: 0, r: 0 }, { tm: 2 }); } catch (_) { const g = x.createLinearGradient(0, 0, 960, 640); g.addColorStop(0, `hsl(${i * 57 % 360},60%,55%)`); g.addColorStop(1, `hsl(${(i * 57 + 80) % 360},60%,25%)`); x.fillStyle = g; x.fillRect(0, 0, 960, 640); }
+  TPL_CACHE.ph[key] = c; return c; }
+function tplDefaultLogo(name) { const brand = brandInfo(); if (brand.logoEl) return brand.logoEl; const nm = name || brand.name || 'Cutline'; if (TPL_CACHE.logo && TPL_CACHE.logo._n === nm) return TPL_CACHE.logo;
+  const c = makeCanvas(512, 512), x = c.getContext('2d'); const g = x.createLinearGradient(60, 60, 452, 452); g.addColorStop(0, '#8b5cf6'); g.addColorStop(1, '#ec4899'); x.fillStyle = g; roundRect(x, 56, 56, 400, 400, 110); x.fill();
+  x.fillStyle = '#fff'; x.font = '800 230px "Syne"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(nm.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(), 256, 268); c._n = nm; TPL_CACHE.logo = c; return c; }
+function tplLogoPoints(im, n = 900) { if (TPL_CACHE.pts.has(im)) return TPL_CACHE.pts.get(im); const S = 120; const c = makeCanvas(S, S), x = c.getContext('2d'); const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; const s = S / Math.max(iw, ih); x.drawImage(im, (S - iw * s) / 2, (S - ih * s) / 2, iw * s, ih * s);
+  let d; try { d = x.getImageData(0, 0, S, S).data; } catch (_) { d = null; } const pts = []; if (d) for (let y = 0; y < S; y += 2) for (let xx = 0; xx < S; xx += 2) { const k = (y * S + xx) * 4; if (d[k + 3] > 120) pts.push([xx / S - .5, y / S - .5, `rgb(${d[k]},${d[k + 1]},${d[k + 2]})`]); }
+  const R = rng(5); while (pts.length > n) pts.splice(Math.floor(R() * pts.length), 1); TPL_CACHE.pts.set(im, pts); return pts; }
+
+/* ============ TEMPLATE SCENES: 32 motion designs. (x, W, H, lt, D, d, p) ============ */
+const TS = {};
+const _H = d => TK.font(d, 'h'), _B = d => TK.font(d, 'b');
+function _img(d, i) { return (d.img && d.img[i]) || tplPlaceholder(i); }
+function _logo(d) { return d.logo || tplDefaultLogo(d.brand); }
+/* ---- LOGO REVEALS ---- */
+TS.lightSweep = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H); const a = E.back(TK.ap(lt, .2, .9)), o = TK.out(lt, D, .5); const lg = S * .34;
+  x.save(); x.globalAlpha = o; x.translate(W / 2, H * .44); x.scale(.6 + .4 * a, .6 + .4 * a); TK.logo(x, _logo(d), 0, 0, lg, TK.ap(lt, .2, .5)); x.restore();
+  const sw = TK.ap(lt, 1, 1.1); if (sw > 0 && sw < 1) { x.save(); x.globalCompositeOperation = 'lighter'; const sx = W * (-.2 + sw * 1.4); const g = x.createLinearGradient(sx - S * .15, 0, sx + S * .15, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.translate(sx, H / 2); x.rotate(.35); x.fillRect(-S * .15, -H, S * .3, H * 2); x.restore(); }
+  TK.text(x, d.t1, { x: W / 2, y: H * .44 + lg * .72, w: W * .8, h: S * .12, fam: _H(d), color: p.ink, alpha: TK.ap(lt, 1.1, .6) * o, track: .08 });
+  TK.text(x, d.t2, { x: W / 2, y: H * .44 + lg * .72 + S * .1, w: W * .7, h: S * .05, fam: _B(d), wt: 500, color: TK.rgba(p.ink, .7), alpha: TK.ap(lt, 1.5, .6) * o, track: .25 }); };
+TS.shatter = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), im = _logo(d), lg = S * .36, n = 7; const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; const sc = lg / Math.max(iw, ih); const dw = iw * sc, dh = ih * sc; const R = rng(9); const o = TK.out(lt, D, .5);
+  x.save(); x.globalAlpha = o; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const a = E.out(TK.ap(lt, .1 + R() * .7, .9)); const fx = (R() - .5) * W * 1.4, fy = (R() - .5) * H * 1.4, rot = (R() - .5) * 6; const cx = W / 2 - dw / 2 + (i + .5) * dw / n, cy = H * .42 - dh / 2 + (j + .5) * dh / n;
+    x.save(); x.translate(lerp(cx + fx, cx, a), lerp(cy + fy, cy, a)); x.rotate(rot * (1 - a)); x.globalAlpha = o * a; x.drawImage(im, i * iw / n, j * ih / n, iw / n, ih / n, -dw / n / 2 - .5, -dh / n / 2 - .5, dw / n + 1, dh / n + 1); x.restore(); } x.restore();
+  const f = TK.ap(lt, 1.3, .25); if (f > 0 && f < 1) { x.fillStyle = TK.rgba('#ffffff', .35 * (1 - f)); x.fillRect(0, 0, W, H); }
+  TK.text(x, d.t1, { x: W / 2, y: H * .42 + dh * .66 + S * .02, w: W * .8, h: S * .11, fam: _H(d), color: p.ink, alpha: TK.ap(lt, 1.4, .5) * o }); };
+TS.glitch = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), lg = S * .34; const g = lt < 1.4 ? (Math.sin(lt * 40) > .3 ? 1 : 0) * (1 - lt / 1.4) : (lt % 2.3 < .08 ? .6 : 0); const o = TK.out(lt, D, .3); const im = _logo(d);
+  x.save(); x.globalAlpha = o * TK.ap(lt, 0, .15); x.globalCompositeOperation = 'lighter'; [[-1, '#ff2a6d'], [1, '#05d9e8']].forEach(([s, c]) => { x.save(); x.globalAlpha *= .55 * (g > 0 ? 1 : .15); x.filter = 'none'; TK.logo(x, im, W / 2 + s * g * S * .03, H * .42, lg); x.restore(); }); x.restore();
+  x.save(); x.globalAlpha = o * TK.ap(lt, .1, .2); TK.logo(x, im, W / 2, H * .42, lg); if (g > 0) { const R = rng(Math.floor(lt * 30)); for (let i = 0; i < 6; i++) { const yy = H * .42 - lg / 2 + R() * lg, hh = R() * S * .03; x.drawImage(x.canvas, 0, yy, W, hh, (R() - .5) * S * .08, yy, W, hh); } } x.restore();
+  TK.text(x, d.t1, { x: W / 2, y: H * .42 + lg * .72, w: W * .8, h: S * .1, fam: _H(d), color: p.ink, alpha: TK.ap(lt, .8, .3) * o, track: .12 }); TK.text(x, d.t2, { x: W / 2, y: H * .42 + lg * .72 + S * .085, w: W * .7, h: S * .045, fam: _B(d), wt: 600, color: p.ac, alpha: TK.ap(lt, 1.1, .3) * o, track: .3 }); };
+TS.inkBloom = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), R = rng(4); const o = TK.out(lt, D, .5); x.save(); x.fillStyle = p.ac; for (let i = 0; i < 9; i++) { const a = E.out(TK.ap(lt, i * .08, 1)); const cx = W / 2 + (R() - .5) * S * .5, cy = H / 2 + (R() - .5) * S * .4; x.beginPath(); x.arc(cx, cy, a * S * (.25 + R() * .45), 0, TAU); x.fill(); } x.restore();
+  const lg = S * .3; const a2 = E.back(TK.ap(lt, .8, .7)); x.save(); x.globalAlpha = o; x.translate(W / 2, H * .43); x.scale(a2, a2); x.fillStyle = p.bg; x.beginPath(); x.arc(0, 0, lg * .72, 0, TAU); x.fill(); TK.logo(x, _logo(d), 0, 0, lg); x.restore();
+  TK.text(x, d.t1, { x: W / 2, y: H * .43 + lg * .95, w: W * .8, h: S * .1, fam: _H(d), color: p.bg, alpha: TK.ap(lt, 1.2, .5) * o }); };
+TS.particleForm = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), lg = S * .42, im = _logo(d); const pts = tplLogoPoints(im); const a = E.inOut(TK.ap(lt, .1, 1.7)); const o = TK.out(lt, D, .5); const R = rng(2); const r = Math.max(1.2, S / 300);
+  x.save(); x.globalAlpha = o; pts.forEach(([px, py, c]) => { const sx = (R() - .5) * W * 1.6 + W / 2, sy = (R() - .5) * H * 1.6 + H / 2; const tx = W / 2 + px * lg, ty = H * .42 + py * lg; const sw = Math.sin(lt * 3 + sx) * S * .004 * (1 - a); x.fillStyle = a > .9 ? c : (R() > .5 ? p.ac : p.ac2); x.fillRect(lerp(sx, tx, a) + sw, lerp(sy, ty, a), r * 1.6, r * 1.6); }); x.restore();
+  TK.logo(x, im, W / 2, H * .42, lg, TK.ap(lt, 1.7, .4) * o); TK.text(x, d.t1, { x: W / 2, y: H * .42 + lg * .64, w: W * .8, h: S * .09, fam: _H(d), color: p.ink, alpha: TK.ap(lt, 1.9, .5) * o, track: .06 }); };
+TS.ringPop = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), lg = S * .28, o = TK.out(lt, D, .4); x.save(); x.globalAlpha = o; x.lineCap = 'round';
+  [[p.ac, .62, 0], [p.ac2, .74, .15], [p.ink, .86, .3]].forEach(([c, r, t0]) => { const a = E.out(TK.ap(lt, t0, 1.1)); x.strokeStyle = c; x.lineWidth = S * .012; x.beginPath(); x.arc(W / 2, H * .42, lg * r, -Math.PI / 2 + lt * .6, -Math.PI / 2 + lt * .6 + TAU * a); x.stroke(); });
+  const b = E.back(TK.ap(lt, .7, .6)); x.translate(W / 2, H * .42); x.scale(b, b); TK.logo(x, _logo(d), 0, 0, lg * .95); x.restore();
+  TK.text(x, d.t1, { x: W / 2, y: H * .42 + lg * 1.15, w: W * .8, h: S * .1, fam: _H(d), color: p.ink, alpha: TK.ap(lt, 1.1, .5) * o }); TK.text(x, d.t2, { x: W / 2, y: H * .42 + lg * 1.15 + S * .085, w: W * .7, h: S * .045, fam: _B(d), wt: 500, color: TK.rgba(p.ink, .65), alpha: TK.ap(lt, 1.4, .5) * o, track: .2 }); };
+TS.cardFlip = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), cw = S * .52, ch = S * .52, o = TK.out(lt, D, .4); const a = E.out(TK.ap(lt, .1, 1.3)); const ang = (1 - a) * Math.PI * 1.5; const sx = Math.cos(ang);
+  x.save(); x.globalAlpha = o; x.translate(W / 2, H * .43); x.scale(Math.abs(sx) || .001, 1); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = S * .06; x.shadowOffsetY = S * .02; x.fillStyle = sx > 0 ? p.ink : p.ac; roundRect(x, -cw / 2, -ch / 2, cw, ch, S * .06); x.fill(); x.shadowColor = 'transparent'; if (sx > 0) TK.logo(x, _logo(d), 0, 0, cw * .7); x.restore();
+  TK.text(x, d.t1, { x: W / 2, y: H * .43 + ch * .72, w: W * .85, h: S * .1, fam: _H(d), color: p.ink, alpha: TK.ap(lt, 1.2, .5) * o }); };
+TS.neon = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .3); const fl = lt < 1.2 ? (Math.sin(lt * 53) > 0 ? 1 : .15) : (Math.sin(lt * 9) > .97 ? .3 : 1);
+  x.save(); x.globalAlpha = o * fl; TK.text(x, d.t1, { x: W / 2, y: H * .44, w: W * .86, h: S * .3, fam: _H(d), color: '#fff', shadow: p.ac, wt: 800 }); x.restore();
+  x.save(); x.globalAlpha = o * fl * .9; TK.text(x, d.t1, { x: W / 2, y: H * .44, w: W * .86, h: S * .3, fam: _H(d), color: 'rgba(0,0,0,0)', stroke: .05, strokeColor: p.ac, outlineOnly: true, shadow: p.ac }); x.restore();
+  TK.text(x, d.t2, { x: W / 2, y: H * .44 + S * .22, w: W * .7, h: S * .06, fam: _B(d), wt: 600, color: p.ac2, shadow: p.ac2, alpha: TK.ap(lt, 1.2, .4) * o, track: .3 }); };
+/* ---- KINETIC TYPE ---- */
+TS.slamStack = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .35); const words = [d.t1, d.t2, d.t3].filter(Boolean); const n = words.length; const bh = H * .7 / Math.max(1, n);
+  words.forEach((w, i) => { const a = TK.ap(lt, .15 + i * .35, .35); if (!a) return; const s = 1 + 1.4 * (1 - E.out(a)); const y = H * .15 + bh * (i + .5); x.save(); x.globalAlpha = o * Math.min(1, a * 2); x.translate(W / 2, y); x.scale(s, s); if (i === 1) { x.fillStyle = p.ac; const tw = W * .82; x.fillRect(-tw / 2, -bh * .42, tw, bh * .84); }
+    TK.text(x, String(w).toUpperCase(), { x: 0, y: 0, w: W * .78, h: bh * .8, fam: _H(d), color: i === 1 ? p.bg : p.ink, wt: 900 }); x.restore(); if (a < .3) { x.fillStyle = TK.rgba(p.ink, .12 * (1 - a / .3)); x.fillRect(0, 0, W, H); } }); };
+TS.maskReveal = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const a = E.inOut(TK.ap(lt, .2, .8)); const y = H * .45;
+  x.save(); x.beginPath(); x.rect(0, y - S * .2, W, S * .4); x.clip(); TK.text(x, d.t1, { x: W / 2, y: y + (1 - a) * S * .3, w: W * .86, h: S * .32, fam: _H(d), color: p.ink, alpha: o }); x.restore();
+  const b = E.inOut(TK.ap(lt, .05, .5)) - E.inOut(TK.ap(lt, .6, .5)); x.fillStyle = p.ac; x.fillRect(W / 2 - W * .43 + (b < 0 ? 0 : 0), y + S * .2, W * .86 * E.out(TK.ap(lt, .1, .7)), S * .012);
+  x.save(); x.beginPath(); x.rect(0, y + S * .22, W, S * .12); x.clip(); TK.text(x, d.t2, { x: W / 2, y: y + S * .28 - (1 - E.out(TK.ap(lt, .7, .6))) * S * .12, w: W * .8, h: S * .06, fam: _B(d), wt: 500, color: TK.rgba(p.ink, .75), alpha: o, track: .1 }); x.restore(); };
+TS.typewriter = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .3); const full = String(d.t1 || ''); const cps = Math.max(10, full.length / Math.max(1, D * .55)); const n = Math.floor(Math.max(0, lt - .2) * cps); const s = full.slice(0, n);
+  x.save(); x.globalAlpha = o; x.font = `700 10px "${_H(d)}"`; const r = fitFont(x, full, _H(d), 700, W * .8, H * .55, S * .14, 1.2); x.font = `700 ${r.size}px "${_H(d)}"`; x.fillStyle = p.ink; x.textBaseline = 'middle'; x.textAlign = 'left'; const lines = wrapText(x, s, W * .8);
+  const y0 = H / 2 - (r.lines.length - 1) * r.size * 1.2 / 2; lines.forEach((ln, i) => x.fillText(ln, W * .1, y0 + i * r.size * 1.2)); const last = lines[lines.length - 1] || ''; if (Math.floor(lt * 2.5) % 2 === 0 || n < full.length) { x.fillStyle = p.ac; x.fillRect(W * .1 + x.measureText(last).width + r.size * .08, y0 + (Math.max(1, lines.length) - 1) * r.size * 1.2 - r.size * .45, r.size * .08, r.size * .9); } x.restore();
+  TK.text(x, d.t2, { x: W * .1, y: H * .85, w: W * .8, h: S * .05, fam: _B(d), wt: 600, color: p.ac, align: 'left', alpha: TK.ap(lt, D * .6, .5) * o, track: .2 }); };
+TS.bigNumber = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const raw = String(d.num ?? '100'); const m = raw.match(/^([^\d-]*)(-?[\d.,]+)(.*)$/); const tgt = m ? parseFloat(m[2].replace(/,/g, '')) : 0; const dec = m && m[2].includes('.') ? m[2].split('.')[1].length : 0;
+  const a = E.out(TK.ap(lt, .2, Math.min(2, D * .5))); const val = m ? m[1] + (tgt * a).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + m[3] : raw;
+  x.save(); x.strokeStyle = TK.rgba(p.ac, .25); x.lineWidth = S * .02; x.beginPath(); x.arc(W / 2, H * .42, S * .32, 0, TAU); x.stroke(); x.strokeStyle = p.ac; x.lineCap = 'round'; x.beginPath(); x.arc(W / 2, H * .42, S * .32, -Math.PI / 2, -Math.PI / 2 + TAU * a); x.stroke(); x.restore();
+  TK.text(x, val, { x: W / 2, y: H * .42, w: S * .5, h: S * .22, fam: _H(d), color: p.ink, alpha: o }); TK.text(x, d.t1, { x: W / 2, y: H * .42 + S * .44, w: W * .8, h: S * .08, fam: _B(d), wt: 700, color: p.ink, alpha: TK.ap(lt, .5, .5) * o }); TK.text(x, d.t2, { x: W / 2, y: H * .42 + S * .52, w: W * .7, h: S * .045, fam: _B(d), wt: 500, color: TK.rgba(p.ink, .6), alpha: TK.ap(lt, .8, .5) * o }); };
+TS.outlineFill = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .35); const a = E.inOut(TK.ap(lt, .5, 1.2)); const box = { x: W / 2, y: H * .45, w: W * .9, h: S * .34, fam: _H(d), wt: 900 };
+  x.save(); x.globalAlpha = o; TK.text(x, String(d.t1).toUpperCase(), { ...box, color: 'rgba(0,0,0,0)', stroke: .035, strokeColor: p.ink, outlineOnly: true }); x.beginPath(); x.rect(0, H * .45 + S * .2 - a * S * .42, W, S * .42); x.clip(); TK.text(x, String(d.t1).toUpperCase(), { ...box, color: p.ac }); x.restore();
+  TK.text(x, d.t2, { x: W / 2, y: H * .45 + S * .26, w: W * .7, h: S * .05, fam: _B(d), wt: 600, color: TK.rgba(p.ink, .8), alpha: TK.ap(lt, 1.3, .5) * o, track: .25 }); };
+TS.wordSpin = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .3); const words = (d.items && d.items.length ? d.items : ['faster', 'smarter', 'louder']).filter(Boolean); const per = Math.max(.8, (D - 1) / words.length); const i = Math.min(words.length - 1, Math.floor(Math.max(0, lt - .5) / per)); const lt2 = Math.max(0, lt - .5) - i * per; const a = E.back(clamp(lt2 / .4));
+  const port = W < H; TK.text(x, d.t1, { x: W / 2, y: H * (port ? .36 : .38), w: W * .85, h: S * .11, fam: _B(d), wt: 600, color: TK.rgba(p.ink, .8), alpha: TK.ap(lt, 0, .4) * o });
+  x.save(); x.beginPath(); x.rect(0, H * .44, W, S * .24); x.clip(); x.globalAlpha = o; TK.text(x, words[i], { x: W / 2, y: H * .44 + S * .12 + (1 - a) * S * .24, w: W * .88, h: S * .2, fam: _H(d), color: p.ac }); x.restore(); };
+/* ---- PROMOS & SALES ---- */
+TS.saleBurst = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .35); const a = E.back(TK.ap(lt, .15, .6)); const port = W < H; const cx = port ? W / 2 : W * .32, cy = port ? H * .34 : H / 2;
+  x.save(); x.globalAlpha = o; x.translate(cx, cy); x.rotate(lt * .4); x.scale(a, a); x.fillStyle = p.ac; TK.star(x, 0, 0, S * .3, S * .25, 16); x.fill(); x.restore();
+  x.save(); x.globalAlpha = o; x.translate(cx, cy); x.scale(a, a); x.rotate(-.08); TK.text(x, d.num || '50%', { x: 0, y: -S * .03, w: S * .4, h: S * .17, fam: _H(d), color: p.bg, wt: 900 }); TK.text(x, d.t3 || 'OFF', { x: 0, y: S * .1, w: S * .3, h: S * .07, fam: _H(d), color: p.bg, wt: 900, track: .2 }); x.restore();
+  const tx = port ? W / 2 : W * .7, tw = port ? W * .85 : W * .5, al = port ? 'center' : 'center'; TK.text(x, d.t1, { x: tx, y: port ? H * .64 : H * .38, w: tw, h: S * .2, fam: _H(d), color: p.ink, alpha: TK.ap(lt, .5, .4) * o, align: al });
+  TK.text(x, d.t2, { x: tx, y: port ? H * .76 : H * .56, w: tw, h: S * .06, fam: _B(d), wt: 500, color: TK.rgba(p.ink, .7), alpha: TK.ap(lt, .8, .4) * o });
+  if (d.cta) { const b = E.back(TK.ap(lt, 1.1, .5)); x.save(); x.globalAlpha = o; x.translate(tx, port ? H * .86 : H * .7); x.scale(b, b); TK.pill(x, 0, 0, S * .34, S * .09, p.ac2); TK.text(x, d.cta, { x: 0, y: 0, w: S * .28, h: S * .05, fam: _B(d), wt: 800, color: p.bg }); x.restore(); } };
+TS.productHero = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const port = W < H; const fw = port ? W * .78 : W * .42, fh = port ? H * .42 : H * .7; const fx = port ? (W - fw) / 2 : W * .07, fy = port ? H * .08 : (H - fh) / 2; const a = E.out(TK.ap(lt, .1, .8));
+  x.save(); x.globalAlpha = o; x.translate(0, (1 - a) * S * .1); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = S * .05; x.fillStyle = p.bg2; roundRect(x, fx, fy, fw, fh, S * .04); x.fill(); x.shadowColor = 'transparent'; TK.img(x, _img(d, 0), fx, fy, fw, fh, { r: S * .04, z: 1.05 + lt * .02 }); x.restore();
+  const tg = E.back(TK.ap(lt, .9, .5)); x.save(); x.globalAlpha = o; x.translate(fx + fw * .82, fy + fh * .12); x.rotate(.12); x.scale(tg, tg); x.fillStyle = p.ac; x.beginPath(); x.arc(0, 0, S * .1, 0, TAU); x.fill(); TK.text(x, d.num || '$49', { x: 0, y: 0, w: S * .16, h: S * .08, fam: _H(d), color: p.bg }); x.restore();
+  const tx = port ? W / 2 : W * .73, tw = port ? W * .84 : W * .42, ty = port ? H * .62 : H * .36; TK.text(x, d.t1, { x: tx, y: ty, w: tw, h: S * .2, fam: _H(d), color: p.ink, alpha: TK.ap(lt, .4, .5) * o });
+  TK.text(x, d.t2, { x: tx, y: ty + S * .17, w: tw, h: S * .1, fam: _B(d), wt: 500, color: TK.rgba(p.ink, .72), alpha: TK.ap(lt, .6, .5) * o, lh: 1.3 });
+  if (d.cta) { const b = E.back(TK.ap(lt, 1.2, .5)); x.save(); x.globalAlpha = o; x.translate(tx, ty + S * .32); x.scale(b, b); TK.pill(x, 0, 0, S * .36, S * .09, p.ac); TK.text(x, d.cta, { x: 0, y: 0, w: S * .3, h: S * .05, fam: _B(d), wt: 800, color: p.bg }); x.restore(); } };
+TS.featureTiles = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const items = (d.items || []).filter(Boolean).slice(0, 4); const port = W < H; const n = items.length || 1; const cols = port ? 1 : Math.min(n, 4); const rows = Math.ceil(n / cols);
+  TK.text(x, d.t1, { x: W / 2, y: H * .16, w: W * .86, h: S * .12, fam: _H(d), color: p.ink, alpha: TK.ap(lt, 0, .4) * o });
+  const gw = W * .86, gh = H * .62, tw = gw / cols - S * .03, th = Math.min(gh / rows - S * .03, port ? S * .3 : S * .5); items.forEach((it, i) => { const c = i % cols, r = Math.floor(i / cols); const a = E.back(TK.ap(lt, .35 + i * .18, .5)); const bx = W * .07 + c * (gw / cols) + S * .015, by = H * .3 + r * (th + S * .03);
+    x.save(); x.globalAlpha = o * Math.min(1, a); x.translate(bx + tw / 2, by + th / 2); x.scale(.8 + .2 * a, .8 + .2 * a); x.fillStyle = TK.rgba(p.ink, .06); x.strokeStyle = TK.rgba(p.ink, .14); x.lineWidth = 1.5; roundRect(x, -tw / 2, -th / 2, tw, th, S * .03); x.fill(); x.stroke();
+    x.fillStyle = i % 2 ? p.ac2 : p.ac; x.beginPath(); x.arc(0, -th * .18, Math.min(tw, th) * .14, 0, TAU); x.fill(); TK.text(x, String(i + 1), { x: 0, y: -th * .18, w: tw * .2, h: th * .14, fam: _H(d), color: p.bg }); TK.text(x, it, { x: 0, y: th * .2, w: tw * .84, h: th * .34, fam: _B(d), wt: 700, color: p.ink }); x.restore(); }); };
+TS.ctaSplash = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const a = E.out(TK.ap(lt, 0, .7)); x.save(); x.fillStyle = p.ac; x.beginPath(); x.arc(W / 2, H / 2, a * Math.hypot(W, H) * .55, 0, TAU); x.fill(); x.restore();
+  TK.text(x, d.t1, { x: W / 2, y: H * .4, w: W * .84, h: S * .22, fam: _H(d), color: p.bg, alpha: TK.ap(lt, .4, .4) * o }); const b = E.back(TK.ap(lt, .8, .5)); const pulse = 1 + .04 * Math.sin(lt * 6);
+  x.save(); x.globalAlpha = o; x.translate(W / 2, H * .62); x.scale(b * pulse, b * pulse); TK.pill(x, 0, 0, S * .46, S * .11, p.bg); TK.text(x, d.cta || d.t2, { x: 0, y: 0, w: S * .38, h: S * .06, fam: _B(d), wt: 800, color: p.ac }); x.restore();
+  TK.text(x, d.t3, { x: W / 2, y: H * .76, w: W * .7, h: S * .05, fam: _B(d), wt: 600, color: TK.rgba(p.bg, .85), alpha: TK.ap(lt, 1.1, .4) * o, track: .1 }); };
+/* ---- SOCIAL ---- */
+TS.socialCard = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const cw = Math.min(W * .8, S * .78), ch = cw * 1.28; const cx = (W - cw) / 2, cy = (H - ch) / 2; const a = E.out(TK.ap(lt, .05, .7));
+  x.save(); x.globalAlpha = o; x.translate(0, (1 - a) * S * .2); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = S * .05; x.fillStyle = '#fff'; roundRect(x, cx, cy, cw, ch, S * .03); x.fill(); x.shadowColor = 'transparent';
+  x.fillStyle = p.ac; x.beginPath(); x.arc(cx + cw * .09, cy + cw * .08, cw * .045, 0, TAU); x.fill(); TK.logo(x, _logo(d), cx + cw * .09, cy + cw * .08, cw * .07); TK.text(x, d.t3 || '@yourchannel', { x: cx + cw * .16, y: cy + cw * .08, w: cw * .6, h: cw * .05, fam: 'Inter', wt: 700, color: '#111', align: 'left' });
+  TK.img(x, _img(d, 0), cx, cy + cw * .16, cw, cw * .9, { z: 1.03 + lt * .01 }); const heart = E.back(TK.ap(lt, 1.2, .4)); if (heart > 0) { x.save(); x.translate(cx + cw / 2, cy + cw * .61); x.scale(heart * (1 + .2 * Math.max(0, 1 - (lt - 1.2) * 2)), heart); x.globalAlpha = Math.max(0, 1 - Math.max(0, lt - 1.8)); x.fillStyle = '#ff3b5c'; x.font = `${cw * .25}px "Noto Color Emoji"`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('❤️', 0, 0); x.restore(); }
+  const likes = Math.floor(E.out(TK.ap(lt, 1.2, 1.5)) * (parseInt(String(d.num || '12840').replace(/\D/g, '')) || 0)); TK.text(x, '♥ ' + likes.toLocaleString() + ' likes', { x: cx + cw * .05, y: cy + cw * 1.11, w: cw * .9, h: cw * .05, fam: 'Inter', wt: 700, color: '#111', align: 'left' });
+  TK.text(x, d.t1, { x: cx + cw * .05, y: cy + cw * 1.19, w: cw * .9, h: cw * .05, fam: 'Inter', wt: 500, color: '#333', align: 'left' }); x.restore(); };
+TS.subscribe = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const a = E.back(TK.ap(lt, .1, .5)); const clicked = lt > 1.4; const bw = S * .56, bh = S * .14;
+  x.save(); x.globalAlpha = o; x.translate(W / 2, H * .52); x.scale(a, a); x.fillStyle = TK.rgba('#000', .3); roundRect(x, -bw / 2 - S * .2, -bh / 2 - S * .03, bw + S * .26, bh + S * .06, S * .05); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(-bw / 2 - S * .1, 0, bh * .42, 0, TAU); x.fill(); x.save(); x.beginPath(); x.arc(-bw / 2 - S * .1, 0, bh * .38, 0, TAU); x.clip(); TK.logo(x, _logo(d), -bw / 2 - S * .1, 0, bh * .8); x.restore();
+  const press = lt > 1.2 && lt < 1.45 ? .92 : 1; x.save(); x.scale(press, press); x.fillStyle = clicked ? '#3f3f46' : '#ff0033'; roundRect(x, -bw / 2 + S * .02, -bh / 2, bw, bh, bh / 2); x.fill(); TK.text(x, clicked ? (d.t2 || 'SUBSCRIBED') : (d.t1 || 'SUBSCRIBE'), { x: S * .02, y: 0, w: bw * .8, h: bh * .5, fam: 'Inter', wt: 800, color: '#fff' }); x.restore();
+  const bell = TK.ap(lt, 1.7, .4); if (bell > 0) { x.save(); x.translate(bw / 2 + S * .1, 0); x.rotate(Math.sin(lt * 25) * .4 * Math.max(0, 1 - (lt - 1.7) * 1.2)); x.scale(E.back(bell), E.back(bell)); x.font = `${bh * .8}px "Noto Color Emoji"`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🔔', 0, 0); x.restore(); } x.restore();
+  const cur = TK.ap(lt, .5, .7); if (lt < 1.6) { x.save(); x.globalAlpha = o; x.font = `${S * .09}px "Noto Color Emoji"`; x.textBaseline = 'top'; x.fillText('👆', lerp(W * .85, W / 2 + S * .05, E.inOut(cur)), lerp(H * .9, H * .52, E.inOut(cur))); x.restore(); }
+  TK.text(x, d.t3, { x: W / 2, y: H * .3, w: W * .8, h: S * .08, fam: _H(d), color: p.ink, alpha: TK.ap(lt, .2, .4) * o }); };
+TS.quote = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .45); const a = E.out(TK.ap(lt, 0, .6));
+  x.save(); x.globalAlpha = o * a * .9; x.fillStyle = p.ac; x.font = `900 ${S * .5}px "Playfair Display"`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('“', W / 2, H * .22 + (1 - a) * S * .05); x.restore();
+  const words = String(d.t1 || '').split(/\s+/); const k = Math.floor(E.lin(TK.ap(lt, .4, Math.max(.6, D * .45))) * words.length); TK.text(x, words.slice(0, Math.max(k, 0)).join(' ') + (k < words.length ? '' : ''), { x: W / 2, y: H * .5, w: W * .78, h: H * .34, fam: _H(d), wt: 700, color: p.ink, alpha: o, lh: 1.2, size: S * .1 });
+  x.fillStyle = p.ac; x.fillRect(W / 2 - S * .05 * TK.ap(lt, D * .5, .4), H * .74, S * .1 * TK.ap(lt, D * .5, .4), S * .006); TK.text(x, d.t2, { x: W / 2, y: H * .79, w: W * .7, h: S * .05, fam: _B(d), wt: 600, color: TK.rgba(p.ink, .75), alpha: TK.ap(lt, D * .5, .5) * o, track: .15 }); };
+TS.factCard = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const a = E.back(TK.ap(lt, .1, .6)); const cw = W * .84, ch = H * .62;
+  x.save(); x.globalAlpha = o; x.translate(W / 2, H / 2); x.rotate((1 - a) * -.15); x.scale(a, a); x.fillStyle = p.bg2; roundRect(x, -cw / 2, -ch / 2, cw, ch, S * .04); x.fill(); x.fillStyle = p.ac; roundRect(x, -cw / 2, -ch / 2, cw, S * .12, S * .04); x.fill(); x.fillRect(-cw / 2, -ch / 2 + S * .06, cw, S * .06);
+  TK.text(x, (d.t3 || 'Did you know?').toUpperCase(), { x: 0, y: -ch / 2 + S * .06, w: cw * .8, h: S * .06, fam: _H(d), color: p.bg, track: .15 }); TK.text(x, d.t1, { x: 0, y: S * .04, w: cw * .84, h: ch * .55, fam: _H(d), wt: 800, color: p.ink, lh: 1.15 }); TK.text(x, d.t2, { x: 0, y: ch / 2 - S * .07, w: cw * .8, h: S * .045, fam: _B(d), wt: 500, color: TK.rgba(p.ink, .6), alpha: TK.ap(lt, .9, .4) }); x.restore(); };
+/* ---- SLIDESHOWS ---- */
+TS.kenBurns = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .5); const z = 1.04 + .12 * (lt / D), px = .04 * Math.sin((d.seed || 0) + 1) * (lt / D); TK.img(x, _img(d, d.slot || 0), 0, 0, W, H, { z, px, py: -.02 * lt / D });
+  const g = x.createLinearGradient(0, H * .5, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const a = E.out(TK.ap(lt, .4, .7)); x.save(); x.globalAlpha = o * a; x.fillStyle = p.ac; x.fillRect(W * .07, H * .78 - S * .02, S * .08 * a, S * .008); TK.text(x, d.t1, { x: W * .07, y: H * .84, w: W * .86, h: S * .1, fam: _H(d), color: '#fff', align: 'left' }); TK.text(x, d.t2, { x: W * .07, y: H * .91, w: W * .86, h: S * .045, fam: _B(d), wt: 500, color: 'rgba(255,255,255,.8)', align: 'left' }); x.restore(); };
+TS.polaroids = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const n = 3; for (let i = 0; i < n; i++) { const a = E.out(TK.ap(lt, i * .45, .7)); if (!a) continue; const pw = S * .5, ph = pw * 1.15; const rot = [-.12, .09, -.03][i], ox = [-.18, .16, 0][i] * W, oy = [.02, -.03, .04][i] * H;
+    x.save(); x.globalAlpha = o; x.translate(W / 2 + ox, H * .46 + oy - (1 - a) * H * .8); x.rotate(rot * a + (1 - a) * .6); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = S * .04; x.fillStyle = '#fafafa'; x.fillRect(-pw / 2, -ph / 2, pw, ph); x.shadowColor = 'transparent'; TK.img(x, _img(d, i), -pw / 2 + pw * .06, -ph / 2 + pw * .06, pw * .88, pw * .88, { z: 1.05 });
+    TK.text(x, [d.t1, d.t2, d.t3][i] || '', { x: 0, y: ph / 2 - pw * .1, w: pw * .86, h: pw * .1, fam: 'Caveat', wt: 600, color: '#222' }); x.restore(); } };
+TS.splitPanels = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const port = W < H; const n = 3; for (let i = 0; i < n; i++) { const a = E.inOut(TK.ap(lt, i * .2, .7)); const bx = port ? 0 : i * W / n, by = port ? i * H / n : 0, bw = port ? W : W / n, bh = port ? H / n : H;
+    x.save(); x.globalAlpha = o; x.beginPath(); x.rect(bx, by, bw, bh); x.clip(); const off = (1 - a) * (port ? W : H) * (i % 2 ? 1 : -1); x.translate(port ? off : 0, port ? 0 : off); TK.img(x, _img(d, i), bx, by, bw, bh, { z: 1.08 + .05 * lt / D }); x.restore(); }
+  x.fillStyle = p.bg; const gap = S * .008; for (let i = 1; i < n; i++) port ? x.fillRect(0, i * H / n - gap / 2, W, gap) : x.fillRect(i * W / n - gap / 2, 0, gap, H);
+  const b = E.back(TK.ap(lt, .9, .5)); x.save(); x.globalAlpha = o; x.translate(W / 2, H / 2); x.scale(b, b); const tw = Math.min(W * .8, S * .9); x.fillStyle = p.bg; roundRect(x, -tw / 2, -S * .1, tw, S * .2, S * .02); x.fill(); TK.text(x, d.t1, { x: 0, y: -S * .015, w: tw * .9, h: S * .1, fam: _H(d), color: p.ink }); TK.text(x, d.t2, { x: 0, y: S * .055, w: tw * .8, h: S * .04, fam: _B(d), wt: 500, color: p.ac, track: .15 }); x.restore(); };
+TS.filmStrip = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const fh = S * .44, fw = fh * 1.4, y = H * .5; const sp = fw * 1.08; const off = -lt * fw * .35; x.save(); x.globalAlpha = o; x.fillStyle = '#111'; x.fillRect(0, y - fh / 2 - S * .05, W, fh + S * .1);
+  x.fillStyle = '#e5e5e5'; for (let k = 0; k < W / (S * .04) + 2; k++) { const hx = ((k * S * .04 + off) % (S * .04 * 200)); x.fillRect(hx % W, y - fh / 2 - S * .035, S * .02, S * .02); x.fillRect(hx % W, y + fh / 2 + S * .015, S * .02, S * .02); }
+  for (let i = -1; i < W / sp + 2; i++) { const bx = i * sp + (off % sp); TK.img(x, _img(d, ((i % 4) + 4) % 4), bx, y - fh / 2, fw, fh, { r: S * .01 }); } x.restore();
+  TK.text(x, d.t1, { x: W / 2, y: y - fh / 2 - S * .16, w: W * .86, h: S * .11, fam: _H(d), color: p.ink, alpha: TK.ap(lt, .2, .5) * o }); TK.text(x, d.t2, { x: W / 2, y: y + fh / 2 + S * .14, w: W * .8, h: S * .05, fam: _B(d), wt: 500, color: TK.rgba(p.ink, .7), alpha: TK.ap(lt, .5, .5) * o }); };
+TS.photoFrame = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const a = E.inOut(TK.ap(lt, .1, .9)); const ins = S * .06; TK.img(x, _img(d, d.slot || 0), ins, ins, W - ins * 2, H - ins * 2, { z: 1.12 - .08 * a, r: S * .02 });
+  x.save(); x.globalAlpha = o; x.strokeStyle = p.ac; x.lineWidth = S * .008; const L = (W + H) * 2 * a; x.setLineDash([L, 1e5]); roundRect(x, ins * .5, ins * .5, W - ins, H - ins, S * .03); x.stroke(); x.restore();
+  const b = E.out(TK.ap(lt, .6, .6)); x.save(); x.globalAlpha = o * b; const tw = Math.min(W * .7, S * .9), th = S * .17; x.fillStyle = TK.rgba(p.bg, .82); roundRect(x, W / 2 - tw / 2, H - ins - th - S * .04 + (1 - b) * S * .05, tw, th, S * .02); x.fill();
+  TK.text(x, d.t1, { x: W / 2, y: H - ins - th * .62 - S * .04, w: tw * .9, h: th * .45, fam: _H(d), color: p.ink }); TK.text(x, d.t2, { x: W / 2, y: H - ins - th * .24 - S * .04, w: tw * .85, h: th * .22, fam: _B(d), wt: 500, color: p.ac }); x.restore(); };
+/* ---- BUSINESS & EXPLAINERS ---- */
+TS.statsRow = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const items = (d.items || []).filter(Boolean).slice(0, 3); const port = W < H; const n = items.length || 1;
+  TK.text(x, d.t1, { x: W / 2, y: H * (port ? .14 : .2), w: W * .86, h: S * .11, fam: _H(d), color: p.ink, alpha: TK.ap(lt, 0, .4) * o });
+  items.forEach((it, i) => { const [num, ...lab] = String(it).split('|'); const a = TK.ap(lt, .3 + i * .25, .5); const bx = port ? W / 2 : W * (i + .5) / n, by = port ? H * (.32 + i * .22) : H * .58; const m = String(num).match(/^([^\d-]*)(-?[\d.,]+)(.*)$/);
+    const v = m ? m[1] + Math.round(parseFloat(m[2].replace(/,/g, '')) * E.out(TK.ap(lt, .3 + i * .25, 1.4))).toLocaleString() + m[3] : num; x.save(); x.globalAlpha = o * a; x.translate(0, (1 - E.out(a)) * S * .05);
+    TK.text(x, v, { x: bx, y: by, w: port ? W * .7 : W / n * .82, h: S * .16, fam: _H(d), color: i === 1 ? p.ac2 : p.ac }); TK.text(x, lab.join('|') || '', { x: bx, y: by + S * .11, w: port ? W * .7 : W / n * .8, h: S * .05, fam: _B(d), wt: 600, color: TK.rgba(p.ink, .75) }); x.restore(); }); };
+TS.steps = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const items = (d.items || []).filter(Boolean).slice(0, 4); const n = items.length || 1; const port = W < H;
+  TK.text(x, d.t1, { x: W / 2, y: H * .15, w: W * .86, h: S * .1, fam: _H(d), color: p.ink, alpha: TK.ap(lt, 0, .4) * o }); const prog = E.inOut(TK.ap(lt, .4, Math.max(1, D - 1.5)));
+  const pt = i => port ? [W * .2, H * (.3 + i * .6 / Math.max(1, n - 1 || 1))] : [W * (.12 + i * .76 / Math.max(1, n - 1 || 1)), H * .5]; if (n > 1) { const [ax, ay] = pt(0), [bx, by] = pt(n - 1); x.save(); x.globalAlpha = o; x.strokeStyle = TK.rgba(p.ink, .15); x.lineWidth = S * .01; x.beginPath(); x.moveTo(ax, ay); x.lineTo(bx, by); x.stroke(); x.strokeStyle = p.ac; x.beginPath(); x.moveTo(ax, ay); x.lineTo(lerp(ax, bx, prog), lerp(ay, by, prog)); x.stroke(); x.restore(); }
+  items.forEach((it, i) => { const [cx, cy] = pt(i); const on = prog >= i / Math.max(1, n - 1) - .001; const a = E.back(TK.ap(lt, .3 + i * .15, .4)); x.save(); x.globalAlpha = o; x.translate(cx, cy); x.scale(a, a); x.fillStyle = on ? p.ac : p.bg2; x.beginPath(); x.arc(0, 0, S * .055, 0, TAU); x.fill(); TK.text(x, String(i + 1), { x: 0, y: 0, w: S * .06, h: S * .06, fam: _H(d), color: on ? p.bg : p.ink }); x.restore();
+    TK.text(x, it, port ? { x: W * .3, y: cy, w: W * .62, h: S * .1, fam: _B(d), wt: 700, color: p.ink, align: 'left', alpha: o * (on ? 1 : .45) } : { x: cx, y: cy + S * .13, w: W / n * .9, h: S * .12, fam: _B(d), wt: 700, color: p.ink, alpha: o * (on ? 1 : .45) }); }); };
+TS.checklist = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const items = (d.items || []).filter(Boolean).slice(0, 5); const n = items.length || 1; const per = Math.max(.45, (D - 1.4) / n);
+  TK.text(x, d.t1, { x: W * .1, y: H * .17, w: W * .8, h: S * .11, fam: _H(d), color: p.ink, align: 'left', alpha: TK.ap(lt, 0, .4) * o }); const rh = Math.min(S * .13, H * .62 / n);
+  items.forEach((it, i) => { const t0 = .5 + i * per; const a = E.out(TK.ap(lt, t0, .4)); const y = H * .32 + i * rh; x.save(); x.globalAlpha = o * a; x.translate((1 - a) * -S * .1, 0); const bs = rh * .5; x.fillStyle = TK.rgba(p.ink, .08); roundRect(x, W * .1, y - bs / 2, bs, bs, bs * .25); x.fill();
+    const c = TK.ap(lt, t0 + .25, .3); if (c > 0) { x.strokeStyle = p.ac; x.lineWidth = bs * .16; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); const L = [[.2, .52], [.42, .74], [.82, .28]]; x.moveTo(W * .1 + bs * L[0][0], y - bs / 2 + bs * L[0][1]); const k = c * 2; x.lineTo(W * .1 + bs * lerp(L[0][0], L[1][0], Math.min(1, k)), y - bs / 2 + bs * lerp(L[0][1], L[1][1], Math.min(1, k))); if (k > 1) x.lineTo(W * .1 + bs * lerp(L[1][0], L[2][0], k - 1), y - bs / 2 + bs * lerp(L[1][1], L[2][1], k - 1)); x.stroke(); }
+    TK.text(x, it, { x: W * .1 + bs * 1.5, y, w: W * .8 - bs * 1.5, h: rh * .6, fam: _B(d), wt: 600, color: p.ink, align: 'left' }); x.restore(); }); };
+TS.barChart = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); const items = (d.items || []).filter(Boolean).slice(0, 6).map(s => { const [l, v] = String(s).split('|'); return [l, parseFloat(v) || 0]; }); const mx = Math.max(1, ...items.map(i => i[1])); const n = items.length || 1;
+  TK.text(x, d.t1, { x: W / 2, y: H * .13, w: W * .86, h: S * .1, fam: _H(d), color: p.ink, alpha: TK.ap(lt, 0, .4) * o }); const gx = W * .1, gw = W * .8, gy = H * .82, gh = H * .55; const bw = gw / n * .62;
+  x.save(); x.globalAlpha = o; x.strokeStyle = TK.rgba(p.ink, .18); x.lineWidth = 1.5; x.beginPath(); x.moveTo(gx, gy); x.lineTo(gx + gw, gy); x.stroke();
+  items.forEach(([l, v], i) => { const a = E.out(TK.ap(lt, .4 + i * .15, .9)); const h = gh * v / mx * a; const bx = gx + gw / n * (i + .5) - bw / 2; const g = x.createLinearGradient(0, gy - h, 0, gy); g.addColorStop(0, i === items.findIndex(z => z[1] === mx) ? p.ac : p.ac2); g.addColorStop(1, TK.rgba(i === items.findIndex(z => z[1] === mx) ? p.ac : p.ac2, .55)); x.fillStyle = g; roundRect(x, bx, gy - h, bw, h, Math.min(bw * .2, h / 2)); x.fill();
+    TK.text(x, String(Math.round(v * a * 10) / 10), { x: bx + bw / 2, y: gy - h - S * .035, w: bw * 1.4, h: S * .045, fam: _H(d), color: p.ink, alpha: a }); TK.text(x, l, { x: bx + bw / 2, y: gy + S * .04, w: gw / n * .95, h: S * .04, fam: _B(d), wt: 600, color: TK.rgba(p.ink, .75) }); }); x.restore(); };
+TS.lowerThird = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H); TK.img(x, _img(d, 0), 0, 0, W, H, { z: 1.05 + lt * .01 }); const a = E.out(TK.ap(lt, .3, .5)), b = E.out(TK.ap(lt, .55, .5)), o = 1 - E.in(clamp((lt - (D - .6)) / .5));
+  const bx = W * .06, by = H * .74, bw = Math.min(W * .7, S * 1.1); x.save(); x.fillStyle = p.ac; x.fillRect(bx, by, S * .012, S * .15 * a * o); x.fillStyle = TK.rgba(p.bg, .9); x.fillRect(bx + S * .02, by, bw * a * o, S * .09); x.fillStyle = p.ac; x.fillRect(bx + S * .02, by + S * .095, bw * .7 * b * o, S * .055);
+  x.beginPath(); x.rect(bx + S * .02, by, bw * a * o, S * .16); x.clip(); TK.text(x, d.t1, { x: bx + S * .05, y: by + S * .045, w: bw * .9, h: S * .06, fam: _H(d), color: p.ink, align: 'left' }); TK.text(x, d.t2, { x: bx + S * .05, y: by + S * .1225, w: bw * .65, h: S * .035, fam: _B(d), wt: 700, color: p.bg, align: 'left', track: .1 }); x.restore(); };
+/* ---- EVENTS & OPENERS ---- */
+TS.countdown = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H); const from = Math.max(1, Math.min(10, parseInt(d.num) || 5)); const per = Math.max(.5, (D - 1) / from); const k = Math.floor(lt / per); const lt2 = lt - k * per; const n = from - k;
+  if (n >= 1) { const a = clamp(lt2 / per); x.save(); x.strokeStyle = TK.rgba(p.ink, .15); x.lineWidth = S * .02; x.beginPath(); x.arc(W / 2, H / 2, S * .3, 0, TAU); x.stroke(); x.strokeStyle = p.ac; x.beginPath(); x.arc(W / 2, H / 2, S * .3, -Math.PI / 2, -Math.PI / 2 + TAU * a); x.stroke();
+    x.translate(W / 2, H / 2); const s = 1.4 - .4 * E.out(clamp(lt2 / .3)); x.scale(s, s); x.globalAlpha = 1 - E.in(clamp((lt2 - per * .7) / (per * .3))); TK.text(x, String(n), { x: 0, y: 0, w: S * .4, h: S * .36, fam: _H(d), color: p.ink }); x.restore(); }
+  else { const b = E.back(clamp((lt - from * per) / .5)); x.save(); x.translate(W / 2, H / 2); x.scale(b, b); TK.text(x, d.t1 || 'GO!', { x: 0, y: 0, w: W * .86, h: S * .3, fam: _H(d), color: p.ac }); x.restore(); } };
+TS.invite = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .45); const cw = Math.min(W * .84, S * .9), ch = Math.min(H * .84, cw * 1.25); const a = E.out(TK.ap(lt, .05, .8));
+  x.save(); x.globalAlpha = o * a; x.strokeStyle = p.ac; x.lineWidth = S * .004; roundRect(x, (W - cw) / 2, (H - ch) / 2, cw, ch, S * .02); x.stroke(); roundRect(x, (W - cw) / 2 + S * .02, (H - ch) / 2 + S * .02, cw - S * .04, ch - S * .04, S * .015); x.stroke(); x.restore();
+  TK.text(x, (d.t3 || "You're invited").toUpperCase(), { x: W / 2, y: H / 2 - ch * .32, w: cw * .8, h: S * .045, fam: _B(d), wt: 600, color: p.ac, alpha: TK.ap(lt, .3, .5) * o, track: .3 }); TK.text(x, d.t1, { x: W / 2, y: H / 2 - ch * .12, w: cw * .82, h: ch * .26, fam: _H(d), color: p.ink, alpha: TK.ap(lt, .5, .6) * o, lh: 1.1 });
+  const b = E.back(TK.ap(lt, .9, .5)); x.save(); x.globalAlpha = o; x.translate(W / 2, H / 2 + ch * .1); x.scale(b, b); x.fillStyle = p.ac; roundRect(x, -cw * .3, -S * .055, cw * .6, S * .11, S * .055); x.fill(); TK.text(x, d.num || 'SAT · 12 JUNE · 7 PM', { x: 0, y: 0, w: cw * .54, h: S * .05, fam: _B(d), wt: 800, color: p.bg, track: .05 }); x.restore();
+  TK.text(x, d.t2, { x: W / 2, y: H / 2 + ch * .27, w: cw * .8, h: S * .09, fam: _B(d), wt: 500, color: TK.rgba(p.ink, .75), alpha: TK.ap(lt, 1.2, .5) * o, lh: 1.3 }); };
+TS.outro = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .5); const port = W < H; const a = E.out(TK.ap(lt, .1, .6));
+  TK.text(x, d.t1 || 'Thanks for watching', { x: W / 2, y: H * (port ? .14 : .16), w: W * .86, h: S * .1, fam: _H(d), color: p.ink, alpha: a * o }); const vw = port ? W * .8 : W * .34, vh = vw * 9 / 16;
+  [0, 1].forEach(i => { const b = E.back(TK.ap(lt, .3 + i * .2, .6)); const bx = port ? W / 2 : W * (i ? .73 : .27), by = port ? H * (.36 + i * .27) : H * .5; x.save(); x.globalAlpha = o; x.translate(bx, by); x.scale(b, b); x.fillStyle = TK.rgba(p.ink, .08); x.strokeStyle = TK.rgba(p.ink, .3); x.lineWidth = 2; roundRect(x, -vw / 2, -vh / 2, vw, vh, S * .015); x.fill(); x.setLineDash([S * .015, S * .01]); x.stroke(); x.setLineDash([]);
+    TK.img(x, _img(d, i), -vw / 2, -vh / 2, vw, vh, { r: S * .015 }); x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.arc(0, 0, vh * .16, 0, TAU); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(-vh * .05, -vh * .08); x.lineTo(vh * .08, 0); x.lineTo(-vh * .05, vh * .08); x.fill(); x.restore(); });
+  const c = E.back(TK.ap(lt, .8, .5)); x.save(); x.globalAlpha = o; x.translate(W / 2, H * (port ? .88 : .86)); x.scale(c, c); TK.pill(x, 0, 0, S * .42, S * .1, '#ff0033'); TK.text(x, d.cta || 'SUBSCRIBE', { x: 0, y: 0, w: S * .34, h: S * .05, fam: 'Inter', wt: 800, color: '#fff' }); x.restore(); };
+TS.titleCard = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .45); const a = E.out(TK.ap(lt, .1, .7));
+  x.save(); x.globalAlpha = o; x.fillStyle = p.ac; x.fillRect(W / 2 - S * .2 * a, H * .3, S * .4 * a, S * .008); x.fillRect(W / 2 - S * .2 * a, H * .7, S * .4 * a, S * .008); x.restore();
+  TK.text(x, d.t3, { x: W / 2, y: H * .36, w: W * .7, h: S * .045, fam: _B(d), wt: 600, color: p.ac, alpha: TK.ap(lt, .3, .5) * o, track: .35 }); TK.text(x, d.t1, { x: W / 2, y: H * .5, w: W * .84, h: S * .2, fam: _H(d), color: p.ink, alpha: TK.ap(lt, .45, .6) * o });
+  TK.text(x, d.t2, { x: W / 2, y: H * .63, w: W * .7, h: S * .05, fam: _B(d), wt: 500, color: TK.rgba(p.ink, .7), alpha: TK.ap(lt, .7, .6) * o, track: .1 }); };
+TS.mapPin = (x, W, H, lt, D, d, p) => { const S = TK.S(W, H), o = TK.out(lt, D, .4); x.save(); x.globalAlpha = o * .5; x.strokeStyle = TK.rgba(p.ink, .15); x.lineWidth = 1; const g = S / 12; for (let i = 0; i < W / g + 1; i++) { x.beginPath(); x.moveTo(i * g, 0); x.lineTo(i * g, H); x.stroke(); } for (let i = 0; i < H / g + 1; i++) { x.beginPath(); x.moveTo(0, i * g); x.lineTo(W, i * g); x.stroke(); }
+  x.strokeStyle = TK.rgba(p.ac2, .6); x.lineWidth = S * .025; x.lineCap = 'round'; x.beginPath(); const R = rng(8); x.moveTo(0, H * .7); for (let k = 1; k < 6; k++) x.lineTo(W * k / 5, H * (.3 + R() * .5)); x.stroke(); x.restore();
+  const a = E.back(TK.ap(lt, .2, .6)); const py = H * .44 - (1 - a) * H * .3; x.save(); x.globalAlpha = o; for (let r = 0; r < 3; r++) { const k = ((lt * .8 + r / 3) % 1); x.strokeStyle = TK.rgba(p.ac, 1 - k); x.lineWidth = 2; x.beginPath(); x.ellipse(W / 2, H * .44 + S * .02, S * .2 * k, S * .06 * k, 0, 0, TAU); x.stroke(); }
+  x.fillStyle = p.ac; x.beginPath(); x.arc(W / 2, py - S * .09, S * .07, Math.PI, 0); x.lineTo(W / 2, py + S * .02); x.closePath(); x.fill(); x.fillStyle = p.bg; x.beginPath(); x.arc(W / 2, py - S * .09, S * .028, 0, TAU); x.fill(); x.restore();
+  TK.text(x, d.t1, { x: W / 2, y: H * .64, w: W * .84, h: S * .1, fam: _H(d), color: p.ink, alpha: TK.ap(lt, .6, .5) * o }); TK.text(x, d.t2, { x: W / 2, y: H * .73, w: W * .8, h: S * .05, fam: _B(d), wt: 500, color: TK.rgba(p.ink, .7), alpha: TK.ap(lt, .8, .5) * o }); };
+
+/* ============ TEMPLATE CATALOG: named templates + multi-scene packs ============ */
+const TPL_CATS = [
+  ['logo', 'Logo reveals', '✦'], ['type', 'Kinetic type', 'Aa'], ['promo', 'Promos & sales', '%'], ['social', 'Social posts', '♥'], ['slides', 'Slideshows', '▣'],
+  ['biz', 'Business & explainers', '▤'], ['yt', 'YouTube kit', '▶'], ['event', 'Events & invites', '✉'], ['quote', 'Quotes & facts', '❝'], ['open', 'Openers & countdowns', '◷'], ['pack', 'Multi-scene packs', '❖']];
+/* which fields each design uses (drives the customise panel) */
+const TS_FIELDS = {
+  lightSweep: 't1 t2 logo', shatter: 't1 logo', glitch: 't1 t2 logo', inkBloom: 't1 logo', particleForm: 't1 logo', ringPop: 't1 t2 logo', cardFlip: 't1 logo', neon: 't1 t2',
+  slamStack: 't1 t2 t3', maskReveal: 't1 t2', typewriter: 't1 t2', bigNumber: 'num t1 t2', outlineFill: 't1 t2', wordSpin: 't1 items',
+  saleBurst: 'num t3 t1 t2 cta', productHero: 'img1 num t1 t2 cta', featureTiles: 't1 items', ctaSplash: 't1 cta t3',
+  socialCard: 'img1 logo t3 t1 num', subscribe: 't3 t1 t2 logo', quote: 't1 t2', factCard: 't3 t1 t2',
+  kenBurns: 'img1 t1 t2', polaroids: 'img3 t1 t2 t3', splitPanels: 'img3 t1 t2', filmStrip: 'img4 t1 t2', photoFrame: 'img1 t1 t2',
+  statsRow: 't1 items', steps: 't1 items', checklist: 't1 items', barChart: 't1 items', lowerThird: 'img1 t1 t2',
+  countdown: 'num t1', invite: 't3 t1 num t2', outro: 't1 img2 cta', titleCard: 't3 t1 t2', mapPin: 't1 t2' };
+const TS_LABELS = { t1: 'Headline', t2: 'Subline', t3: 'Kicker / small label', num: 'Number / price / date', items: 'List (one item per line)', cta: 'Button text', logo: 'Logo', img: 'Photos' };
+const TS_HINTS = { statsRow: 'Write each stat as  number|label  e.g.  10K|subscribers', barChart: 'Write each bar as  label|value  e.g.  2023|40', countdown: 'Number to count down from (1–10)' };
+/* [design, name, palette, font, background, fields, category, duration] */
+const TPL_ROWS = [
+  ['lightSweep', 'Studio Sweep', 'Midnight', 'syne', 'spot', { t1: 'NORTHWIND', t2: 'creative studio' }, 'logo', 5],
+  ['lightSweep', 'Gold Foil Reveal', 'Ember', 'serif', 'bokeh', { t1: 'Maison Aurel', t2: 'est. 2026' }, 'logo', 5],
+  ['lightSweep', 'Clean Corporate Reveal', 'Arctic', 'mont', 'solid', { t1: 'Bluepeak Systems', t2: 'engineering tomorrow' }, 'logo', 5],
+  ['shatter', 'Mosaic Assemble', 'Lagoon', 'archivo', 'mesh', { t1: 'PIXELFORGE' }, 'logo', 5],
+  ['shatter', 'Shard Builder', 'Volt', 'bebas', 'grid', { t1: 'HYPERLANE GAMING' }, 'logo', 5],
+  ['glitch', 'Signal Glitch', 'Volt', 'mono', 'solid', { t1: 'NEON BYTE', t2: 'tech · reviews · drops' }, 'logo', 5],
+  ['glitch', 'Cyber Static', 'Orchid', 'bebas', 'grid', { t1: 'GHOST PROTOCOL', t2: 'gaming channel' }, 'logo', 5],
+  ['inkBloom', 'Ink Bloom', 'Paper', 'serif', 'paper', { t1: 'Studio Mira' }, 'logo', 5],
+  ['inkBloom', 'Paint Burst', 'Citrus', 'poppins', 'solid', { t1: 'Sunny Kitchen' }, 'logo', 5],
+  ['particleForm', 'Stardust Form', 'Midnight', 'syne', 'bokeh', { t1: 'ASTRA LABS' }, 'logo', 5],
+  ['particleForm', 'Swarm Assemble', 'Forest', 'mont', 'dots', { t1: 'Greenline' }, 'logo', 5],
+  ['ringPop', 'Orbit Rings', 'Orchid', 'poppins', 'mesh', { t1: 'Loop Media', t2: 'podcast network' }, 'logo', 5],
+  ['ringPop', 'Target Lock', 'Ember', 'oswald', 'rays', { t1: 'APEX FITNESS', t2: 'train different' }, 'logo', 5],
+  ['cardFlip', 'Card Flip', 'Blush', 'poppins', 'confetti', { t1: 'Petal & Co.' }, 'logo', 5],
+  ['cardFlip', 'Badge Turn', 'Sand', 'serif', 'paper', { t1: 'Oak & Ember Coffee' }, 'logo', 5],
+  ['neon', 'Neon Sign', 'Orchid', 'tight', 'solid', { t1: 'Late Night Talks', t2: 'new episode' }, 'logo', 5],
+  ['neon', 'Arcade Neon', 'Volt', 'comic', 'grid', { t1: 'GAME OVER?', t2: 'press start' }, 'type', 5],
+  ['slamStack', 'Slam Stack', 'Ember', 'anton', 'solid', { t1: 'Stop', t2: 'scrolling', t3: 'now' }, 'type', 4],
+  ['slamStack', 'Hype Words', 'Volt', 'archivo', 'stripes', { t1: 'Bigger', t2: 'Faster', t3: 'Louder' }, 'type', 4],
+  ['slamStack', 'Bold Manifesto', 'Paper', 'anton', 'paper', { t1: 'Less talk', t2: 'more', t3: 'making' }, 'type', 4],
+  ['maskReveal', 'Clean Mask Reveal', 'Mono', 'tight', 'solid', { t1: 'Chapter One', t2: 'where it all began' }, 'type', 4],
+  ['maskReveal', 'Editorial Rise', 'Sand', 'serif', 'paper', { t1: 'The Slow Life', t2: 'a short film' }, 'type', 4],
+  ['typewriter', 'Typewriter', 'Paper', 'mono', 'paper', { t1: 'Every big idea starts as a sentence nobody believes.', t2: 'THE BLOG' }, 'type', 5],
+  ['typewriter', 'Terminal Type', 'Volt', 'mono', 'solid', { t1: '> deploying new video... done.', t2: 'DEV DIARIES' }, 'type', 5],
+  ['bigNumber', 'Counter Ring', 'Lagoon', 'syne', 'mesh', { num: '1,000,000', t1: 'subscribers', t2: 'thank you for every one of them' }, 'type', 5],
+  ['bigNumber', 'Percent Meter', 'Citrus', 'archivo', 'solid', { num: '87%', t1: 'of viewers decide in 3 seconds', t2: 'make your hook count' }, 'biz', 5],
+  ['outlineFill', 'Outline Fill', 'Midnight', 'anton', 'solid', { t1: 'Season 2', t2: 'coming soon' }, 'type', 4],
+  ['outlineFill', 'Poster Fill', 'Ember', 'bebas', 'rays', { t1: 'Big Sale', t2: 'this weekend only' }, 'promo', 4],
+  ['wordSpin', 'Word Carousel', 'Orchid', 'syne', 'mesh', { t1: 'We make videos that are', items: ['bold', 'smart', 'unforgettable'] }, 'type', 5],
+  ['wordSpin', 'Rotating Promise', 'Arctic', 'mont', 'solid', { t1: 'Your business, but', items: ['faster', 'simpler', 'online'] }, 'biz', 5],
+  ['saleBurst', 'Flash Sale Burst', 'Ember', 'anton', 'rays', { num: '50%', t3: 'OFF', t1: 'Flash Sale', t2: 'Ends Sunday at midnight', cta: 'SHOP NOW' }, 'promo', 5],
+  ['saleBurst', 'Black Friday Star', 'Mono', 'archivo', 'stripes', { num: '70%', t3: 'OFF', t1: 'Black Friday', t2: 'Our biggest drop of the year', cta: 'GRAB IT' }, 'promo', 5],
+  ['saleBurst', 'Summer Deal', 'Citrus', 'poppins', 'confetti', { num: '30%', t3: 'OFF', t1: 'Summer Deal', t2: 'All drinks and snacks', cta: 'ORDER NOW' }, 'promo', 5],
+  ['productHero', 'Product Spotlight', 'Sand', 'serif', 'spot', { num: '$49', t1: 'The Everyday Tote', t2: 'Hand-stitched leather that gets better with time.', cta: 'BUY NOW' }, 'promo', 6],
+  ['productHero', 'Tech Launch', 'Midnight', 'syne', 'mesh', { num: '$199', t1: 'Pulse Buds Pro', t2: 'Thirty hours of sound. Zero wires.', cta: 'PRE-ORDER' }, 'promo', 6],
+  ['productHero', 'Menu Feature', 'Ember', 'poppins', 'bokeh', { num: '$12', t1: 'Smash Burger', t2: 'Double patty, house sauce, brioche bun.', cta: 'ORDER' }, 'promo', 6],
+  ['featureTiles', 'Feature Tiles', 'Lagoon', 'mont', 'dots', { t1: 'Why creators switch', items: ['Script to video', 'Free voiceover', 'Auto captions', 'One-click export'] }, 'biz', 6],
+  ['featureTiles', 'Service Grid', 'Paper', 'poppins', 'paper', { t1: 'What we do', items: ['Branding', 'Websites', 'Video', 'Ads'] }, 'biz', 6],
+  ['ctaSplash', 'Call-to-action Splash', 'Orchid', 'archivo', 'solid', { t1: 'Ready to start?', cta: 'Join free today', t3: 'no card needed' }, 'promo', 4],
+  ['ctaSplash', 'Visit Us Splash', 'Forest', 'poppins', 'solid', { t1: 'Come say hi', cta: 'Book a table', t3: 'open every day 9–9' }, 'promo', 4],
+  ['socialCard', 'Insta Post Pop', 'Blush', 'poppins', 'mesh', { t3: '@studio.petal', t1: 'New collection drops Friday 🌸', num: '12840' }, 'social', 5],
+  ['socialCard', 'Viral Post', 'Midnight', 'syne', 'bokeh', { t3: '@yourchannel', t1: 'This took 3 years to make', num: '98213' }, 'social', 5],
+  ['quote', 'Serif Quote', 'Paper', 'serif', 'paper', { t1: 'Simplicity is the ultimate sophistication.', t2: 'Leonardo da Vinci' }, 'quote', 6],
+  ['quote', 'Night Quote', 'Midnight', 'serif', 'bokeh', { t1: 'The best time to start was yesterday. The next best time is now.', t2: 'Proverb' }, 'quote', 6],
+  ['quote', 'Bold Quote', 'Volt', 'anton', 'solid', { t1: 'Done is better than perfect.', t2: 'Creator rule #1' }, 'quote', 5],
+  ['factCard', 'Fact Card', 'Citrus', 'archivo', 'dots', { t3: 'Did you know?', t1: 'Octopuses have three hearts and blue blood.', t2: 'Source: Smithsonian' }, 'quote', 6],
+  ['factCard', 'History Fact', 'Sand', 'serif', 'paper', { t3: 'On this day', t1: 'In 1969, people first walked on the Moon.', t2: 'Apollo 11 · NASA' }, 'quote', 6],
+  ['kenBurns', 'Ken Burns Caption', 'Mono', 'serif', 'solid', { t1: 'Lisbon, 2026', t2: 'Golden hour over the Alfama' }, 'slides', 5],
+  ['kenBurns', 'Travel Diary Slide', 'Ember', 'marker', 'solid', { t1: 'Day 3: the coast', t2: 'We found the quietest beach' }, 'slides', 5],
+  ['polaroids', 'Polaroid Drop', 'Paper', 'marker', 'paper', { t1: 'summer', t2: 'friends', t3: 'forever' }, 'slides', 6],
+  ['polaroids', 'Memory Stack', 'Blush', 'poppins', 'confetti', { t1: 'our trip', t2: 'the view', t3: 'best day' }, 'slides', 6],
+  ['splitPanels', 'Triple Split', 'Mono', 'bebas', 'solid', { t1: 'THREE CITIES', t2: 'one summer' }, 'slides', 5],
+  ['splitPanels', 'Real Estate Panels', 'Arctic', 'mont', 'solid', { t1: 'Sunny 3-bed villa', t2: 'open house saturday' }, 'slides', 5],
+  ['filmStrip', 'Film Strip Roll', 'Mono', 'oswald', 'spot', { t1: 'Behind the scenes', t2: 'making of our first short film' }, 'slides', 6],
+  ['photoFrame', 'Framed Moment', 'Sand', 'serif', 'paper', { t1: 'Anna & Leo', t2: 'twenty years together' }, 'slides', 5],
+  ['photoFrame', 'Gallery Frame', 'Midnight', 'syne', 'solid', { t1: 'Portfolio 2026', t2: 'selected work' }, 'slides', 5],
+  ['statsRow', 'Stats Row', 'Lagoon', 'syne', 'mesh', { t1: 'This year in numbers', items: ['120|videos', '2,400,000|views', '48,000|subscribers'] }, 'biz', 6],
+  ['statsRow', 'Impact Numbers', 'Forest', 'mont', 'solid', { t1: 'Our impact', items: ['10,000|trees planted', '320|volunteers', '14|countries'] }, 'biz', 6],
+  ['steps', 'Process Steps', 'Arctic', 'mont', 'solid', { t1: 'How it works', items: ['Paste your script', 'Pick a style', 'Export your video'] }, 'biz', 6],
+  ['steps', 'Roadmap Line', 'Orchid', 'syne', 'dots', { t1: 'The roadmap', items: ['Research', 'Prototype', 'Launch', 'Grow'] }, 'biz', 7],
+  ['checklist', 'Checklist Ticks', 'Paper', 'poppins', 'paper', { t1: 'Before you upload', items: ['Hook in 3 seconds', 'Captions on', 'Clear thumbnail', 'Call to action'] }, 'biz', 6],
+  ['checklist', 'Night Checklist', 'Midnight', 'mont', 'solid', { t1: 'Launch day', items: ['Website live', 'Email sent', 'Ads running'] }, 'biz', 5],
+  ['barChart', 'Growth Bars', 'Lagoon', 'mont', 'solid', { t1: 'Subscribers per year', items: ['2022|8', '2023|19', '2024|33', '2025|61'] }, 'biz', 6],
+  ['barChart', 'Comparison Bars', 'Paper', 'archivo', 'paper', { t1: 'Hours saved per video', items: ['Manual|1', 'Templates|4', 'Cutline|9'] }, 'biz', 6],
+  ['lowerThird', 'Name Lower Third', 'Ember', 'oswald', 'solid', { t1: 'Sara Khan', t2: 'FOUNDER, NORTHWIND' }, 'yt', 5],
+  ['lowerThird', 'Interview Lower Third', 'Arctic', 'mont', 'solid', { t1: 'Dr. James Lee', t2: 'MARINE BIOLOGIST' }, 'yt', 5],
+  ['subscribe', 'Subscribe Click', 'Mono', 'tight', 'solid', { t3: 'Enjoying this?', t1: 'SUBSCRIBE', t2: 'SUBSCRIBED' }, 'yt', 4],
+  ['subscribe', 'Subscribe Glow', 'Orchid', 'syne', 'mesh', { t3: 'Join the crew', t1: 'SUBSCRIBE', t2: 'SUBSCRIBED' }, 'yt', 4],
+  ['outro', 'End Screen', 'Midnight', 'syne', 'mesh', { t1: 'Watch next', cta: 'SUBSCRIBE' }, 'yt', 8],
+  ['outro', 'Clean End Screen', 'Mono', 'tight', 'solid', { t1: 'Thanks for watching', cta: 'SUBSCRIBE' }, 'yt', 8],
+  ['titleCard', 'Episode Title', 'Mono', 'serif', 'spot', { t3: 'EPISODE 04', t1: 'The Lost City', t2: 'a documentary series' }, 'yt', 4],
+  ['titleCard', 'Chapter Card', 'Ember', 'bebas', 'solid', { t3: 'PART TWO', t1: 'The Comeback', t2: '' }, 'yt', 4],
+  ['countdown', 'Ring Countdown', 'Volt', 'anton', 'solid', { num: '5', t1: 'GO!' }, 'open', 7],
+  ['countdown', 'Stream Starting', 'Orchid', 'syne', 'mesh', { num: '3', t1: 'LIVE' }, 'open', 5],
+  ['invite', 'Elegant Invite', 'Sand', 'serif', 'paper', { t3: "You're invited", t1: 'Amira & Daniel', num: 'SAT · 12 JUNE · 6 PM', t2: 'The Glasshouse, Lahore' }, 'event', 7],
+  ['invite', 'Party Invite', 'Blush', 'poppins', 'confetti', { t3: "Let's celebrate", t1: "Zoya's 30th", num: 'FRI · 4 JULY · 8 PM', t2: 'Rooftop at The Lane' }, 'event', 7],
+  ['invite', 'Webinar Invite', 'Midnight', 'mont', 'mesh', { t3: 'Free webinar', t1: 'Grow on YouTube in 2026', num: 'THU · 10 DEC · 5 PM PKT', t2: 'Live Q&A included' }, 'event', 7],
+  ['mapPin', 'Location Drop', 'Forest', 'mont', 'solid', { t1: 'Now open in Karachi', t2: 'Clifton Block 5' }, 'event', 5],
+  ['mapPin', 'Travel Pin', 'Ember', 'syne', 'solid', { t1: 'Next stop: Hunza', t2: 'vlog drops Sunday' }, 'event', 5],
+  ['titleCard', 'Cinematic Opener', 'Mono', 'serif', 'bokeh', { t3: 'A FILM BY YOU', t1: 'Northbound', t2: 'coming 2026' }, 'open', 5],
+  ['maskReveal', 'Bold Opener', 'Volt', 'anton', 'grid', { t1: 'Welcome back', t2: "let's get into it" }, 'open', 4],
+];
+/* multi-scene packs: [name, palette, font, bg, category, scenes[[design, dur, fields]]] */
+const TPL_PACKS = [
+  ['YouTube Channel Kit', 'Midnight', 'syne', 'mesh', [['ringPop', 4, { t1: 'Your Channel', t2: 'new videos every week' }], ['titleCard', 4, { t3: 'EPISODE 01', t1: 'Your First Video', t2: '' }], ['lowerThird', 5, { t1: 'Your Name', t2: 'HOST' }], ['subscribe', 4, { t3: 'Enjoying this?', t1: 'SUBSCRIBE', t2: 'SUBSCRIBED' }], ['outro', 8, { t1: 'Watch next', cta: 'SUBSCRIBE' }]]],
+  ['Product Launch', 'Lagoon', 'mont', 'mesh', [['slamStack', 3, { t1: 'Meet', t2: 'the new', t3: 'standard' }], ['productHero', 6, { num: '$199', t1: 'Pulse Buds Pro', t2: 'Thirty hours of sound. Zero wires.', cta: 'PRE-ORDER' }], ['featureTiles', 6, { t1: 'Built for you', items: ['30-hour battery', 'Noise cancelling', 'Water resistant'] }], ['ctaSplash', 4, { t1: 'Available now', cta: 'Order today', t3: 'free shipping' }]]],
+  ['Business Explainer', 'Arctic', 'mont', 'solid', [['titleCard', 4, { t3: 'INTRODUCING', t1: 'Bluepeak', t2: 'software for small teams' }], ['steps', 6, { t1: 'How it works', items: ['Sign up', 'Invite your team', 'Ship faster'] }], ['statsRow', 6, { t1: 'Results', items: ['3x|faster delivery', '40%|lower cost', '99.9%|uptime'] }], ['ctaSplash', 4, { t1: 'Start your free trial', cta: 'bluepeak.app', t3: '14 days free' }]]],
+  ['Restaurant Promo', 'Ember', 'poppins', 'bokeh', [['inkBloom', 4, { t1: 'Smash House' }], ['productHero', 6, { num: '$12', t1: 'Smash Burger', t2: 'Double patty, house sauce, brioche bun.', cta: 'ORDER' }], ['saleBurst', 5, { num: '2 FOR 1', t3: 'TUESDAYS', t1: 'Burger Night', t2: 'every Tuesday after 6 PM', cta: 'BOOK NOW' }], ['mapPin', 5, { t1: 'Find us', t2: 'MM Alam Road, Lahore' }]]],
+  ['Wedding Story', 'Sand', 'serif', 'paper', [['maskReveal', 4, { t1: 'Amira & Daniel', t2: 'a love story' }], ['polaroids', 6, { t1: 'first date', t2: 'the proposal', t3: 'forever' }], ['quote', 6, { t1: 'Whatever our souls are made of, his and mine are the same.', t2: 'Emily Brontë' }], ['invite', 7, { t3: "You're invited", t1: 'Amira & Daniel', num: 'SAT · 12 JUNE · 6 PM', t2: 'The Glasshouse' }]]],
+  ['Year in Review', 'Orchid', 'syne', 'mesh', [['outlineFill', 4, { t1: '2026', t2: 'year in review' }], ['bigNumber', 5, { num: '2,400,000', t1: 'views', t2: 'thank you!' }], ['barChart', 6, { t1: 'Views per quarter (K)', items: ['Q1|320', 'Q2|510', 'Q3|680', 'Q4|890'] }], ['filmStrip', 6, { t1: 'Best moments', t2: '' }], ['subscribe', 4, { t3: 'Next year is bigger', t1: 'SUBSCRIBE', t2: 'SUBSCRIBED' }]]],
+  ['Podcast Promo', 'Volt', 'bebas', 'grid', [['glitch', 4, { t1: 'LATE SIGNAL', t2: 'the podcast' }], ['quote', 6, { t1: 'Nobody tells you the first 100 videos are practice.', t2: 'Episode 12 guest' }], ['invite', 6, { t3: 'New episode', t1: 'Building in Public', num: 'EVERY MONDAY', t2: 'Spotify · YouTube · Apple' }]]],
+  ['Real Estate Showcase', 'Arctic', 'mont', 'solid', [['splitPanels', 5, { t1: 'Sunny 3-bed villa', t2: 'DHA Phase 6' }], ['kenBurns', 5, { t1: 'Open-plan living', t2: 'floor-to-ceiling windows' }], ['featureTiles', 6, { t1: 'Highlights', items: ['3 bedrooms', 'Private garden', 'Solar powered', '2-car garage'] }], ['ctaSplash', 4, { t1: 'Book a viewing', cta: '0300 1234567', t3: 'open house saturday' }]]],
+];
+function tplSlug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+const TPL_LIST = [...TPL_ROWS.map(([r, name, pal, font, bg, f, cat, dur]) => ({ id: tplSlug(name), name, cat, pal, font, bg, scenes: [{ r, dur, f }] })),
+  ...TPL_PACKS.map(([name, pal, font, bg, sc]) => ({ id: tplSlug(name), name, cat: 'pack', pal, font, bg, scenes: sc.map(([r, dur, f]) => ({ r, dur, f })) }))];
+const TPL_BY_ID = Object.fromEntries(TPL_LIST.map(t => [t.id, t]));
+function tplDur(t) { return t.scenes.reduce((a, s) => a + s.dur, 0); }
+function tplNeeds(t) { const s = new Set(); t.scenes.forEach(sc => (TS_FIELDS[sc.r] || '').split(' ').forEach(f => s.add(f.replace(/\d+$/, '')))); return s; }
+/* render one template scene into a context (used by previews and by the editor's 'tpl' clips) */
+function tplRenderScene(x, W, H, lt, sc, look, data) { const p = { ...(TPL_PAL[look.pal] || TPL_PAL.Midnight), ...(look.colors || {}) }; const d = { ...sc.f, ...(data || {}), font: look.font, brand: look.brand }; d.img = look.img; d.logo = look.logo;
+  x.save(); (TPL_BG[look.bg] || TPL_BG.solid)(x, W, H, lt, p); try { (TS[sc.r] || TS.titleCard)(x, W, H, lt, sc.dur, d, p); } catch (e) { console.warn('tpl', sc.r, e); } x.restore(); }
+function tplRenderAt(x, W, H, t, tpl, look, datas) { let acc = 0; for (let i = 0; i < tpl.scenes.length; i++) { const sc = tpl.scenes[i]; if (t < acc + sc.dur || i === tpl.scenes.length - 1) { tplRenderScene(x, W, H, Math.min(t - acc, sc.dur - .001), sc, look, datas && datas[i]); return i; } acc += sc.dur; } }
+
+/* ============ TEMPLATE LIBRARY + CUSTOMISE STUDIO + editor integration ============ */
+const TPLU = { cat: 'all', q: '', aspect: '16:9', tpl: null, look: null, datas: null, t: 0, playing: true, raf: 0, si: 0, obs: null };
+/* ---- editor integration: 'tpl' clips render through the engine ---- */
+function tplLookResolve(look) { const L = { ...look }; L.img = (look.imgIds || []).map(id => id && MEDIA[id] && MEDIA[id].el).map(e => e || null); L.logo = look.logoId && MEDIA[look.logoId] ? MEDIA[look.logoId].el : brandInfo().logoEl || null; return L; }
+RENDER2D.tpl = (ctx, W, H, sc, t, lt) => { const tpl = TPL_BY_ID[sc.tpl]; if (!tpl) { ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H); return; } const scene = tpl.scenes[sc.si || 0] || tpl.scenes[0]; tplRenderScene(ctx, W, H, lt, { ...scene, dur: sc.dur }, tplLookResolve(sc.tlook || tpl), sc.tdata); };
+TEXT_STYLES.add('tpl');
+function tplToProject(tpl, look, datas, aspect, music) { const P2 = newProject(tpl.name); P2.aspect = aspect; P2.captions.on = false; P2.voice.engine = 'none'; P2.music.genre = music || 'upbeat'; P2.music.on = music !== 'none'; P2.fx.vignette = 0; P2.fx.grain = 0;
+  const lk = { pal: look.pal, font: look.font, bg: look.bg, colors: look.colors, imgIds: look.imgIds || [], logoId: look.logoId || null, brand: look.brand }; let t = 0;
+  P2.tracks.video = tpl.scenes.map((s, i) => { const c = { id: uid(), kind: 'scene', style: 'tpl', tpl: tpl.id, si: i, tlook: lk, tdata: { ...s.f, ...(datas[i] || {}) }, text: '', start: t, dur: (datas[i] && datas[i].__dur) || s.dur, transition: i ? 'fade' : 'cut', trDur: .35, seed: i }; t += c.dur; return c; }); return P2; }
+/* ---- library view ---- */
+function tplViewEl() { if ($('#v-templates')) return $('#v-templates'); const sec = document.createElement('section'); sec.className = 'view'; sec.id = 'v-templates';
+  sec.innerHTML = `<div class="tl">
+    <header class="tl-hero"><div><span class="tl-eyebrow">${TPL_LIST.length} templates · ${Object.keys(TPL_PAL).length} palettes · ${Object.keys(TPL_FONTS).length} type pairs</span><h1>Templates that <em>move</em>.</h1><p>Every template is built in code: change any text, colour, font, photo or logo, then export or keep editing on the timeline.</p></div>
+      <div class="tl-search"><input id="tlQ" type="search" placeholder="Search templates: logo, sale, wedding, stats…"><div class="seg" id="tlAsp"><button data-v="16:9" class="on">16:9</button><button data-v="9:16">9:16</button><button data-v="1:1">1:1</button></div></div></header>
+    <div class="tl-body"><nav class="tl-cats" id="tlCats"></nav><div><div class="tl-meta"><b id="tlCount"></b><span class="mut small">Hover a card to play it</span></div><div class="tl-grid" id="tlGrid"></div></div></div></div>
+  <div class="ts" id="tStudio" hidden><div class="ts-in">
+    <div class="ts-left"><div class="ts-top"><button class="btn sm" id="tsClose">← Templates</button><b id="tsName"></b><span class="grow"></span><span class="mut small" id="tsInfo"></span></div>
+      <div class="ts-stage" id="tsStage"><canvas id="tsCv"></canvas></div>
+      <div class="ts-ctl"><button class="btn sm" id="tsPlay">❚❚</button><input type="range" id="tsScrub" min="0" max="1000" value="0"><span class="mono small" id="tsTime">0:00</span></div>
+      <div class="ts-scenes" id="tsScenes"></div></div>
+    <aside class="ts-right"><div class="ts-tabs"><button data-tab="text" class="on">Text</button><button data-tab="look">Look</button><button data-tab="media">Media</button><button data-tab="out">Format</button></div><div class="ts-panel" id="tsPanel"></div>
+      <div class="ts-go"><button class="btn big" id="tsEdit">Open in editor</button><button class="btn pri big" id="tsExport">Export video</button></div></aside></div></div>`;
+  const anchor = $('#v-create'); anchor.parentNode.insertBefore(sec, anchor); return sec; }
+function tplFiltered() { const q = TPLU.q.trim().toLowerCase(); return TPL_LIST.filter(t => (TPLU.cat === 'all' || t.cat === TPLU.cat) && (!q || (t.name + ' ' + t.cat + ' ' + (TPL_CATS.find(c => c[0] === t.cat) || [])[1] + ' ' + t.scenes.map(s => Object.values(s.f).flat().join(' ') + ' ' + s.r).join(' ')).toLowerCase().includes(q))); }
+function tplAspectWH(a, base = 320) { return a === '9:16' ? [Math.round(base * 9 / 16), base] : a === '1:1' ? [Math.round(base * .75), Math.round(base * .75)] : [base, Math.round(base * 9 / 16)]; }
+function tplRenderCats() { const counts = {}; TPL_LIST.forEach(t => counts[t.cat] = (counts[t.cat] || 0) + 1); $('#tlCats').innerHTML = `<button data-c="all" class="${TPLU.cat === 'all' ? 'on' : ''}"><i>★</i>All templates<span>${TPL_LIST.length}</span></button>` + TPL_CATS.map(([id, n, ic]) => `<button data-c="${id}" class="${TPLU.cat === id ? 'on' : ''}"><i>${ic}</i>${esc(n)}<span>${counts[id] || 0}</span></button>`).join(''); }
+function tplRenderGrid() { const list = tplFiltered(); $('#tlCount').textContent = `${list.length} template${list.length === 1 ? '' : 's'}`; const [w, h] = tplAspectWH(TPLU.aspect); const g = $('#tlGrid'); g.dataset.asp = TPLU.aspect;
+  g.innerHTML = list.length ? list.map(t => `<button class="tl-card" data-id="${t.id}"><div class="tl-th"><canvas width="${w}" height="${h}"></canvas>${t.scenes.length > 1 ? `<span class="tl-badge">${t.scenes.length} scenes</span>` : ''}<span class="tl-dur">${fmtTS(tplDur(t))}</span></div><b>${esc(t.name)}</b><small>${esc((TPL_CATS.find(c => c[0] === t.cat) || [, ''])[1])}</small></button>`).join('') : '<p class="mut" style="padding:40px 0">Nothing matches that search. Try “logo”, “sale” or “stats”.</p>';
+  if (TPLU.obs) TPLU.obs.disconnect(); TPLU.obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { tplCardDraw(e.target, null); TPLU.obs.unobserve(e.target); } }), { rootMargin: '200px' });
+  $$('.tl-card', g).forEach(b => { TPLU.obs.observe(b); b.onclick = () => tplOpen(b.dataset.id); b.onmouseenter = () => tplCardAnim(b); b.onmouseleave = () => { b._a = false; setTimeout(() => !b._a && tplCardDraw(b, null), 30); }; }); }
+function tplCardDraw(b, t) { const tpl = TPL_BY_ID[b.dataset.id]; const cv = $('canvas', b); const x = cv.getContext('2d'); const tt = t ?? Math.min(tpl.scenes[0].dur * .72, 2.6); tplRenderAt(x, cv.width, cv.height, tt, tpl, { pal: tpl.pal, font: tpl.font, bg: tpl.bg, img: [], logo: null }); }
+function tplCardAnim(b) { b._a = true; const t0 = performance.now(), tpl = TPL_BY_ID[b.dataset.id], D = tplDur(tpl); const loop = () => { if (!b._a || VIEW !== 'templates') return; tplCardDraw(b, ((performance.now() - t0) / 1000) % D); requestAnimationFrame(loop); }; loop(); }
+/* ---- studio ---- */
+function tplOpen(id) { const tpl = TPL_BY_ID[id]; if (!tpl) return; const br = brandInfo();
+  TPLU.tpl = tpl; TPLU.look = { pal: tpl.pal, font: tpl.font, bg: tpl.bg, colors: null, imgIds: [], logoId: null, brand: br && br.name }; TPLU.datas = tpl.scenes.map(s => ({ ...JSON.parse(JSON.stringify(s.f)), __dur: s.dur })); TPLU.si = 0; TPLU.t = 0; TPLU.playing = true; TPLU.music = 'upbeat';
+  if (br.colors.length >= 2) TPLU.look.colors = { ac: br.colors[0], ac2: br.colors[1] }; if (br.font && TPL_FONTS[br.font]) TPLU.look.font = br.font;
+  $('#tsName').textContent = tpl.name; $('#tStudio').hidden = false; document.body.style.overflow = 'hidden'; history.replaceState(null, '', '#templates/' + id); tplSizeStage(); tplTab('text'); tplScenesBar(); tplLoop(); }
+function tplClose() { $('#tStudio').hidden = true; document.body.style.overflow = ''; cancelAnimationFrame(TPLU.raf); history.replaceState(null, '', '#templates'); }
+function tplTotal() { return TPLU.datas.reduce((a, d) => a + d.__dur, 0); }
+function tplSceneStart(i) { let a = 0; for (let k = 0; k < i; k++) a += TPLU.datas[k].__dur; return a; }
+function tplSizeStage() { const [w, h] = TPLU.aspect === '9:16' ? [720, 1280] : TPLU.aspect === '1:1' ? [1080, 1080] : [1280, 720]; const cv = $('#tsCv'); cv.width = w; cv.height = h; $('#tsStage').dataset.asp = TPLU.aspect; }
+function tplLookNow() { return { ...TPLU.look, ...tplLookResolve(TPLU.look) }; }
+function tplLoop() { cancelAnimationFrame(TPLU.raf); let last = performance.now(); const cv = $('#tsCv'), x = cv.getContext('2d');
+  const tick = now => { if ($('#tStudio').hidden) return; const dt = (now - last) / 1000; last = now; const D = tplTotal(); if (TPLU.playing) TPLU.t = (TPLU.t + dt) % D;
+    const tpl = { ...TPLU.tpl, scenes: TPLU.tpl.scenes.map((s, i) => ({ ...s, dur: TPLU.datas[i].__dur })) }; const si = tplRenderAt(x, cv.width, cv.height, TPLU.t, tpl, tplLookNow(), TPLU.datas);
+    $('#tsScrub').value = Math.round(TPLU.t / D * 1000); $('#tsTime').textContent = `${fmtTS(TPLU.t)} / ${fmtTS(D)}`; $$('#tsScenes button').forEach((b, i) => b.classList.toggle('now', i === si)); TPLU.raf = requestAnimationFrame(tick); };
+  TPLU.raf = requestAnimationFrame(tick); }
+function tplScenesBar() { const n = TPLU.tpl.scenes.length; $('#tsInfo').textContent = `${n} scene${n > 1 ? 's' : ''} · ${fmtTS(tplTotal())}`; $('#tsScenes').innerHTML = n > 1 ? TPLU.tpl.scenes.map((s, i) => `<button data-i="${i}" class="${i === TPLU.si ? 'on' : ''}"><i>${i + 1}</i>${esc(String(TPLU.datas[i].t1 || TPLU.datas[i].t3 || s.r).slice(0, 22))}<small>${TPLU.datas[i].__dur}s</small></button>`).join('') : '';
+  $$('#tsScenes button').forEach(b => b.onclick = () => { TPLU.si = +b.dataset.i; TPLU.t = tplSceneStart(TPLU.si) + .01; tplScenesBar(); tplTab($('.ts-tabs .on').dataset.tab); }); }
+function tplTab(tab) { $$('.ts-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab)); const P_ = $('#tsPanel'); const tpl = TPLU.tpl, L = TPLU.look;
+  if (tab === 'text') { const si = TPLU.si, sc = tpl.scenes[si], d = TPLU.datas[si]; const fl = (TS_FIELDS[sc.r] || '').split(' ').filter(f => /^(t\d|num|items|cta)$/.test(f));
+    P_.innerHTML = `${tpl.scenes.length > 1 ? `<p class="ts-sc">Scene ${si + 1} of ${tpl.scenes.length}</p>` : ''}${fl.map(f => f === 'items' ? `<label class="f">${TS_LABELS.items}</label><textarea data-f="items" rows="4">${esc((d.items || []).join('\n'))}</textarea>${TS_HINTS[sc.r] ? `<p class="small mut">${TS_HINTS[sc.r]}</p>` : ''}` : `<label class="f">${TS_LABELS[f]}</label><input type="text" data-f="${f}" value="${esc(d[f] ?? '')}" maxlength="120">${f === 'num' && TS_HINTS[sc.r] ? `<p class="small mut">${TS_HINTS[sc.r]}</p>` : ''}`).join('')}
+      <label class="f">Scene length <b id="tsDurV">${d.__dur}s</b></label><input type="range" data-f="__dur" min="2" max="15" step=".5" value="${d.__dur}">`;
+    $$('[data-f]', P_).forEach(i => i.oninput = () => { const f = i.dataset.f; if (f === 'items') d.items = i.value.split('\n').map(s => s.trim()).filter(Boolean); else if (f === '__dur') { d.__dur = +i.value; $('#tsDurV').textContent = d.__dur + 's'; tplScenesBar(); } else d[f] = i.value; if (f !== '__dur') TPLU.t = tplSceneStart(si) + Math.min(d.__dur * .75, 3); }); }
+  if (tab === 'look') { const br = brandInfo(); const cur = { ...(TPL_PAL[L.pal]), ...(L.colors || {}) };
+    P_.innerHTML = `<label class="f">Palette</label><div class="ts-pals">${Object.entries(TPL_PAL).map(([k, v]) => `<button data-pal="${k}" class="${k === L.pal && !L.colors ? 'on' : ''}" title="${k}"><i style="background:${v.bg}"></i><i style="background:${v.ac}"></i><i style="background:${v.ac2}"></i><span>${k}</span></button>`).join('')}</div>
+      <div class="ts-cols">${[['bg', 'Background'], ['ink', 'Text'], ['ac', 'Accent'], ['ac2', 'Accent 2']].map(([k, n]) => `<label><input type="color" data-col="${k}" value="${cur[k]}"><span>${n}</span></label>`).join('')}</div>
+      ${br.colors.length ? `<button class="btn sm" id="tsBrand" style="margin-top:8px">Use my brand kit</button>` : `<p class="small mut">Tip: save your colours, fonts and logo once in <a href="#brand">Brand kit</a> and they fill every template.</p>`}
+      <label class="f">Typography</label><select id="tsFont">${Object.entries(TPL_FONT_NAMES).map(([k, n]) => `<option value="${k}" ${k === L.font ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+      <label class="f">Background</label><div class="ts-bgs">${Object.entries(TPL_BG_NAMES).map(([k, n]) => `<button data-bg="${k}" class="${k === L.bg ? 'on' : ''}"><canvas width="96" height="54"></canvas><span>${n}</span></button>`).join('')}</div>`;
+    $$('[data-pal]', P_).forEach(b => b.onclick = () => { L.pal = b.dataset.pal; L.colors = null; tplTab('look'); }); $$('[data-col]', P_).forEach(i => i.oninput = () => { L.colors = { ...(L.colors || {}), [i.dataset.col]: i.value }; $$('[data-pal]', P_).forEach(b => b.classList.remove('on')); });
+    $('#tsFont').onchange = e => L.font = e.target.value; $$('[data-bg]', P_).forEach(b => { const cv = $('canvas', b); TPL_BG[b.dataset.bg](cv.getContext('2d'), 96, 54, 1.5, { ...(TPL_PAL[L.pal]), ...(L.colors || {}) }); b.onclick = () => { L.bg = b.dataset.bg; $$('[data-bg]', P_).forEach(z => z.classList.toggle('on', z === b)); }; });
+    const bb = $('#tsBrand'); if (bb) bb.onclick = () => { L.colors = { ac: br.colors[0], ac2: br.colors[1] || br.colors[0], ...(br.colors[2] ? { bg: br.colors[2] } : {}), ...(br.colors[3] ? { ink: br.colors[3] } : {}) }; if (br.font && TPL_FONTS[br.font]) L.font = br.font; L.brand = br.name; tplTab('look'); }; }
+  if (tab === 'media') { const need = tplNeeds(tpl); let nImg = 0; tpl.scenes.forEach(s => { const m = (TS_FIELDS[s.r] || '').match(/img(\d)/); if (m) nImg = Math.max(nImg, +m[1]); });
+    P_.innerHTML = `${nImg ? `<label class="f">Photos</label><div class="ts-slots">${Array.from({ length: Math.max(nImg, 1) }, (_, i) => `<label class="ts-slot" data-slot="${i}">${L.imgIds[i] && MEDIA[L.imgIds[i]] ? `<img src="${MEDIA[L.imgIds[i]].url}">` : `<span>＋<br>Photo ${i + 1}</span>`}<input type="file" accept="image/*" hidden></label>`).join('')}</div><p class="small mut">Photos stay on your device.</p>` : ''}
+      ${need.has('logo') || need.has('img') ? `<label class="f">Logo</label><div class="ts-slots"><label class="ts-slot ts-logo">${L.logoId && MEDIA[L.logoId] ? `<img src="${MEDIA[L.logoId].url}">` : `<span>＋<br>Logo (PNG)</span>`}<input type="file" accept="image/*" hidden></label></div><p class="small mut">A transparent PNG looks best. No logo yet? Make one in the <a href="#logo">Logo maker</a>.</p>` : ''}
+      ${!nImg && !need.has('logo') ? '<p class="mut">This template has no photo or logo slots. Use the Text and Look tabs.</p>' : ''}`;
+    $$('.ts-slot', P_).forEach(sl => { const inp = $('input', sl); inp.onchange = async () => { const f = inp.files[0]; if (!f) return; const [id] = await importFiles([f]); if (!id) return; if (sl.classList.contains('ts-logo')) L.logoId = id; else L.imgIds[+sl.dataset.slot] = id; tplTab('media'); }; }); }
+  if (tab === 'out') { P_.innerHTML = `<label class="f">Format</label><div class="seg" id="tsAsp">${['16:9', '9:16', '1:1'].map(a => `<button data-v="${a}" class="${a === TPLU.aspect ? 'on' : ''}">${a === '16:9' ? '16:9 YouTube' : a === '9:16' ? '9:16 Shorts / Reels' : '1:1 Post'}</button>`).join('')}</div>
+      <label class="f">Background music</label><select id="tsMusic">${Object.entries(MUSIC).map(([k, m]) => `<option value="${k}" ${k === TPLU.music ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}<option value="none" ${TPLU.music === 'none' ? 'selected' : ''}>No music</option></select>
+      <p class="small mut" style="margin-top:12px">Export makes an MP4 in your browser: nothing is uploaded and there's no watermark. “Open in editor” puts every scene on the timeline so you can add voiceover, more scenes, stickers and captions.</p>`;
+    $$('#tsAsp button', P_).forEach(b => b.onclick = () => { TPLU.aspect = b.dataset.v; tplSizeStage(); tplTab('out'); }); $('#tsMusic').onchange = e => TPLU.music = e.target.value; } }
+function tplUse(exportNow) { try { snapshot(); } catch (_) {} P = tplToProject(TPLU.tpl, TPLU.look, TPLU.datas, TPLU.aspect, TPLU.music); SEL = null; PLAY.t = 0; saveLocal(); tplClose(); location.hash = '#editor';
+  if (exportNow) setTimeout(() => { doExport(); }, 700); else toast('Template opened in the editor. Every scene is on the timeline.', 'ok'); }
+function tplInit() { const sec = tplViewEl(); if (sec.dataset.init) return; sec.dataset.init = 1; tplRenderCats(); tplRenderGrid();
+  $('#tlCats').onclick = e => { const b = e.target.closest('button'); if (!b) return; TPLU.cat = b.dataset.c; tplRenderCats(); tplRenderGrid(); };
+  let qt; $('#tlQ').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { TPLU.q = e.target.value; tplRenderGrid(); }, 150); };
+  $('#tlAsp').onclick = e => { const b = e.target.closest('button'); if (!b) return; TPLU.aspect = b.dataset.v; $$('#tlAsp button').forEach(z => z.classList.toggle('on', z === b)); tplRenderGrid(); };
+  $('#tsClose').onclick = tplClose; $('#tsPlay').onclick = () => { TPLU.playing = !TPLU.playing; $('#tsPlay').textContent = TPLU.playing ? '❚❚' : '▶'; }; $('#tsScrub').oninput = e => { TPLU.t = e.target.value / 1000 * tplTotal(); TPLU.playing = false; $('#tsPlay').textContent = '▶'; };
+  $$('.ts-tabs button').forEach(b => b.onclick = () => tplTab(b.dataset.tab)); $('#tsEdit').onclick = () => tplUse(false); $('#tsExport').onclick = () => tplUse(true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#tStudio').hidden) tplClose(); }); }
+/* the editor: template clips get their own inspector */
+const _tplInspectorBase = renderInspector;
+renderInspector = function () { _tplInspectorBase(); const [k, c] = SEL ? findClip(SEL) : [null, null]; if (!c || k !== 'video' || c.style !== 'tpl') return; const tpl = TPL_BY_ID[c.tpl]; if (!tpl) return; const sc = tpl.scenes[c.si || 0]; const d = c.tdata; const fl = (TS_FIELDS[sc.r] || '').split(' ').filter(f => /^(t\d|num|items|cta)$/.test(f)); const L = c.tlook;
+  $('#insp').innerHTML = `<h3 style="font-size:17px">Template scene</h3><p class="small mut">${esc(tpl.name)} · scene ${(c.si || 0) + 1}</p>${fl.map(f => f === 'items' ? fld(TS_LABELS.items, `<textarea data-tf="items" rows="4">${esc((d.items || []).join('\n'))}</textarea>`) : fld(TS_LABELS[f], `<input type="text" data-tf="${f}" value="${esc(d[f] ?? '')}">`)).join('')}
+    ${fld('Palette', `<select data-tl="pal">${Object.keys(TPL_PAL).map(k2 => `<option ${k2 === L.pal ? 'selected' : ''}>${k2}</option>`).join('')}</select>`)}${fld('Typography', `<select data-tl="font">${Object.entries(TPL_FONT_NAMES).map(([k2, n]) => `<option value="${k2}" ${k2 === L.font ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}${fld('Background', `<select data-tl="bg">${Object.entries(TPL_BG_NAMES).map(([k2, n]) => `<option value="${k2}" ${k2 === L.bg ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`)}
+    ${fld('Length (s)', `<input type="number" data-tf="__len" min="1" max="30" step=".5" value="${c.dur}">`)}<label class="row small" style="gap:6px;margin-top:8px"><input type="checkbox" data-tl="all" checked> Apply look to every template scene</label>${clipCommon(c)}`;
+  bindInspector(k, c); const all = () => $('[data-tl="all"]').checked;
+  $$('[data-tf]').forEach(i => i.onchange = () => { snapshot(); const f = i.dataset.tf; if (f === 'items') d.items = i.value.split('\n').map(s => s.trim()).filter(Boolean); else if (f === '__len') { c.dur = Math.max(1, +i.value); reflow(); retimeAttached(); } else d[f] = i.value; saveLocal(); refreshEditor(); });
+  $$('select[data-tl]').forEach(i => i.onchange = () => { snapshot(); const key = i.dataset.tl; (all() ? P.tracks.video.filter(v => v.style === 'tpl') : [c]).forEach(v => { v.tlook = { ...v.tlook, [key]: i.value, ...(key === 'pal' ? { colors: null } : {}) }; }); saveLocal(); edFrame(PLAY.t); }); };
+onReady(() => { tplInit(); const h = location.hash; if (/^#templates/.test(h)) { route(); const id = h.split('/')[1]; if (id && TPL_BY_ID[id]) tplOpen(id); } });
 
 }
 </script></body></html>

@@ -1,3 +1,4 @@
+function onReady(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else setTimeout(fn, 0); }
 /* ============ GUIDED SCRIPT-TO-VIDEO: paste -> pick a category -> watch it being made -> editor ============ */
 const WIZ_CATS = [
   { id: 'stockvid', name: 'Stock video', tag: 'Real footage', desc: 'Matching clips for every line from free libraries', music: 'cinematic', cap: 'beast', sample: 'A busy city wakes up at sunrise.' },
@@ -92,4 +93,4 @@ function wizInit() { const sec = wizEl(); if (sec.dataset.init) return; sec.data
   $('#wzAsp').onclick = e => { const b = e.target.closest('button'); if (!b) return; WIZ.aspect = b.dataset.v; $$('#wzAsp button').forEach(x => x.classList.toggle('on', x === b)); wizSummary(); }; ['wzVoice', 'wzMusic', 'wzCap'].forEach(id => $('#' + id).onchange = wizSummary);
   $$('a[href="#create"]').forEach(a => { if (!a.classList.contains('wz-adv')) a.setAttribute('href', '#make'); }); const nav = $('a[data-v="create"]'); if (nav) { nav.setAttribute('href', '#make'); nav.dataset.v = 'make'; }
   const advNav = document.createElement('a'); }
-window.addEventListener('load', () => { wizInit(); if (location.hash === '#make') route(); });
+onReady(() => { wizInit(); if (location.hash === '#make') route(); });

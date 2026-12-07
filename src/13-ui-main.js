@@ -3,7 +3,7 @@ function setModal(title, text, frac, cancel) { const m = $('#modal'); m.classLis
 function closeModal() { $('#modal').classList.remove('on'); }
 let VIEW = 'home';
 function route() {
-  let v = (location.hash || '#home').slice(1); if (!$('#v-' + v)) v = 'home'; if (VIEW === 'editor' && v !== 'editor' && PLAY.on) pause(); VIEW = v;
+  let v = (location.hash || '#home').slice(1).split('/')[0]; if (!$('#v-' + v)) v = 'home'; if (VIEW === 'editor' && v !== 'editor' && PLAY.on) pause(); VIEW = v;
   $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v)); $$('#nav a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
   if (v === 'editor') { PLAY.onFrame = edFrame; refreshEditor(); } else if (v === 'create') { PLAY.onFrame = cvFrame; cvFrame(PLAY.t); } else PLAY.onFrame = null;
   if (v === 'library') { renderLibrary(); renderProps(); } if (v === 'thumbs') thInit(); if (v === 'tools') toolsInit();

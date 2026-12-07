@@ -1,0 +1,120 @@
+/* ============ TEMPLATE CATALOG: named templates + multi-scene packs ============ */
+const TPL_CATS = [
+  ['logo', 'Logo reveals', '✦'], ['type', 'Kinetic type', 'Aa'], ['promo', 'Promos & sales', '%'], ['social', 'Social posts', '♥'], ['slides', 'Slideshows', '▣'],
+  ['biz', 'Business & explainers', '▤'], ['yt', 'YouTube kit', '▶'], ['event', 'Events & invites', '✉'], ['quote', 'Quotes & facts', '❝'], ['open', 'Openers & countdowns', '◷'], ['pack', 'Multi-scene packs', '❖']];
+/* which fields each design uses (drives the customise panel) */
+const TS_FIELDS = {
+  lightSweep: 't1 t2 logo', shatter: 't1 logo', glitch: 't1 t2 logo', inkBloom: 't1 logo', particleForm: 't1 logo', ringPop: 't1 t2 logo', cardFlip: 't1 logo', neon: 't1 t2',
+  slamStack: 't1 t2 t3', maskReveal: 't1 t2', typewriter: 't1 t2', bigNumber: 'num t1 t2', outlineFill: 't1 t2', wordSpin: 't1 items',
+  saleBurst: 'num t3 t1 t2 cta', productHero: 'img1 num t1 t2 cta', featureTiles: 't1 items', ctaSplash: 't1 cta t3',
+  socialCard: 'img1 logo t3 t1 num', subscribe: 't3 t1 t2 logo', quote: 't1 t2', factCard: 't3 t1 t2',
+  kenBurns: 'img1 t1 t2', polaroids: 'img3 t1 t2 t3', splitPanels: 'img3 t1 t2', filmStrip: 'img4 t1 t2', photoFrame: 'img1 t1 t2',
+  statsRow: 't1 items', steps: 't1 items', checklist: 't1 items', barChart: 't1 items', lowerThird: 'img1 t1 t2',
+  countdown: 'num t1', invite: 't3 t1 num t2', outro: 't1 img2 cta', titleCard: 't3 t1 t2', mapPin: 't1 t2' };
+const TS_LABELS = { t1: 'Headline', t2: 'Subline', t3: 'Kicker / small label', num: 'Number / price / date', items: 'List (one item per line)', cta: 'Button text', logo: 'Logo', img: 'Photos' };
+const TS_HINTS = { statsRow: 'Write each stat as  number|label  e.g.  10K|subscribers', barChart: 'Write each bar as  label|value  e.g.  2023|40', countdown: 'Number to count down from (1–10)' };
+/* [design, name, palette, font, background, fields, category, duration] */
+const TPL_ROWS = [
+  ['lightSweep', 'Studio Sweep', 'Midnight', 'syne', 'spot', { t1: 'NORTHWIND', t2: 'creative studio' }, 'logo', 5],
+  ['lightSweep', 'Gold Foil Reveal', 'Ember', 'serif', 'bokeh', { t1: 'Maison Aurel', t2: 'est. 2026' }, 'logo', 5],
+  ['lightSweep', 'Clean Corporate Reveal', 'Arctic', 'mont', 'solid', { t1: 'Bluepeak Systems', t2: 'engineering tomorrow' }, 'logo', 5],
+  ['shatter', 'Mosaic Assemble', 'Lagoon', 'archivo', 'mesh', { t1: 'PIXELFORGE' }, 'logo', 5],
+  ['shatter', 'Shard Builder', 'Volt', 'bebas', 'grid', { t1: 'HYPERLANE GAMING' }, 'logo', 5],
+  ['glitch', 'Signal Glitch', 'Volt', 'mono', 'solid', { t1: 'NEON BYTE', t2: 'tech · reviews · drops' }, 'logo', 5],
+  ['glitch', 'Cyber Static', 'Orchid', 'bebas', 'grid', { t1: 'GHOST PROTOCOL', t2: 'gaming channel' }, 'logo', 5],
+  ['inkBloom', 'Ink Bloom', 'Paper', 'serif', 'paper', { t1: 'Studio Mira' }, 'logo', 5],
+  ['inkBloom', 'Paint Burst', 'Citrus', 'poppins', 'solid', { t1: 'Sunny Kitchen' }, 'logo', 5],
+  ['particleForm', 'Stardust Form', 'Midnight', 'syne', 'bokeh', { t1: 'ASTRA LABS' }, 'logo', 5],
+  ['particleForm', 'Swarm Assemble', 'Forest', 'mont', 'dots', { t1: 'Greenline' }, 'logo', 5],
+  ['ringPop', 'Orbit Rings', 'Orchid', 'poppins', 'mesh', { t1: 'Loop Media', t2: 'podcast network' }, 'logo', 5],
+  ['ringPop', 'Target Lock', 'Ember', 'oswald', 'rays', { t1: 'APEX FITNESS', t2: 'train different' }, 'logo', 5],
+  ['cardFlip', 'Card Flip', 'Blush', 'poppins', 'confetti', { t1: 'Petal & Co.' }, 'logo', 5],
+  ['cardFlip', 'Badge Turn', 'Sand', 'serif', 'paper', { t1: 'Oak & Ember Coffee' }, 'logo', 5],
+  ['neon', 'Neon Sign', 'Orchid', 'tight', 'solid', { t1: 'Late Night Talks', t2: 'new episode' }, 'logo', 5],
+  ['neon', 'Arcade Neon', 'Volt', 'comic', 'grid', { t1: 'GAME OVER?', t2: 'press start' }, 'type', 5],
+  ['slamStack', 'Slam Stack', 'Ember', 'anton', 'solid', { t1: 'Stop', t2: 'scrolling', t3: 'now' }, 'type', 4],
+  ['slamStack', 'Hype Words', 'Volt', 'archivo', 'stripes', { t1: 'Bigger', t2: 'Faster', t3: 'Louder' }, 'type', 4],
+  ['slamStack', 'Bold Manifesto', 'Paper', 'anton', 'paper', { t1: 'Less talk', t2: 'more', t3: 'making' }, 'type', 4],
+  ['maskReveal', 'Clean Mask Reveal', 'Mono', 'tight', 'solid', { t1: 'Chapter One', t2: 'where it all began' }, 'type', 4],
+  ['maskReveal', 'Editorial Rise', 'Sand', 'serif', 'paper', { t1: 'The Slow Life', t2: 'a short film' }, 'type', 4],
+  ['typewriter', 'Typewriter', 'Paper', 'mono', 'paper', { t1: 'Every big idea starts as a sentence nobody believes.', t2: 'THE BLOG' }, 'type', 5],
+  ['typewriter', 'Terminal Type', 'Volt', 'mono', 'solid', { t1: '> deploying new video... done.', t2: 'DEV DIARIES' }, 'type', 5],
+  ['bigNumber', 'Counter Ring', 'Lagoon', 'syne', 'mesh', { num: '1,000,000', t1: 'subscribers', t2: 'thank you for every one of them' }, 'type', 5],
+  ['bigNumber', 'Percent Meter', 'Citrus', 'archivo', 'solid', { num: '87%', t1: 'of viewers decide in 3 seconds', t2: 'make your hook count' }, 'biz', 5],
+  ['outlineFill', 'Outline Fill', 'Midnight', 'anton', 'solid', { t1: 'Season 2', t2: 'coming soon' }, 'type', 4],
+  ['outlineFill', 'Poster Fill', 'Ember', 'bebas', 'rays', { t1: 'Big Sale', t2: 'this weekend only' }, 'promo', 4],
+  ['wordSpin', 'Word Carousel', 'Orchid', 'syne', 'mesh', { t1: 'We make videos that are', items: ['bold', 'smart', 'unforgettable'] }, 'type', 5],
+  ['wordSpin', 'Rotating Promise', 'Arctic', 'mont', 'solid', { t1: 'Your business, but', items: ['faster', 'simpler', 'online'] }, 'biz', 5],
+  ['saleBurst', 'Flash Sale Burst', 'Ember', 'anton', 'rays', { num: '50%', t3: 'OFF', t1: 'Flash Sale', t2: 'Ends Sunday at midnight', cta: 'SHOP NOW' }, 'promo', 5],
+  ['saleBurst', 'Black Friday Star', 'Mono', 'archivo', 'stripes', { num: '70%', t3: 'OFF', t1: 'Black Friday', t2: 'Our biggest drop of the year', cta: 'GRAB IT' }, 'promo', 5],
+  ['saleBurst', 'Summer Deal', 'Citrus', 'poppins', 'confetti', { num: '30%', t3: 'OFF', t1: 'Summer Deal', t2: 'All drinks and snacks', cta: 'ORDER NOW' }, 'promo', 5],
+  ['productHero', 'Product Spotlight', 'Sand', 'serif', 'spot', { num: '$49', t1: 'The Everyday Tote', t2: 'Hand-stitched leather that gets better with time.', cta: 'BUY NOW' }, 'promo', 6],
+  ['productHero', 'Tech Launch', 'Midnight', 'syne', 'mesh', { num: '$199', t1: 'Pulse Buds Pro', t2: 'Thirty hours of sound. Zero wires.', cta: 'PRE-ORDER' }, 'promo', 6],
+  ['productHero', 'Menu Feature', 'Ember', 'poppins', 'bokeh', { num: '$12', t1: 'Smash Burger', t2: 'Double patty, house sauce, brioche bun.', cta: 'ORDER' }, 'promo', 6],
+  ['featureTiles', 'Feature Tiles', 'Lagoon', 'mont', 'dots', { t1: 'Why creators switch', items: ['Script to video', 'Free voiceover', 'Auto captions', 'One-click export'] }, 'biz', 6],
+  ['featureTiles', 'Service Grid', 'Paper', 'poppins', 'paper', { t1: 'What we do', items: ['Branding', 'Websites', 'Video', 'Ads'] }, 'biz', 6],
+  ['ctaSplash', 'Call-to-action Splash', 'Orchid', 'archivo', 'solid', { t1: 'Ready to start?', cta: 'Join free today', t3: 'no card needed' }, 'promo', 4],
+  ['ctaSplash', 'Visit Us Splash', 'Forest', 'poppins', 'solid', { t1: 'Come say hi', cta: 'Book a table', t3: 'open every day 9–9' }, 'promo', 4],
+  ['socialCard', 'Insta Post Pop', 'Blush', 'poppins', 'mesh', { t3: '@studio.petal', t1: 'New collection drops Friday 🌸', num: '12840' }, 'social', 5],
+  ['socialCard', 'Viral Post', 'Midnight', 'syne', 'bokeh', { t3: '@yourchannel', t1: 'This took 3 years to make', num: '98213' }, 'social', 5],
+  ['quote', 'Serif Quote', 'Paper', 'serif', 'paper', { t1: 'Simplicity is the ultimate sophistication.', t2: 'Leonardo da Vinci' }, 'quote', 6],
+  ['quote', 'Night Quote', 'Midnight', 'serif', 'bokeh', { t1: 'The best time to start was yesterday. The next best time is now.', t2: 'Proverb' }, 'quote', 6],
+  ['quote', 'Bold Quote', 'Volt', 'anton', 'solid', { t1: 'Done is better than perfect.', t2: 'Creator rule #1' }, 'quote', 5],
+  ['factCard', 'Fact Card', 'Citrus', 'archivo', 'dots', { t3: 'Did you know?', t1: 'Octopuses have three hearts and blue blood.', t2: 'Source: Smithsonian' }, 'quote', 6],
+  ['factCard', 'History Fact', 'Sand', 'serif', 'paper', { t3: 'On this day', t1: 'In 1969, people first walked on the Moon.', t2: 'Apollo 11 · NASA' }, 'quote', 6],
+  ['kenBurns', 'Ken Burns Caption', 'Mono', 'serif', 'solid', { t1: 'Lisbon, 2026', t2: 'Golden hour over the Alfama' }, 'slides', 5],
+  ['kenBurns', 'Travel Diary Slide', 'Ember', 'marker', 'solid', { t1: 'Day 3: the coast', t2: 'We found the quietest beach' }, 'slides', 5],
+  ['polaroids', 'Polaroid Drop', 'Paper', 'marker', 'paper', { t1: 'summer', t2: 'friends', t3: 'forever' }, 'slides', 6],
+  ['polaroids', 'Memory Stack', 'Blush', 'poppins', 'confetti', { t1: 'our trip', t2: 'the view', t3: 'best day' }, 'slides', 6],
+  ['splitPanels', 'Triple Split', 'Mono', 'bebas', 'solid', { t1: 'THREE CITIES', t2: 'one summer' }, 'slides', 5],
+  ['splitPanels', 'Real Estate Panels', 'Arctic', 'mont', 'solid', { t1: 'Sunny 3-bed villa', t2: 'open house saturday' }, 'slides', 5],
+  ['filmStrip', 'Film Strip Roll', 'Mono', 'oswald', 'spot', { t1: 'Behind the scenes', t2: 'making of our first short film' }, 'slides', 6],
+  ['photoFrame', 'Framed Moment', 'Sand', 'serif', 'paper', { t1: 'Anna & Leo', t2: 'twenty years together' }, 'slides', 5],
+  ['photoFrame', 'Gallery Frame', 'Midnight', 'syne', 'solid', { t1: 'Portfolio 2026', t2: 'selected work' }, 'slides', 5],
+  ['statsRow', 'Stats Row', 'Lagoon', 'syne', 'mesh', { t1: 'This year in numbers', items: ['120|videos', '2,400,000|views', '48,000|subscribers'] }, 'biz', 6],
+  ['statsRow', 'Impact Numbers', 'Forest', 'mont', 'solid', { t1: 'Our impact', items: ['10,000|trees planted', '320|volunteers', '14|countries'] }, 'biz', 6],
+  ['steps', 'Process Steps', 'Arctic', 'mont', 'solid', { t1: 'How it works', items: ['Paste your script', 'Pick a style', 'Export your video'] }, 'biz', 6],
+  ['steps', 'Roadmap Line', 'Orchid', 'syne', 'dots', { t1: 'The roadmap', items: ['Research', 'Prototype', 'Launch', 'Grow'] }, 'biz', 7],
+  ['checklist', 'Checklist Ticks', 'Paper', 'poppins', 'paper', { t1: 'Before you upload', items: ['Hook in 3 seconds', 'Captions on', 'Clear thumbnail', 'Call to action'] }, 'biz', 6],
+  ['checklist', 'Night Checklist', 'Midnight', 'mont', 'solid', { t1: 'Launch day', items: ['Website live', 'Email sent', 'Ads running'] }, 'biz', 5],
+  ['barChart', 'Growth Bars', 'Lagoon', 'mont', 'solid', { t1: 'Subscribers per year', items: ['2022|8', '2023|19', '2024|33', '2025|61'] }, 'biz', 6],
+  ['barChart', 'Comparison Bars', 'Paper', 'archivo', 'paper', { t1: 'Hours saved per video', items: ['Manual|1', 'Templates|4', 'Cutline|9'] }, 'biz', 6],
+  ['lowerThird', 'Name Lower Third', 'Ember', 'oswald', 'solid', { t1: 'Sara Khan', t2: 'FOUNDER, NORTHWIND' }, 'yt', 5],
+  ['lowerThird', 'Interview Lower Third', 'Arctic', 'mont', 'solid', { t1: 'Dr. James Lee', t2: 'MARINE BIOLOGIST' }, 'yt', 5],
+  ['subscribe', 'Subscribe Click', 'Mono', 'tight', 'solid', { t3: 'Enjoying this?', t1: 'SUBSCRIBE', t2: 'SUBSCRIBED' }, 'yt', 4],
+  ['subscribe', 'Subscribe Glow', 'Orchid', 'syne', 'mesh', { t3: 'Join the crew', t1: 'SUBSCRIBE', t2: 'SUBSCRIBED' }, 'yt', 4],
+  ['outro', 'End Screen', 'Midnight', 'syne', 'mesh', { t1: 'Watch next', cta: 'SUBSCRIBE' }, 'yt', 8],
+  ['outro', 'Clean End Screen', 'Mono', 'tight', 'solid', { t1: 'Thanks for watching', cta: 'SUBSCRIBE' }, 'yt', 8],
+  ['titleCard', 'Episode Title', 'Mono', 'serif', 'spot', { t3: 'EPISODE 04', t1: 'The Lost City', t2: 'a documentary series' }, 'yt', 4],
+  ['titleCard', 'Chapter Card', 'Ember', 'bebas', 'solid', { t3: 'PART TWO', t1: 'The Comeback', t2: '' }, 'yt', 4],
+  ['countdown', 'Ring Countdown', 'Volt', 'anton', 'solid', { num: '5', t1: 'GO!' }, 'open', 7],
+  ['countdown', 'Stream Starting', 'Orchid', 'syne', 'mesh', { num: '3', t1: 'LIVE' }, 'open', 5],
+  ['invite', 'Elegant Invite', 'Sand', 'serif', 'paper', { t3: "You're invited", t1: 'Amira & Daniel', num: 'SAT · 12 JUNE · 6 PM', t2: 'The Glasshouse, Lahore' }, 'event', 7],
+  ['invite', 'Party Invite', 'Blush', 'poppins', 'confetti', { t3: "Let's celebrate", t1: "Zoya's 30th", num: 'FRI · 4 JULY · 8 PM', t2: 'Rooftop at The Lane' }, 'event', 7],
+  ['invite', 'Webinar Invite', 'Midnight', 'mont', 'mesh', { t3: 'Free webinar', t1: 'Grow on YouTube in 2026', num: 'THU · 10 DEC · 5 PM PKT', t2: 'Live Q&A included' }, 'event', 7],
+  ['mapPin', 'Location Drop', 'Forest', 'mont', 'solid', { t1: 'Now open in Karachi', t2: 'Clifton Block 5' }, 'event', 5],
+  ['mapPin', 'Travel Pin', 'Ember', 'syne', 'solid', { t1: 'Next stop: Hunza', t2: 'vlog drops Sunday' }, 'event', 5],
+  ['titleCard', 'Cinematic Opener', 'Mono', 'serif', 'bokeh', { t3: 'A FILM BY YOU', t1: 'Northbound', t2: 'coming 2026' }, 'open', 5],
+  ['maskReveal', 'Bold Opener', 'Volt', 'anton', 'grid', { t1: 'Welcome back', t2: "let's get into it" }, 'open', 4],
+];
+/* multi-scene packs: [name, palette, font, bg, category, scenes[[design, dur, fields]]] */
+const TPL_PACKS = [
+  ['YouTube Channel Kit', 'Midnight', 'syne', 'mesh', [['ringPop', 4, { t1: 'Your Channel', t2: 'new videos every week' }], ['titleCard', 4, { t3: 'EPISODE 01', t1: 'Your First Video', t2: '' }], ['lowerThird', 5, { t1: 'Your Name', t2: 'HOST' }], ['subscribe', 4, { t3: 'Enjoying this?', t1: 'SUBSCRIBE', t2: 'SUBSCRIBED' }], ['outro', 8, { t1: 'Watch next', cta: 'SUBSCRIBE' }]]],
+  ['Product Launch', 'Lagoon', 'mont', 'mesh', [['slamStack', 3, { t1: 'Meet', t2: 'the new', t3: 'standard' }], ['productHero', 6, { num: '$199', t1: 'Pulse Buds Pro', t2: 'Thirty hours of sound. Zero wires.', cta: 'PRE-ORDER' }], ['featureTiles', 6, { t1: 'Built for you', items: ['30-hour battery', 'Noise cancelling', 'Water resistant'] }], ['ctaSplash', 4, { t1: 'Available now', cta: 'Order today', t3: 'free shipping' }]]],
+  ['Business Explainer', 'Arctic', 'mont', 'solid', [['titleCard', 4, { t3: 'INTRODUCING', t1: 'Bluepeak', t2: 'software for small teams' }], ['steps', 6, { t1: 'How it works', items: ['Sign up', 'Invite your team', 'Ship faster'] }], ['statsRow', 6, { t1: 'Results', items: ['3x|faster delivery', '40%|lower cost', '99.9%|uptime'] }], ['ctaSplash', 4, { t1: 'Start your free trial', cta: 'bluepeak.app', t3: '14 days free' }]]],
+  ['Restaurant Promo', 'Ember', 'poppins', 'bokeh', [['inkBloom', 4, { t1: 'Smash House' }], ['productHero', 6, { num: '$12', t1: 'Smash Burger', t2: 'Double patty, house sauce, brioche bun.', cta: 'ORDER' }], ['saleBurst', 5, { num: '2 FOR 1', t3: 'TUESDAYS', t1: 'Burger Night', t2: 'every Tuesday after 6 PM', cta: 'BOOK NOW' }], ['mapPin', 5, { t1: 'Find us', t2: 'MM Alam Road, Lahore' }]]],
+  ['Wedding Story', 'Sand', 'serif', 'paper', [['maskReveal', 4, { t1: 'Amira & Daniel', t2: 'a love story' }], ['polaroids', 6, { t1: 'first date', t2: 'the proposal', t3: 'forever' }], ['quote', 6, { t1: 'Whatever our souls are made of, his and mine are the same.', t2: 'Emily Brontë' }], ['invite', 7, { t3: "You're invited", t1: 'Amira & Daniel', num: 'SAT · 12 JUNE · 6 PM', t2: 'The Glasshouse' }]]],
+  ['Year in Review', 'Orchid', 'syne', 'mesh', [['outlineFill', 4, { t1: '2026', t2: 'year in review' }], ['bigNumber', 5, { num: '2,400,000', t1: 'views', t2: 'thank you!' }], ['barChart', 6, { t1: 'Views per quarter (K)', items: ['Q1|320', 'Q2|510', 'Q3|680', 'Q4|890'] }], ['filmStrip', 6, { t1: 'Best moments', t2: '' }], ['subscribe', 4, { t3: 'Next year is bigger', t1: 'SUBSCRIBE', t2: 'SUBSCRIBED' }]]],
+  ['Podcast Promo', 'Volt', 'bebas', 'grid', [['glitch', 4, { t1: 'LATE SIGNAL', t2: 'the podcast' }], ['quote', 6, { t1: 'Nobody tells you the first 100 videos are practice.', t2: 'Episode 12 guest' }], ['invite', 6, { t3: 'New episode', t1: 'Building in Public', num: 'EVERY MONDAY', t2: 'Spotify · YouTube · Apple' }]]],
+  ['Real Estate Showcase', 'Arctic', 'mont', 'solid', [['splitPanels', 5, { t1: 'Sunny 3-bed villa', t2: 'DHA Phase 6' }], ['kenBurns', 5, { t1: 'Open-plan living', t2: 'floor-to-ceiling windows' }], ['featureTiles', 6, { t1: 'Highlights', items: ['3 bedrooms', 'Private garden', 'Solar powered', '2-car garage'] }], ['ctaSplash', 4, { t1: 'Book a viewing', cta: '0300 1234567', t3: 'open house saturday' }]]],
+];
+function tplSlug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+const TPL_LIST = [...TPL_ROWS.map(([r, name, pal, font, bg, f, cat, dur]) => ({ id: tplSlug(name), name, cat, pal, font, bg, scenes: [{ r, dur, f }] })),
+  ...TPL_PACKS.map(([name, pal, font, bg, sc]) => ({ id: tplSlug(name), name, cat: 'pack', pal, font, bg, scenes: sc.map(([r, dur, f]) => ({ r, dur, f })) }))];
+const TPL_BY_ID = Object.fromEntries(TPL_LIST.map(t => [t.id, t]));
+function tplDur(t) { return t.scenes.reduce((a, s) => a + s.dur, 0); }
+function tplNeeds(t) { const s = new Set(); t.scenes.forEach(sc => (TS_FIELDS[sc.r] || '').split(' ').forEach(f => s.add(f.replace(/\d+$/, '')))); return s; }
+/* render one template scene into a context (used by previews and by the editor's 'tpl' clips) */
+function tplRenderScene(x, W, H, lt, sc, look, data) { const p = { ...(TPL_PAL[look.pal] || TPL_PAL.Midnight), ...(look.colors || {}) }; const d = { ...sc.f, ...(data || {}), font: look.font, brand: look.brand }; d.img = look.img; d.logo = look.logo;
+  x.save(); (TPL_BG[look.bg] || TPL_BG.solid)(x, W, H, lt, p); try { (TS[sc.r] || TS.titleCard)(x, W, H, lt, sc.dur, d, p); } catch (e) { console.warn('tpl', sc.r, e); } x.restore(); }
+function tplRenderAt(x, W, H, t, tpl, look, datas) { let acc = 0; for (let i = 0; i < tpl.scenes.length; i++) { const sc = tpl.scenes[i]; if (t < acc + sc.dur || i === tpl.scenes.length - 1) { tplRenderScene(x, W, H, Math.min(t - acc, sc.dur - .001), sc, look, datas && datas[i]); return i; } acc += sc.dur; } }
